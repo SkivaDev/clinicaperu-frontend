@@ -1,19 +1,26 @@
 "use client";
 import React from "react";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
 
-interface Inputs {
-  dni: string;
-  password: string;
-}
+
+const loginSchema = z.object({
+    dni: z.string().min(8, "El DNI debe tener al menos 8 caracteres"),
+    password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  })
+
+  type LoginFormData = z.infer<typeof loginSchema>
 
 const LoginForm = () => {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<Inputs>();
-  const onSubmit: SubmitHandler<Inputs> = (data) => console.log(data);
+    const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
+        resolver: zodResolver(loginSchema),
+      })
+
+      const onSubmit = (data: LoginFormData) => {
+        console.log("Login data:", data)
+        // Aquí podrías llamar a un Server Action o fetch a tu backend
+      }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
