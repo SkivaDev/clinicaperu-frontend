@@ -1,5 +1,5 @@
 import React from 'react'
-import LoginForm from './LoginForm';
+import LoginForm from '../../../components/auth/LoginForm';
 import Image from 'next/image';
 
 const LoginPage = () => {

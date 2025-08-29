@@ -24,7 +24,7 @@ const LoginForm = () => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="mx-auto max-w-[500px] w-full py-[32px] px-[64px] flex flex-col gap-4 rounded-4xl bg-white text-black">
+      <div className="mx-auto max-w-[500px] w-full py-[32px] px-[64px] flex flex-col gap-4 rounded-4xl bg-white text-black shadow-2xl">
         <h1 className="text-4xl font-bold text-center">Iniciar sesión</h1>
         <p className="text-sm text-wrap text-center">
           Puedes reservar tus citas médicas el mismo día y puedes pagarla tan
