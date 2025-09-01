@@ -13,7 +13,7 @@ export const registerSchema = z.object({
   names: z.string().min(2, 'Nombre muy corto'),
   fatherSurname: z.string().min(2, 'Apellido muy corto'),
   motherSurname: z.string().min(2, 'Apellido muy corto'),
-  dayOfBirth: z.string().min(1, 'La fecha de nacimiento es requerida'),
+  dayOfBirth: z.string().min(1, "La fecha de nacimiento es requerida"),
   phone: z.string().optional(),
   gender: z.enum(["MALE", "FEMALE"]),
   password: z.string()

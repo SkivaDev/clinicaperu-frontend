@@ -39,14 +39,20 @@ const RegisterForm = () => {
     mutationFn: (data: RegisterPayload) =>
       apiClient.post("/auth/register", data),
     onSuccess: () => {
-      setTimeout(() => router.push("/login"), 2000);
+      setTimeout(() => router.push("/auth//login"), 2000);
     },
   });
 
   const onSubmit: SubmitHandler<RegisterFormData> = (
     data: RegisterFormData
   ) => {
+
     const { confirmPassword, ...payload } = data; // quitamos confirmPassword
+    if (payload.dayOfBirth) {
+      payload.dayOfBirth = new Date(payload.dayOfBirth).toISOString();
+    }
+    console.log(payload)
+
     mutation.mutate(payload as RegisterPayload);
   };
 
@@ -148,6 +154,7 @@ const RegisterForm = () => {
           <div>
             <label htmlFor="dayOfBirth">Fecha Nacimiento</label>
             <input
+              type="date"
               {...register("dayOfBirth")}
               placeholder="Fecha Nacimiento"
               className={`w-full border rounded p-2 ${
@@ -300,7 +307,7 @@ const RegisterForm = () => {
         <button
           type="submit"
           disabled={!isValid || mutation.isPending}
-          className="flex justify-center items-center gap-2 w-full py-2 bg-blue-600 text-white rounded disabled:bg-gray-300"
+          className="flex justify-center items-center gap-2 w-full py-2 bg-blue-600 text-white rounded cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
           {mutation.isPending ? (
             "Registrando..."
