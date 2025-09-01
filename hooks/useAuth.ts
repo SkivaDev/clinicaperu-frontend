@@ -16,11 +16,14 @@ export const useAuth = () => {
     onSuccess: (data) => {
       const token = data.data.access_token;
       const user = data.data.user;
+
       setAuth(user, token);
       localStorage.setItem('token', token);
       // Para tu middleware
       document.cookie = `token=${token}; path=/; max-age=${24 * 60 * 60}; secure; samesite=strict`;
-      setTimeout(() => router.push("/auth/dashboard"), 2000);
+
+      const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : '/patient/dashboard';
+      setTimeout(() => router.push(redirectUrl), 2000);
     },
   });
 

@@ -2,6 +2,7 @@
     "conventionalCommits.scopes": [
         "deps",
         "project",
-        "auth"
+        "auth",
+        "patient"
     ]
 }
