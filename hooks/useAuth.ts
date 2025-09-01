@@ -14,8 +14,12 @@ export const useAuth = () => {
       return response.data;
     },
     onSuccess: (data) => {
-      setAuth(data.data.user, data.data.access_token);
-      localStorage.setItem('token', data.data.access_token);
+      const token = data.data.access_token;
+      const user = data.data.user;
+      setAuth(user, token);
+      localStorage.setItem('token', token);
+      // Para tu middleware
+      document.cookie = `token=${token}; path=/; max-age=${24 * 60 * 60}; secure; samesite=strict`;
       setTimeout(() => router.push("/auth/dashboard"), 2000);
     },
   });

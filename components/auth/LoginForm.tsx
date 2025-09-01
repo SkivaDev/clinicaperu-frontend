@@ -11,20 +11,12 @@ import { useRouter } from "next/navigation";
 const LoginForm = () => {
 
     const { login, isLoginLoading, loginError, isAuthenticated } = useAuth();
-    const router = useRouter();
 
     const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
         resolver: zodResolver(loginSchema),
         mode: "onChange",
       })
-
-      useEffect(() => {
-        if (isAuthenticated) {
-          router.replace("/auth/dashboard");
-        }
-      }, [isAuthenticated, router]);
     
-      // 👇 Si ya está autenticado, no muestres el formulario (evitas flicker visual)
       if (isAuthenticated) {
         return (
           <div className="flex items-center justify-center min-h-screen bg-gray-50">
@@ -33,14 +25,6 @@ const LoginForm = () => {
         );
       }
     
-
-      // const mutation = useMutation({
-      //   mutationFn: (data: LoginFormData) => apiClient.post("/auth/login", data),
-      //   onSuccess: () => {
-      //     setTimeout(() => router.push("/auth/dashboard"), 2000);
-      //   },
-      // })
-
 
       const onSubmit: SubmitHandler<LoginFormData> = (data: LoginFormData) => {
         console.log("Login data:", data)

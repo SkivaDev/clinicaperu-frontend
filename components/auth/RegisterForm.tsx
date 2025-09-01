@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle, FileUser } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Eye, EyeOff, UserPlus, AlertCircle, FileUser, Loader2 } from "lucide-react";
 import {
   RegisterFormData,
   RegisterPayload,
@@ -9,8 +8,7 @@ import {
 } from "@/lib/validations";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api";
+import { useAuth } from "@/hooks/useAuth";
 
 const sedes = [
   { label: "Sede Central", value: "central" },
@@ -23,7 +21,7 @@ const sedes = [
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const router = useRouter();
+  const { register: registerUser, isRegisterLoading, registerError, isAuthenticated } = useAuth();
 
   const {
     register,
@@ -35,13 +33,6 @@ const RegisterForm = () => {
     defaultValues: { gender: "MALE" as const },
   });
 
-  const mutation = useMutation({
-    mutationFn: (data: RegisterPayload) =>
-      apiClient.post("/auth/register", data),
-    onSuccess: () => {
-      setTimeout(() => router.push("/auth/login"), 2000);
-    },
-  });
 
   const onSubmit: SubmitHandler<RegisterFormData> = (
     data: RegisterFormData
@@ -53,17 +44,13 @@ const RegisterForm = () => {
     }
     console.log(payload)
 
-    mutation.mutate(payload as RegisterPayload);
+    registerUser(payload as RegisterPayload);
   };
 
-  if (mutation.isSuccess) {
+  if (isAuthenticated) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-green-50">
-        <div className="bg-white p-6 rounded-xl shadow-md text-center">
-          <CheckCircle className="w-12 h-12 text-green-600 mx-auto mb-4" />
-          <h1 className="text-xl font-bold">¡Registro exitoso!</h1>
-          <p className="text-gray-600">Redirigiendo al login...</p>
-        </div>
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+        <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
       </div>
     );
   }
@@ -297,20 +284,20 @@ const RegisterForm = () => {
         </div> */}
 
         {/* Error API */}
-        {mutation.isError && (
+        { registerError && (
           <div className="flex items-center gap-2 text-red-600 text-sm">
-            <AlertCircle size={16} /> {(mutation.error as Error).message}
+            <AlertCircle size={16} /> {(registerError as Error).message}
           </div>
         )}
 
         {/* Submit */}
         <button
           type="submit"
-          disabled={!isValid || mutation.isPending}
+          disabled={!isValid || isRegisterLoading}
           className="flex justify-center items-center gap-2 w-full py-2 bg-blue-600 text-white rounded cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
         >
-          {mutation.isPending ? (
-            "Registrando..."
+          {isRegisterLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <>
               <UserPlus size={16} /> Crear cuenta

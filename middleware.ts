@@ -16,11 +16,13 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Rutas públicas
-  if (pathname.startsWith('/login') || pathname.startsWith('/register')) {
+  if (pathname.startsWith('/auth/login') || pathname.startsWith('/auth/register')) {
+    console.log("token", token)
     if (token) {
       try {
         const decoded = jwtDecode<JWTPayload>(token);
         const isExpired = decoded.exp * 1000 < Date.now();
+        console.log("decoded", decoded)
         
         if (!isExpired) {
           // Usuario ya autenticado, redirigir a dashboard
@@ -31,6 +33,7 @@ export function middleware(request: NextRequest) {
         }
       } catch (error) {
         // Token inválido, continuar a auth
+        console.log(error)
       }
     }
     return NextResponse.next();
@@ -39,7 +42,7 @@ export function middleware(request: NextRequest) {
   // Rutas protegidas
   if (pathname.startsWith('/admin') || pathname.startsWith('/patient')) {
     if (!token) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(new URL('/auth/login', request.url));
     }
 
     try {
@@ -47,7 +50,7 @@ export function middleware(request: NextRequest) {
       const isExpired = decoded.exp * 1000 < Date.now();
 
       if (isExpired) {
-        return NextResponse.redirect(new URL('/login', request.url));
+        return NextResponse.redirect(new URL('/auth/login', request.url));
       }
 
       // Verificar autorización por rol
@@ -60,7 +63,7 @@ export function middleware(request: NextRequest) {
       }
 
     } catch (error) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(new URL('/auth/login', request.url));
     }
   }
 
@@ -71,7 +74,7 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/patient/:path*',
-    '/login',
-    '/register'
+    '/auth/login',
+    '/auth/register'
   ]
 };
