@@ -1,26 +1,52 @@
 "use client";
-import React from "react";
-import { useForm } from "react-hook-form"
-import { z } from "zod"
+import React, { useEffect } from "react";
+import { SubmitHandler, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { LoginFormData, loginSchema } from "@/lib/validations";
+import { CheckCircle, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "next/navigation";
 
-
-const loginSchema = z.object({
-    dni: z.string().min(8, "El DNI debe tener al menos 8 caracteres"),
-    password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
-  })
-
-  type LoginFormData = z.infer<typeof loginSchema>
 
 const LoginForm = () => {
+
+    const { login, isLoginLoading, loginError, isAuthenticated } = useAuth();
+    const router = useRouter();
+
     const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
         resolver: zodResolver(loginSchema),
+        mode: "onChange",
       })
 
-      const onSubmit = (data: LoginFormData) => {
-        console.log("Login data:", data)
-        // Aquí podrías llamar a un Server Action o fetch a tu backend
+      useEffect(() => {
+        if (isAuthenticated) {
+          router.replace("/auth/dashboard");
+        }
+      }, [isAuthenticated, router]);
+    
+      // 👇 Si ya está autenticado, no muestres el formulario (evitas flicker visual)
+      if (isAuthenticated) {
+        return (
+          <div className="flex items-center justify-center min-h-screen bg-gray-50">
+            <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
+          </div>
+        );
       }
+    
+
+      // const mutation = useMutation({
+      //   mutationFn: (data: LoginFormData) => apiClient.post("/auth/login", data),
+      //   onSuccess: () => {
+      //     setTimeout(() => router.push("/auth/dashboard"), 2000);
+      //   },
+      // })
+
+
+      const onSubmit: SubmitHandler<LoginFormData> = (data: LoginFormData) => {
+        console.log("Login data:", data)
+        login(data);
+      }
+
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>

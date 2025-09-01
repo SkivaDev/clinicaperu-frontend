@@ -2,9 +2,11 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { apiClient } from '@/lib/api';
 import type { LoginRequest, RegisterRequest, AuthResponse } from '@/types/auth';
+import { useRouter } from 'next/navigation';
 
 export const useAuth = () => {
   const { user, token, isAuthenticated, setAuth, logout } = useAuthStore();
+  const router = useRouter();
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginRequest): Promise<AuthResponse> => {
@@ -14,6 +16,7 @@ export const useAuth = () => {
     onSuccess: (data) => {
       setAuth(data.data.user, data.data.access_token);
       localStorage.setItem('token', data.data.access_token);
+      setTimeout(() => router.push("/auth/dashboard"), 2000);
     },
   });
 
@@ -21,6 +24,9 @@ export const useAuth = () => {
     mutationFn: async (data: RegisterRequest) => {
       const response = await apiClient.post('/auth/register', data);
       return response.data;
+    },
+    onSuccess: () => {
+      setTimeout(() => router.push("/auth/login"), 2000);
     },
   });
 

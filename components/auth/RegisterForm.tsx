@@ -39,7 +39,7 @@ const RegisterForm = () => {
     mutationFn: (data: RegisterPayload) =>
       apiClient.post("/auth/register", data),
     onSuccess: () => {
-      setTimeout(() => router.push("/auth//login"), 2000);
+      setTimeout(() => router.push("/auth/login"), 2000);
     },
   });
 
