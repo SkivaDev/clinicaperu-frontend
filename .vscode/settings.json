@@ -4,6 +4,7 @@
         "project",
         "auth",
         "patient",
-        "admin"
+        "admin",
+        "clinics"
     ]
 }
