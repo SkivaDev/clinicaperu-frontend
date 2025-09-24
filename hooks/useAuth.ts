@@ -3,11 +3,18 @@ import { useAuthStore } from '@/store/authStore';
 import { apiClient } from '@/lib/api';
 import type { LoginRequest, RegisterRequest, AuthResponse } from '@/types/auth';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export const useAuth = () => {
-  const { user, token, isAuthenticated, setAuth, logout } = useAuthStore();
+  const { user, token, isAuthenticated, setAuth, logout, syncWithCookies } = useAuthStore();
   const router = useRouter();
 
+  useEffect(() => {
+    syncWithCookies();
+  }, [syncWithCookies]);
+
+
+  
   const loginMutation = useMutation({
     mutationFn: async (data: LoginRequest): Promise<AuthResponse> => {
       const response = await apiClient.post('/auth/login', data);
@@ -18,11 +25,12 @@ export const useAuth = () => {
       const user = data.data.user;
 
       setAuth(user, token);
-      localStorage.setItem('token', token);
       // Para tu middleware
       document.cookie = `token=${token}; path=/; max-age=${24 * 60 * 60}; secure; samesite=strict`;
 
-      const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : '/patient/dashboard';
+      const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'DOCTOR' ? '/doctor/dashboard' : '/patient/dashboard';
+         
+        
       setTimeout(() => router.push(redirectUrl), 2000);
     },
   });
@@ -37,6 +45,38 @@ export const useAuth = () => {
     },
   });
 
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      // Llamar al endpoint de logout si existe
+      try {
+        await apiClient.post('/auth/logout');
+      } catch (error) {
+        console.log('Error en logout del backend:', error);
+      }
+    },
+    onSuccess: () => {
+      // Limpiar TODO consistentemente
+      logout(); // Limpiar Zustand
+      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'; // Limpiar cookie
+      router.push('/auth/login');
+    },
+  });
+
+  const checkAuth = () => {
+    if (typeof window === 'undefined') return false;
+    
+    const cookies = document.cookie.split(';');
+    const hasToken = cookies.some(cookie => cookie.trim().startsWith('token='));
+    
+    // Sincronizar Zustand con cookies
+    if (hasToken !== isAuthenticated) {
+      syncWithCookies();
+    }
+    
+    return hasToken;
+  };
+
+
   const profileQuery = useQuery({
     queryKey: ['profile'],
     queryFn: async () => {
@@ -49,10 +89,10 @@ export const useAuth = () => {
 
   return {
     user,
-    isAuthenticated,
+    isAuthenticated: checkAuth(),
     login: loginMutation.mutate,
     register: registerMutation.mutate,
-    logout,
+    logout: logoutMutation.mutate,
     isLoginLoading: loginMutation.isPending,
     isRegisterLoading: registerMutation.isPending,
     loginError: loginMutation.error,

@@ -3,6 +3,7 @@
         "deps",
         "project",
         "auth",
-        "patient"
+        "patient",
+        "admin"
     ]
 }

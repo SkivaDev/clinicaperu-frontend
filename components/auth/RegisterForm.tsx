@@ -47,7 +47,7 @@ const RegisterForm = () => {
     registerUser(payload as RegisterPayload);
   };
 
-  if (isAuthenticated) {
+  if (isRegisterLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />

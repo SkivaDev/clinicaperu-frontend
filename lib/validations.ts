@@ -25,7 +25,41 @@ export const registerSchema = z.object({
   path: ["confirmPassword"],
 });
 
+// Schema para crear especialidad
+export const createSpecialtySchema = z.object({
+  name: z
+    .string()
+    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .max(50, "El nombre no puede exceder 50 caracteres")
+    .regex(/^[a-zA-ZÀ-ÿ\s]+$/, "El nombre solo puede contener letras y espacios"),
+  description: z
+    .string()
+    .min(10, "La descripción debe tener al menos 10 caracteres")
+    .max(250, "La descripción no puede exceder 250 caracteres"),
+  isActive: z.boolean(),
+});
+
+// Schema para actualizar especialidad
+export const updateSpecialtySchema = z.object({
+  name: z
+    .string()
+    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .max(50, "El nombre no puede exceder 50 caracteres")
+    .regex(/^[a-zA-ZÀ-ÿ\s]+$/, "El nombre solo puede contener letras y espacios")
+    .optional(),
+  description: z
+    .string()
+    .min(10, "La descripción debe tener al menos 10 caracteres")
+    .max(250, "La descripción no puede exceder 250 caracteres")
+    .optional(),
+  isActive: z.boolean().optional(),
+});
+
 export type LoginFormData = z.infer<typeof loginSchema>;
 // Para enviar al backend sin confirmPassword
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type RegisterPayload = Omit<RegisterFormData, "confirmPassword">;
+
+// Types derivados de los schemas
+export type CreateSpecialtyPayload = z.infer<typeof createSpecialtySchema>;
+export type UpdateSpecialtyPayload = z.infer<typeof updateSpecialtySchema>;

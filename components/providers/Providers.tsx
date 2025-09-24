@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from '@/components/ui/sonner';
 import { useState } from 'react';
-import CookieSync from '../auth/CookieSync';
+// import CookieSync from '../auth/CookieSync';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({
@@ -18,7 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CookieSync />
+      {/* <CookieSync /> */}
       {children}
       <Toaster />
       <ReactQueryDevtools initialIsOpen={false} />

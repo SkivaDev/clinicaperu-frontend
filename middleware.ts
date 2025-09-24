@@ -5,76 +5,100 @@ import { jwtDecode } from 'jwt-decode';
 interface JWTPayload {
   sub: string;
   dni: string;
-  role: 'ADMIN' | 'PATIENT';
+  role: 'ADMIN' | 'PATIENT' | 'DOCTOR';
   exp: number;
 }
 
 export function middleware(request: NextRequest) {
+  console.log("🛡️ Middleware ejecutándose para:", request.url);
+
   const token = request.cookies.get('token')?.value || 
                 request.headers.get('authorization')?.replace('Bearer ', '');
   
   const { pathname } = request.nextUrl;
 
-  // Rutas públicas
-  if (pathname.startsWith('/auth/login') || pathname.startsWith('/auth/register')) {
-    console.log("token", token)
-    if (token) {
+  // Rutas públicas EXACTAS o que empiecen específicamente
+  const isPublicPath = 
+    pathname === '/' ||
+    pathname.startsWith('/auth/login') ||
+    pathname.startsWith('/auth/register') ||
+    pathname.startsWith('/api/'); // Solo rutas de API
+  
+  // Si es una ruta pública
+  if (isPublicPath) {
+    console.log("🔓 Ruta pública:", pathname);
+    
+    // Si el usuario ya está autenticado, redirigir al dashboard correspondiente
+    if (token && !pathname.startsWith('/api/')) {
       try {
         const decoded = jwtDecode<JWTPayload>(token);
         const isExpired = decoded.exp * 1000 < Date.now();
-        console.log("decoded", decoded)
         
         if (!isExpired) {
-          // Usuario ya autenticado, redirigir a dashboard
-          const redirectUrl = decoded.role === 'ADMIN' 
-            ? '/admin/dashboard' 
-            : '/patient/dashboard';
+          const redirectUrl = `/${decoded.role.toLowerCase()}/dashboard`;
+          console.log("✅ Usuario autenticado, redirigiendo a:", redirectUrl);
           return NextResponse.redirect(new URL(redirectUrl, request.url));
         }
       } catch (error) {
-        // Token inválido, continuar a auth
-        console.log(error)
+        console.log("❌ Token inválido en ruta pública");
+        // Token inválido, permitir acceso a ruta pública
       }
     }
+    
     return NextResponse.next();
   }
 
   // Rutas protegidas
-  if (pathname.startsWith('/admin') || pathname.startsWith('/patient')) {
-    if (!token) {
-      return NextResponse.redirect(new URL('/auth/login', request.url));
-    }
+  console.log("🔒 Ruta protegida:", pathname);
 
-    try {
-      const decoded = jwtDecode<JWTPayload>(token);
-      const isExpired = decoded.exp * 1000 < Date.now();
-
-      if (isExpired) {
-        return NextResponse.redirect(new URL('/auth/login', request.url));
-      }
-
-      // Verificar autorización por rol
-      if (pathname.startsWith('/admin') && decoded.role !== 'ADMIN') {
-        return NextResponse.redirect(new URL('/patient/dashboard', request.url));
-      }
-      
-      if (pathname.startsWith('/patient') && decoded.role !== 'PATIENT') {
-        return NextResponse.redirect(new URL('/admin/dashboard', request.url));
-      }
-
-    } catch (error) {
-      return NextResponse.redirect(new URL('/auth/login', request.url));
-    }
+  if (!token) {
+    console.log("❌ No hay token, redirigiendo a login");
+    return NextResponse.redirect(new URL('/auth/login', request.url));
   }
 
-  return NextResponse.next();
+  try {
+    const decoded = jwtDecode<JWTPayload>(token);
+    const isExpired = decoded.exp * 1000 < Date.now();
+
+    if (isExpired) {
+      console.log("❌ Token expirado");
+      // Limpiar cookie expirada
+      const response = NextResponse.redirect(new URL('/auth/login', request.url));
+      response.cookies.delete('token');
+      return response;
+    }
+
+    console.log("👤 Usuario autenticado:", decoded.role);
+
+    // Verificar autorización por rol
+    if (pathname.startsWith('/admin') && decoded.role !== 'ADMIN') {
+      console.log("🚫 Acceso denegado a admin para rol:", decoded.role);
+      return NextResponse.redirect(new URL(`/${decoded.role.toLowerCase()}/dashboard`, request.url));
+    }
+
+    if (pathname.startsWith('/patient') && decoded.role !== 'PATIENT') {
+      console.log("🚫 Acceso denegado a patient para rol:", decoded.role);
+      return NextResponse.redirect(new URL(`/${decoded.role.toLowerCase()}/dashboard`, request.url));
+    }
+
+    if (pathname.startsWith('/doctor') && decoded.role !== 'DOCTOR') {
+      console.log("🚫 Acceso denegado a doctor para rol:", decoded.role);
+      return NextResponse.redirect(new URL(`/${decoded.role.toLowerCase()}/dashboard`, request.url));
+    }
+
+    console.log("✅ Acceso permitido");
+    return NextResponse.next();
+
+  } catch (error) {
+    console.log("❌ Error decodificando token:", error);
+    const response = NextResponse.redirect(new URL('/auth/login', request.url));
+    response.cookies.delete('token');
+    return response;
+  }
 }
 
 export const config = {
   matcher: [
-    '/admin/:path*',
-    '/patient/:path*',
-    '/auth/login',
-    '/auth/register'
-  ]
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
 };

@@ -1,22 +1,17 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
+  withCredentials: true, // Envía cookies automáticamente
 });
 
-// Request interceptor para agregar token
+// Request interceptor para usar cookies
 apiClient.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-  }
   return config;
 });
 
@@ -24,14 +19,25 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expirado o inválido
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        window.location.href = '/auth/login';
+    const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
+    
+    // Solo manejar errores en el cliente y si no está ya en login
+    if (typeof window !== "undefined" && !currentPath.startsWith('/auth/login')) {
+      
+      if (error.response?.status === 401) {
+        console.log("🔐 Sesión expirada o no autorizada");
+        
+        // Limpiar todo
+        localStorage.removeItem('auth-storage');
+        document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
+        
+        // Redirigir solo si no está ya en una página de auth
+        setTimeout(() => {
+          window.location.href = "/auth/login";
+        }, 100);
       }
     }
+    
     return Promise.reject(error);
   }
 );

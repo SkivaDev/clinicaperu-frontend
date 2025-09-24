@@ -8,7 +8,7 @@ export interface User {
   dayOfBirth: string;
   phone?: string;
   gender: "MALE" | "FEMALE";
-  role: "ADMIN" | "PATIENT";
+  role: "ADMIN" | "PATIENT" | "DOCTOR";
   isActive: boolean;
   createdAt: string;
   updatedAt: string;

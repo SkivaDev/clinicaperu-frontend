@@ -9,6 +9,7 @@ interface AuthState {
   setAuth: (user: User, token: string) => void;
   logout: () => void;
   updateUser: (userData: Partial<User>) => void;
+  syncWithCookies: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -28,10 +29,6 @@ export const useAuthStore = create<AuthState>()(
           token: null, 
           isAuthenticated: false 
         });
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem('token');
-          document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-        }
       },
       updateUser: (userData) => {
         const currentUser = get().user;
@@ -39,14 +36,26 @@ export const useAuthStore = create<AuthState>()(
           set({ user: { ...currentUser, ...userData } });
         }
       },
+      syncWithCookies: () => {
+        if (typeof window === 'undefined') return;
+        
+        const cookies = document.cookie.split(';');
+        const tokenCookie = cookies.find(cookie => cookie.trim().startsWith('token='));
+        const hasToken = !!tokenCookie;
+        
+        const currentState = get();
+        
+        // Si hay token en cookies pero no en Zustand, o viceversa
+        if (hasToken !== currentState.isAuthenticated) {
+          if (!hasToken && currentState.isAuthenticated) {
+            // Token en Zustand pero no en cookies → limpiar Zustand
+            set({ user: null, token: null, isAuthenticated: false });
+          }
+        }
+      }
     }),
     {
       name: 'auth-storage',
-      partialize: (state) => ({ 
-        user: state.user, 
-        token: state.token,
-        isAuthenticated: state.isAuthenticated 
-      }),
     }
   )
 );
