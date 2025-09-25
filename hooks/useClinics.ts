@@ -27,7 +27,7 @@ export const useClinics = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
-      router.push('/admin/clinics');
+      setTimeout(() => router.push('/admin/clinics'), 2000);
     },
   });
 
@@ -46,7 +46,7 @@ export const useClinics = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
       queryClient.invalidateQueries({ queryKey: [BASE_KEY, id] });
-      router.push('/admin/clinics');
+      setTimeout(() => router.push('/admin/clinics'), 2000);
     },
   });
 
@@ -57,7 +57,6 @@ export const useClinics = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
-      router.push('/admin/clinics');
     },
   });
 

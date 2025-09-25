@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -20,251 +20,282 @@ import {
   Mail,
   Eye
 } from 'lucide-react';
-
+import { useClinics } from '@/hooks/useClinics';
+import { Clinic } from '@/types/clinic';
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 // Types
-interface Clinic {
-  id: string;
-  name: string;
-  address: string;
-  district: string;
-  province: string;
-  department: string;
-  phone?: string;
-  email?: string;
-  isActive: boolean;
-  doctorCount: number;
-  roomCount: number;
-  appointmentCount: number;
-  createdAt: string;
-  updatedAt: string;
-}
+// interface Clinic {
+//   id: string;
+//   name: string;
+//   address: string;
+//   district: string;
+//   province: string;
+//   department: string;
+//   phone?: string;
+//   email?: string;
+//   isActive: boolean;
+//   doctorCount: number;
+//   roomCount: number;
+//   appointmentCount: number;
+//   createdAt: string;
+//   updatedAt: string;
+// }
 
-interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-}
+// interface ApiResponse<T> {
+//   statusCode: number;
+//   message: string;
+//   data: T;
+// }
 
 // Mock API service - Replace with your actual API calls
-const ClinicService = {
-  async getAll(): Promise<ApiResponse<{ clinics: Clinic[]; total: number }>> {
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+// const ClinicService = {
+//   async getAll(): Promise<ApiResponse<{ clinics: Clinic[]; total: number }>> {
+//     // Simulate API call
+//     await new Promise(resolve => setTimeout(resolve, 1000));
     
-    const mockData = {
-      statusCode: 200,
-      message: "Clínicas obtenidas correctamente",
-      data: {
-        clinics: [
-          {
-            id: "1",
-            name: "Clínica San Juan",
-            address: "Av. Universitaria 1234",
-            district: "San Miguel",
-            province: "Lima",
-            department: "Lima",
-            phone: "01-234-5678",
-            email: "contacto@clinicasanjuan.com",
-            isActive: true,
-            doctorCount: 45,
-            roomCount: 8,
-            appointmentCount: 1250,
-            createdAt: "2024-01-15T10:00:00.000Z",
-            updatedAt: "2024-01-20T14:30:00.000Z"
-          },
-          {
-            id: "2", 
-            name: "Centro Médico El Sol",
-            address: "Jr. Las Flores 567",
-            district: "Miraflores",
-            province: "Lima",
-            department: "Lima",
-            phone: "01-567-8901",
-            email: "info@centroelsol.com",
-            isActive: true,
-            doctorCount: 32,
-            roomCount: 6,
-            appointmentCount: 890,
-            createdAt: "2024-01-16T10:00:00.000Z",
-            updatedAt: "2024-01-18T16:45:00.000Z"
-          },
-          {
-            id: "3",
-            name: "Policlínico Norte",
-            address: "Av. Los Alisos 890",
-            district: "Los Olivos",
-            province: "Lima", 
-            department: "Lima",
-            phone: "01-789-0123",
-            email: "admin@policliniconorte.com",
-            isActive: false,
-            doctorCount: 15,
-            roomCount: 4,
-            appointmentCount: 345,
-            createdAt: "2024-01-17T10:00:00.000Z",
-            updatedAt: "2024-01-19T09:15:00.000Z"
-          },
-          {
-            id: "4",
-            name: "Clínica Internacional",
-            address: "Av. Guardia Civil 2345",
-            district: "San Borja",
-            province: "Lima",
-            department: "Lima", 
-            phone: "01-345-6789",
-            email: "contacto@internacional.com.pe",
-            isActive: true,
-            doctorCount: 78,
-            roomCount: 12,
-            appointmentCount: 2150,
-            createdAt: "2024-01-10T10:00:00.000Z",
-            updatedAt: "2024-01-22T11:20:00.000Z"
-          },
-          {
-            id: "5",
-            name: "Centro de Salud Esperanza",
-            address: "Jr. Esperanza 456",
-            district: "Villa El Salvador",
-            province: "Lima",
-            department: "Lima",
-            phone: "01-456-7890",
-            email: null,
-            isActive: true,
-            doctorCount: 22,
-            roomCount: 3,
-            appointmentCount: 567,
-            createdAt: "2024-01-12T10:00:00.000Z",
-            updatedAt: "2024-01-21T13:30:00.000Z"
-          }
-        ],
-        total: 5
-      }
-    };
+//     const mockData = {
+//       statusCode: 200,
+//       message: "Clínicas obtenidas correctamente",
+//       data: {
+//         clinics: [
+//           {
+//             id: "1",
+//             name: "Clínica San Juan",
+//             address: "Av. Universitaria 1234",
+//             district: "San Miguel",
+//             province: "Lima",
+//             department: "Lima",
+//             phone: "01-234-5678",
+//             email: "contacto@clinicasanjuan.com",
+//             isActive: true,
+//             doctorCount: 45,
+//             roomCount: 8,
+//             appointmentCount: 1250,
+//             createdAt: "2024-01-15T10:00:00.000Z",
+//             updatedAt: "2024-01-20T14:30:00.000Z"
+//           },
+//           {
+//             id: "2", 
+//             name: "Centro Médico El Sol",
+//             address: "Jr. Las Flores 567",
+//             district: "Miraflores",
+//             province: "Lima",
+//             department: "Lima",
+//             phone: "01-567-8901",
+//             email: "info@centroelsol.com",
+//             isActive: true,
+//             doctorCount: 32,
+//             roomCount: 6,
+//             appointmentCount: 890,
+//             createdAt: "2024-01-16T10:00:00.000Z",
+//             updatedAt: "2024-01-18T16:45:00.000Z"
+//           },
+//           {
+//             id: "3",
+//             name: "Policlínico Norte",
+//             address: "Av. Los Alisos 890",
+//             district: "Los Olivos",
+//             province: "Lima", 
+//             department: "Lima",
+//             phone: "01-789-0123",
+//             email: "admin@policliniconorte.com",
+//             isActive: false,
+//             doctorCount: 15,
+//             roomCount: 4,
+//             appointmentCount: 345,
+//             createdAt: "2024-01-17T10:00:00.000Z",
+//             updatedAt: "2024-01-19T09:15:00.000Z"
+//           },
+//           {
+//             id: "4",
+//             name: "Clínica Internacional",
+//             address: "Av. Guardia Civil 2345",
+//             district: "San Borja",
+//             province: "Lima",
+//             department: "Lima", 
+//             phone: "01-345-6789",
+//             email: "contacto@internacional.com.pe",
+//             isActive: true,
+//             doctorCount: 78,
+//             roomCount: 12,
+//             appointmentCount: 2150,
+//             createdAt: "2024-01-10T10:00:00.000Z",
+//             updatedAt: "2024-01-22T11:20:00.000Z"
+//           },
+//           {
+//             id: "5",
+//             name: "Centro de Salud Esperanza",
+//             address: "Jr. Esperanza 456",
+//             district: "Villa El Salvador",
+//             province: "Lima",
+//             department: "Lima",
+//             phone: "01-456-7890",
+//             email: null,
+//             isActive: true,
+//             doctorCount: 22,
+//             roomCount: 3,
+//             appointmentCount: 567,
+//             createdAt: "2024-01-12T10:00:00.000Z",
+//             updatedAt: "2024-01-21T13:30:00.000Z"
+//           }
+//         ],
+//         total: 5
+//       }
+//     };
     
-    return mockData;
-  },
+//     return mockData;
+//   },
 
-  async delete(id: string): Promise<ApiResponse<null>> {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    return {
-      statusCode: 200,
-      message: "Clínica eliminada correctamente",
-      data: null
-    };
-  },
+//   async delete(id: string): Promise<ApiResponse<null>> {
+//     await new Promise(resolve => setTimeout(resolve, 500));
+//     return {
+//       statusCode: 200,
+//       message: "Clínica eliminada correctamente",
+//       data: null
+//     };
+//   },
 
-  async toggleStatus(id: string): Promise<ApiResponse<Clinic>> {
-    await new Promise(resolve => setTimeout(resolve, 500));
-    return {
-      statusCode: 200,
-      message: "Estado actualizado correctamente",
-      data: {} as Clinic
-    };
-  }
-};
+//   async toggleStatus(id: string): Promise<ApiResponse<Clinic>> {
+//     await new Promise(resolve => setTimeout(resolve, 500));
+//     return {
+//       statusCode: 200,
+//       message: "Estado actualizado correctamente",
+//       data: {} as Clinic
+//     };
+//   }
+// };
 
 export default function ClinicsPage() {
-  const [clinics, setClinics] = useState<Clinic[]>([]);
-  const [filteredClinics, setFilteredClinics] = useState<Clinic[]>([]);
-  const [loading, setLoading] = useState(true);
+
+  const { clinics, isLoading, error: fetchError, updateClinic, deleteClinic, isDeleting } = useClinics();
+
+  // const [clinics, setClinics] = useState<Clinic[]>([]);
+  // const [filteredClinics, setFilteredClinics] = useState<Clinic[]>([]);
+  // const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [sortBy, setSortBy] = useState<'name' | 'doctorCount' | 'roomCount' | 'createdAt'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
+  // const [deleteLoading, setDeleteLoading] = useState(false);
 
   // Load clinics
-  useEffect(() => {
-    loadClinics();
-  }, []);
+  // useEffect(() => {
+  //   loadClinics();
+  // }, []);
 
   // Filter and sort clinics
-  useEffect(() => {
-    let filtered = clinics.filter(clinic => {
-      const matchesSearch = 
-        clinic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        clinic.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        clinic.district.toLowerCase().includes(searchTerm.toLowerCase());
+  // useEffect(() => {
+  //   let filtered = clinics.filter(clinic => {
+  //     const matchesSearch = 
+  //       clinic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       clinic.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+  //       clinic.district.toLowerCase().includes(searchTerm.toLowerCase());
       
-      const matchesStatus = statusFilter === 'all' || 
-                           (statusFilter === 'active' && clinic.isActive) ||
-                           (statusFilter === 'inactive' && !clinic.isActive);
+  //     const matchesStatus = statusFilter === 'all' || 
+  //                          (statusFilter === 'active' && clinic.isActive) ||
+  //                          (statusFilter === 'inactive' && !clinic.isActive);
 
-      return matchesSearch && matchesStatus;
-    });
+  //     return matchesSearch && matchesStatus;
+  //   });
 
-    // Sort
-    filtered.sort((a, b) => {
-      let aValue = a[sortBy];
-      let bValue = b[sortBy];
+  //   // Sort
+  //   filtered.sort((a, b) => {
+  //     let aValue = a[sortBy];
+  //     let bValue = b[sortBy];
 
-      if (sortBy === 'createdAt') {
-        aValue = new Date(a.createdAt).getTime();
-        bValue = new Date(b.createdAt).getTime();
-      }
+  //     if (sortBy === 'createdAt') {
+  //       aValue = new Date(a.createdAt).getTime();
+  //       bValue = new Date(b.createdAt).getTime();
+  //     }
 
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
-      }
-    });
+  //     if (sortOrder === 'asc') {
+  //       return aValue > bValue ? 1 : -1;
+  //     } else {
+  //       return aValue < bValue ? 1 : -1;
+  //     }
+  //   });
 
-    setFilteredClinics(filtered);
-  }, [clinics, searchTerm, statusFilter, sortBy, sortOrder]);
+  //   setFilteredClinics(filtered);
+  // }, [clinics, searchTerm, statusFilter, sortBy, sortOrder]);
 
-  const loadClinics = async () => {
-    try {
-      setLoading(true);
-      const response = await ClinicService.getAll();
-      setClinics(response.data.clinics);
-    } catch (error) {
-      console.error('Error loading clinics:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // const loadClinics = async () => {
+  //   try {
+  //     setLoading(true);
+  //     const response = await ClinicService.getAll();
+  //     setClinics(response.data.clinics);
+  //   } catch (error) {
+  //     console.error('Error loading clinics:', error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  // 🔥 Lógica central en un useMemo
+      const filteredClinics = useMemo(() => {
+        if (!clinics) return [];
+    
+        // Filtrar
+        const result = clinics.filter((clinic) => {
+          const matchesSearch =
+          clinic.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          clinic.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          clinic.ubigeoDist.toLowerCase().includes(searchTerm.toLowerCase());
+    
+          const matchesStatus =
+            statusFilter === "all" ||
+            (statusFilter === "active" && clinic.isActive) ||
+            (statusFilter === "inactive" && !clinic.isActive);
+    
+          return matchesSearch && matchesStatus;
+        });
+
+
+        // Ordenar
+        const sortedResult = result.sort((a, b) => {
+          let aValue = a[sortBy];
+          let bValue = b[sortBy];
+
+          if (sortBy === 'createdAt') {
+            aValue = new Date(a.createdAt).getTime();
+            bValue = new Date(b.createdAt).getTime();
+          }
+
+          if (sortOrder === 'asc') {
+            return aValue > bValue ? 1 : -1;
+          } else {
+            return aValue < bValue ? 1 : -1;
+          }
+        });
+
+        return sortedResult;
+      }, [clinics, searchTerm, statusFilter, sortBy, sortOrder]);
 
   const handleDelete = async () => {
     if (!selectedClinic) return;
 
-    try {
-      setDeleteLoading(true);
-      await ClinicService.delete(selectedClinic.id);
-      setClinics(prev => prev.filter(c => c.id !== selectedClinic.id));
-      setDeleteModalOpen(false);
-      setSelectedClinic(null);
-    } catch (error) {
-      console.error('Error deleting clinic:', error);
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
-
-  const handleToggleStatus = async (clinic: Clinic) => {
-    try {
-      await ClinicService.toggleStatus(clinic.id);
-      setClinics(prev => 
-        prev.map(c => 
-          c.id === clinic.id ? { ...c, isActive: !c.isActive } : c
-        )
-      );
-    } catch (error) {
-      console.error('Error toggling status:', error);
-    }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    deleteClinic(selectedClinic.id, {
+      onSuccess: () => {
+        setDeleteModalOpen(false);
+        setSelectedClinic(null);
+      },
     });
   };
 
-  if (loading) {
+  const handleToggleStatus = async (clinic: Clinic) => {
+    updateClinic({
+      id: clinic.id,
+      data: { isActive: !clinic.isActive },
+    });
+  };
+
+  const formatDate = (dateString: string) => {
+        return format(new Date(dateString), "dd/MM/yyyy", { locale: es });
+      };
+
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -301,7 +332,7 @@ export default function ClinicsPage() {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Clínicas</p>
-              <p className="text-2xl font-bold text-gray-900">{clinics.length}</p>
+              <p className="text-2xl font-bold text-gray-900">{clinics.length ?? 0}</p>
             </div>
           </div>
         </div>
@@ -314,7 +345,7 @@ export default function ClinicsPage() {
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Activas</p>
               <p className="text-2xl font-bold text-gray-900">
-                {clinics.filter(c => c.isActive).length}
+                {clinics.filter(c => c.isActive).length ?? 0}
               </p>
             </div>
           </div>
@@ -328,7 +359,8 @@ export default function ClinicsPage() {
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Doctores</p>
               <p className="text-2xl font-bold text-gray-900">
-                {clinics.reduce((total, c) => total + c.doctorCount, 0)}
+                {/* {clinics.reduce((total, c) => total + c.doctorCount, 0)} */}
+                0
               </p>
             </div>
           </div>
@@ -342,7 +374,7 @@ export default function ClinicsPage() {
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Salas</p>
               <p className="text-2xl font-bold text-gray-900">
-                {clinics.reduce((total, c) => total + c.roomCount, 0)}
+              {clinics?.reduce((total, c) => total + (c.rooms?.length || 0), 0) ?? 0}
               </p>
             </div>
           </div>
@@ -370,7 +402,7 @@ export default function ClinicsPage() {
               <Filter className="w-4 h-4 text-gray-400" />
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">Todos los estados</option>
@@ -389,7 +421,7 @@ export default function ClinicsPage() {
               </button>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'name' | 'doctorCount' | 'roomCount' | 'createdAt')}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="name">Nombre</option>
@@ -446,7 +478,7 @@ export default function ClinicsPage() {
                         <span className="truncate max-w-xs">{clinic.address}</span>
                       </div>
                       <div className="text-xs text-gray-500">
-                        {clinic.district}, {clinic.province}
+                        {clinic.ubigeoDist}, {clinic.ubigeoProv}
                       </div>
                     </div>
                   </td>
@@ -485,11 +517,12 @@ export default function ClinicsPage() {
                     <div className="flex items-center space-x-4 text-sm text-gray-900">
                       <div className="flex items-center">
                         <Users className="w-4 h-4 text-gray-400 mr-1" />
-                        <span>{clinic.doctorCount}</span>
+                        {/* <span>{clinic.doctorCount}</span> */}
+                        <span>0</span>
                       </div>
                       <div className="flex items-center">
                         <Bed className="w-4 h-4 text-gray-400 mr-1" />
-                        <span>{clinic.roomCount}</span>
+                        <span>{clinic.rooms?.length ?? 0}</span>
                       </div>
                     </div>
                   </td>
@@ -554,23 +587,23 @@ export default function ClinicsPage() {
               <div className="mt-4 text-center">
                 <h3 className="text-lg font-medium text-gray-900">Eliminar Clínica</h3>
                 <p className="text-sm text-gray-500 mt-2">
-                  ¿Estás seguro de que deseas eliminar la clínica "{selectedClinic?.name}"?
+                  ¿Estás seguro de que deseas eliminar la clínica &quot;{selectedClinic?.name}&quot;?
                   Esta acción eliminará también todas las salas asociadas y no se puede deshacer.
                 </p>
                 <div className="flex justify-center space-x-4 mt-6">
                   <button
                     onClick={() => setDeleteModalOpen(false)}
-                    disabled={deleteLoading}
+                    disabled={isDeleting}
                     className="px-4 py-2 bg-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
                   >
                     Cancelar
                   </button>
                   <button
                     onClick={handleDelete}
-                    disabled={deleteLoading}
+                    disabled={isDeleting}
                     className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 flex items-center"
                   >
-                    {deleteLoading && (
+                    {isDeleting && (
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     )}
                     Eliminar
