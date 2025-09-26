@@ -29,21 +29,6 @@ import { useDoctors } from '@/hooks/useDoctors';
 import { useClinics } from '@/hooks/useClinics';
 import { useSpecialties } from '@/hooks/useSpecialties';
 
-// Mock data para especialidades y clínicas - en producción vendrían de API
-// const specialties = [
-//   { id: '1', name: 'Cardiología' },
-//   { id: '2', name: 'Dermatología' },
-//   { id: '3', name: 'Neurología' },
-//   { id: '4', name: 'Pediatría' },
-//   { id: '5', name: 'Ginecología' },
-// ];
-
-// const clinics = [
-//   { id: '1', name: 'Clínica San Juan' },
-//   { id: '2', name: 'Centro Médico El Sol' },
-//   { id: '3', name: 'Hospital Nacional' },
-// ];
-
 export default function NewDoctorPage() {
   const { createDoctor, isCreating, createError, isCreated } = useDoctors();
   const { clinics } = useClinics();
@@ -73,7 +58,7 @@ export default function NewDoctorPage() {
   const dni = watch('dni') || '';
   const firstName = watch('firstName') || '';
   const lastName = watch('lastName') || '';
-  const cmp = watch('cmp') || '';
+  const cmp = watch('cmp');
   const email = watch('email') || '';
   const phone = watch('phone') || '';
   const password = watch('password') || '';
@@ -513,14 +498,13 @@ export default function NewDoctorPage() {
                       <Stethoscope className="h-5 w-5 text-gray-400" />
                     </div>
                     <input
-                      type="text"
+                      type="number"
                       id="cmp"
-                      {...register("cmp")}
+                      {...register("cmp", { valueAsNumber: true })}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                         errors.cmp ? "border-red-300 bg-red-50" : "border-gray-300"
                       }`}
                       placeholder="123456"
-                      maxLength={20}
                     />
                   </div>
                   {errors.cmp && (

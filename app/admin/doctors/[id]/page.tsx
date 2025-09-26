@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateDoctorSchema, UpdateDoctorPayload } from "@/lib/validations/doctor";
+import { updateDoctorSchema, UpdateDoctorPayload, UpdateDoctorFormData } from "@/lib/validations/doctor";
 import { useDoctors, useDoctor } from '@/hooks/useDoctors';
 import { useSpecialties } from '@/hooks/useSpecialties';
 import { useClinics } from '@/hooks/useClinics';
@@ -69,11 +69,14 @@ export default function EditDoctorPage() {
     watch,
     setValue,
     reset,
-    formState: { errors, isValid, isDirty },
-  } = useForm<UpdateDoctorPayload>({
+    formState: { errors, isValid, isDirty, dirtyFields},
+  } = useForm<UpdateDoctorFormData>({
     resolver: zodResolver(updateDoctorSchema),
-    mode: "onChange",
+    mode: "onTouched",
   });
+
+  console.log("Dirty fields:", dirtyFields);
+  console.log("isValid:", isValid, "isDirty:", isDirty, "errors:", errors);
 
   // Initialize form with doctor data
   React.useEffect(() => {
@@ -106,7 +109,7 @@ export default function EditDoctorPage() {
   const dni = watch('dni') || '';
   const firstName = watch('firstName') || '';
   const lastName = watch('lastName') || '';
-  const cmp = watch('cmp') || '';
+  const cmp = watch('cmp');
   const email = watch('email') || '';
   const phone = watch('phone') || '';
   const password = watch('password') || '';
@@ -208,7 +211,7 @@ export default function EditDoctorPage() {
     // Password changes
     if (data.password && data.password.trim() !== '') {
       changedData.password = data.password;
-      changedData.confirmPassword = data.confirmPassword;
+      // changedData.confirmPassword = data.confirmPassword;
     }
 
     console.log('Doctor data to update:', changedData);
@@ -739,9 +742,9 @@ export default function EditDoctorPage() {
                       <Stethoscope className="h-5 w-5 text-gray-400" />
                     </div>
                     <input
-                      type="text"
+                      type="number"
                       id="cmp"
-                      {...register("cmp")}
+                      {...register("cmp", { valueAsNumber: true })}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                         errors.cmp ? "border-red-300 bg-red-50" : "border-gray-300"
                       }`}
@@ -756,7 +759,7 @@ export default function EditDoctorPage() {
                     </p>
                   )}
                   <p className="text-xs text-gray-500">
-                    {cmp.toString().length}/20 caracteres
+                      Solo números
                   </p>
                 </div>
 
@@ -1021,12 +1024,11 @@ export default function EditDoctorPage() {
                 </button>
               )}
             </div>
-
             <button
               type="submit"
-              disabled={!isValid || isUpdating || !isDirty}
+              disabled={isUpdating || !isDirty}
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
-                isValid && !isUpdating && isDirty
+                !isUpdating && isDirty
                   ? "bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
