@@ -13,7 +13,7 @@ export const useClinics = () => {
   const clinicsQuery = useQuery({
     queryKey: [BASE_KEY],
     queryFn: async (): Promise<Clinic[]> => {
-      const { data } = await apiClient.get("/clinics");
+      const { data } = await apiClient.get("/admin/clinics");
       return data.data; // { statusCode, message, data: Clinic[] }
     },
     staleTime: 5 * 60 * 1000,
@@ -22,7 +22,7 @@ export const useClinics = () => {
   /* ----------- CREATE ------------ */
   const createClinicMutation = useMutation({
     mutationFn: async (payload: CreateClinicRequest): Promise<Clinic> => {
-      const { data } = await apiClient.post('/clinics', payload);
+      const { data } = await apiClient.post('/admin/clinics', payload);
       return data.data;
     },
     onSuccess: () => {
@@ -40,7 +40,7 @@ export const useClinics = () => {
       id: string;
       data: UpdateClinicRequest;
     }): Promise<Clinic> => {
-      const res = await apiClient.patch(`/clinics/${id}`, data);
+      const res = await apiClient.patch(`/admin/clinics/${id}`, data);
       return res.data;
     },
     onSuccess: (_, { id }) => {
@@ -53,7 +53,7 @@ export const useClinics = () => {
   /* ----------- DELETE ------------ */
   const deleteClinicMutation = useMutation({
     mutationFn: async (id: string): Promise<void> => {
-      await apiClient.delete(`/clinics/${id}`);
+      await apiClient.delete(`/admin/clinics/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
@@ -93,7 +93,7 @@ export const useClinic = (id: string | undefined) => {
     return useQuery({
       queryKey: [BASE_KEY, id],
       queryFn: async (): Promise<Clinic> => {
-        const response = await apiClient.get(`/clinics/${id}`);
+        const response = await apiClient.get(`/admin/clinics/${id}`);
         return response.data.data;
       },
       enabled: !!id, // Solo se ejecuta si hay un ID

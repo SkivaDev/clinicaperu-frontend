@@ -5,6 +5,7 @@
         "auth",
         "patient",
         "admin",
-        "clinics"
+        "clinics",
+        "doctors"
     ]
 }

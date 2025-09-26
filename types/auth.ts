@@ -2,14 +2,14 @@ export interface User {
   id: string;
   dni: string;
   email: string;
-  names: string;
-  fatherSurname: string;
-  motherSurname: string;
+  firstName: string;
+  lastName: string;
   dayOfBirth: string;
-  phone?: string;
+  phone: string | null;
   gender: "MALE" | "FEMALE";
   role: "ADMIN" | "PATIENT" | "DOCTOR";
   isActive: boolean;
+  profileImage: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -23,9 +23,8 @@ export interface RegisterRequest {
   dni: string;
   email: string;
   password: string;
-  names: string;
-  fatherSurname: string;
-  motherSurname: string;
+  firstName: string;
+  lastName: string;
   dayOfBirth: string;
   phone?: string;
   gender: "MALE" | "FEMALE";

@@ -57,7 +57,7 @@ export const useSpecialties = () => {
   // DELETE SPECIALTY
   const deleteSpecialtyMutation = useMutation({
     mutationFn: async (id: string): Promise<void> => {
-      await apiClient.delete(`/specialties/${id}`);
+      await apiClient.delete(`/admin/specialties/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["specialties"] });

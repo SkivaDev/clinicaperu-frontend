@@ -1,0 +1,1072 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { 
+  ArrowLeft, 
+  Save, 
+  AlertCircle, 
+  CheckCircle, 
+  UserCheck,
+  Stethoscope,
+  Building2,
+  Mail,
+  Phone,
+  Calendar,
+  DollarSign,
+  GraduationCap,
+  User,
+  Upload,
+  X,
+  Camera,
+  Eye,
+  EyeOff,
+  Loader2,
+  History,
+  Users
+} from 'lucide-react';
+import { SubmitHandler, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { updateDoctorSchema, UpdateDoctorPayload } from "@/lib/validations/doctor";
+import { useDoctors, useDoctor } from '@/hooks/useDoctors';
+import { useSpecialties } from '@/hooks/useSpecialties';
+import { useClinics } from '@/hooks/useClinics';
+
+// // Mock data para especialidades y clínicas - en producción vendrían de API
+// const specialties = [
+//   { id: '1', name: 'Cardiología' },
+//   { id: '2', name: 'Dermatología' },
+//   { id: '3', name: 'Neurología' },
+//   { id: '4', name: 'Pediatría' },
+//   { id: '5', name: 'Ginecología' },
+// ];
+
+// const clinics = [
+//   { id: '1', name: 'Clínica San Juan' },
+//   { id: '2', name: 'Centro Médico El Sol' },
+//   { id: '3', name: 'Hospital Nacional' },
+// ];
+
+export default function EditDoctorPage() {
+  const params = useParams();
+  const doctorId = params?.id as string;
+  
+  const { updateDoctor, isUpdating, updateError, isUpdated } = useDoctors();
+  const { data: doctor, isLoading: isDoctorLoading, isError: isDoctorError } = useDoctor(doctorId);
+  const { specialties } = useSpecialties();
+  const { clinics } = useClinics();
+
+  
+  const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
+  const [imagePreview, setImagePreview] = React.useState<string | null>(null);
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    reset,
+    formState: { errors, isValid, isDirty },
+  } = useForm<UpdateDoctorPayload>({
+    resolver: zodResolver(updateDoctorSchema),
+    mode: "onChange",
+  });
+
+  // Initialize form with doctor data
+  React.useEffect(() => {
+    if (doctor) {
+      reset({
+        dni: doctor.user?.dni || '',
+        firstName: doctor.user?.firstName || '',
+        lastName: doctor.user?.lastName || '',
+        email: doctor.user?.email || '',
+        phone: doctor.user?.phone || '',
+        dayOfBirth: doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '',
+        gender: doctor.user?.gender || 'MALE',
+        cmp: doctor.cmp || undefined,
+        yearsOfExperience: doctor.yearsOfExperience || undefined,
+        consultationPrice: doctor.consultationPrice || undefined,
+        specialtyId: doctor.specialty?.id || '',
+        clinicId: doctor.clinic?.id || '',
+        isActive: doctor.isActive ?? true,
+        profileImage: doctor.user?.profileImage || null,
+      });
+
+      // Set current profile image as preview
+      if (doctor.user?.profileImage) {
+        setImagePreview(doctor.user.profileImage);
+      }
+    }
+  }, [doctor, reset]);
+
+  // Watch form values
+  const dni = watch('dni') || '';
+  const firstName = watch('firstName') || '';
+  const lastName = watch('lastName') || '';
+  const cmp = watch('cmp') || '';
+  const email = watch('email') || '';
+  const phone = watch('phone') || '';
+  const password = watch('password') || '';
+  const confirmPassword = watch('confirmPassword') || '';
+  const yearsOfExperience = watch('yearsOfExperience');
+  const consultationPrice = watch('consultationPrice');
+  const specialtyId = watch('specialtyId') || '';
+  const clinicId = watch('clinicId') || '';
+  const isActive = watch('isActive') ?? true;
+  const gender = watch('gender');
+
+  // Get names for preview
+  const selectedSpecialty = specialties.find(s => s.id === specialtyId);
+  const selectedClinic = clinics.find(c => c.id === clinicId);
+
+  // Handle image upload
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedImage(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeImage = () => {
+    setSelectedImage(null);
+    setImagePreview(doctor?.user?.profileImage || null);
+  };
+
+  const handleReset = () => {
+    if (doctor) {
+      reset({
+        dni: doctor.user?.dni || '',
+        firstName: doctor.user?.firstName || '',
+        lastName: doctor.user?.lastName || '',
+        email: doctor.user?.email || '',
+        phone: doctor.user?.phone || '',
+        dayOfBirth: doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '',
+        gender: doctor.user?.gender || 'MALE',
+        cmp: doctor.cmp || undefined,
+        yearsOfExperience: doctor.yearsOfExperience || undefined,
+        consultationPrice: doctor.consultationPrice || undefined,
+        specialtyId: doctor.specialty?.id || '',
+        clinicId: doctor.clinic?.id || '',
+        isActive: doctor.isActive ?? true,
+        profileImage: doctor.user?.profileImage || null,
+      });
+
+      // Reset image preview
+      if (doctor.user?.profileImage) {
+        setImagePreview(doctor.user.profileImage);
+      } else {
+        setImagePreview(null);
+      }
+      setSelectedImage(null);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("es-ES", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const onSubmit: SubmitHandler<UpdateDoctorPayload> = async (data) => {
+    if (!doctor) return;
+
+    // Only send changed fields
+    const changedData: Partial<UpdateDoctorPayload> = {};
+
+    // Personal information changes
+    if (data.dni !== doctor.user?.dni) changedData.dni = data.dni;
+    if (data.firstName !== doctor.user?.firstName) changedData.firstName = data.firstName;
+    if (data.lastName !== doctor.user?.lastName) changedData.lastName = data.lastName;
+    if (data.email !== doctor.user?.email) changedData.email = data.email;
+    if (data.phone !== (doctor.user?.phone || '')) changedData.phone = data.phone;
+    if (data.gender !== doctor.user?.gender) changedData.gender = data.gender;
+    
+    // Date comparison needs special handling
+    const currentDate = doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '';
+    if (data.dayOfBirth !== currentDate) changedData.dayOfBirth = data.dayOfBirth;
+
+    // Professional information changes
+    if (data.cmp !== doctor.cmp) changedData.cmp = data.cmp;
+    if (data.yearsOfExperience !== doctor.yearsOfExperience) changedData.yearsOfExperience = data.yearsOfExperience;
+    if (data.consultationPrice !== doctor.consultationPrice) changedData.consultationPrice = data.consultationPrice;
+    if (data.specialtyId !== doctor.specialty?.id) changedData.specialtyId = data.specialtyId;
+    if (data.clinicId !== doctor.clinic?.id) changedData.clinicId = data.clinicId;
+    if (data.isActive !== doctor.isActive) changedData.isActive = data.isActive;
+
+    // Password changes
+    if (data.password && data.password.trim() !== '') {
+      changedData.password = data.password;
+      changedData.confirmPassword = data.confirmPassword;
+    }
+
+    console.log('Doctor data to update:', changedData);
+    console.log('Selected image (not sent):', selectedImage?.name);
+    
+    // Call updateDoctor with only changed data
+    updateDoctor({ id: doctorId, data: changedData as UpdateDoctorPayload });
+  };
+
+  // Loading state
+  if (isDoctorLoading) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-6">
+            <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+            Cargando Doctor
+          </h1>
+          <p className="text-gray-600">
+            Por favor espera mientras cargamos la información del doctor...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (isDoctorError || !doctor) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-6">
+            <AlertCircle className="w-8 h-8 text-red-600" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+            Error al Cargar
+          </h1>
+          <p className="text-gray-600 mb-6">
+            No se pudo cargar la información del doctor. Puede que el doctor no exista o haya un problema de conexión.
+          </p>
+          <Link
+            href="/admin/doctors"
+            className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Volver a Doctores
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Success state
+  if (isUpdated) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
+            <CheckCircle className="w-8 h-8 text-green-600" />
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+            ¡Doctor Actualizado!
+          </h1>
+          <p className="text-gray-600 mb-6">
+            Dr. {firstName} {lastName} ha sido actualizado exitosamente.
+          </p>
+          <Link href="/admin/doctors">
+            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              Volver a Doctores
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Link 
+            href="/admin/doctors"
+            className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5 mr-2" />
+            Volver a Doctores
+          </Link>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          {isDirty && (
+            <div className="flex items-center text-amber-600 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
+              <AlertCircle className="w-4 h-4 mr-2" />
+              <span className="text-sm font-medium">
+                Tienes cambios sin guardar
+              </span>
+            </div>
+          )}
+
+          <Link href={`/admin/doctors/${doctorId}/appointments`}>
+            <button className="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 focus:ring-4 focus:ring-purple-300 transition-colors">
+              Ver Citas
+            </button>
+          </Link>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      {doctor && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Pacientes</p>
+                <p className="text-2xl font-bold text-gray-900">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <Calendar className="w-6 h-6 text-green-600" />
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Citas</p>
+                <p className="text-2xl font-bold text-gray-900">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <GraduationCap className="w-6 h-6 text-purple-600" />
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Experiencia</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {doctor.yearsOfExperience || 0} años
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="flex items-center">
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <History className="w-6 h-6 text-orange-600" />
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-medium text-gray-600">Actualizado</p>
+                <p className="text-xs font-bold text-gray-900">
+                  {formatDate(doctor.updatedAt)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-lg">
+        {/* Form Header */}
+        <div className="px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center">
+            <div className="p-2 bg-blue-100 rounded-lg mr-4">
+              <UserCheck className="w-6 h-6 text-blue-600" />
+            </div>
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">
+                Editar Doctor: Dr. {doctor.user?.firstName} {doctor.user?.lastName}
+              </h1>
+              <p className="text-sm text-gray-600">
+                Actualiza la información del doctor
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Error Alert */}
+        {updateError && (
+          <div className="mx-6 mt-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center">
+            <AlertCircle className="w-5 h-5 text-red-600 mr-3 flex-shrink-0" />
+            <p className="text-red-700 text-sm font-medium">{updateError.message}</p>
+          </div>
+        )}
+
+        {/* Form Fields */}
+        <div className="p-6">
+          <div className="space-y-6">
+            {/* Personal Information */}
+            <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-600">
+              <h3 className="text-sm font-medium text-gray-900 mb-4">Información Personal</h3>
+              
+              {/* Profile Image Upload */}
+              <div className="flex justify-center mb-6">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700 text-center">
+                    Foto de Perfil
+                  </label>
+                  <div className="flex flex-col items-center">
+                    <div className="relative">
+                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400' : 'hover:border-blue-400'}`}>
+                        {imagePreview ? (
+                          <img
+                            src={imagePreview}
+                            alt="Preview"
+                            className="w-full h-full object-cover rounded-full"
+                          />
+                        ) : (
+                          <div className="text-center">
+                            <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                            <span className="text-sm text-gray-500">Subir foto</span>
+                          </div>
+                        )}
+                      </div>
+                      {selectedImage && (
+                        <button
+                          type="button"
+                          onClick={removeImage}
+                          className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-lg transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="file"
+                      id="profileImage"
+                      accept="image/*"
+                      onChange={handleImageChange}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="profileImage"
+                      className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors"
+                    >
+                      <Upload className="w-4 h-4 mr-2" />
+                      {selectedImage ? 'Cambiar foto' : imagePreview ? 'Actualizar foto' : 'Subir foto'}
+                    </label>
+                    <p className="text-xs text-gray-500 text-center mt-1">
+                      JPG, PNG o GIF. Máximo 2MB
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* DNI */}
+                <div className="space-y-2">
+                  <label htmlFor="dni" className="block text-sm font-medium text-gray-700">
+                    DNI <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <User className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="text"
+                      id="dni"
+                      {...register("dni")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.dni ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="12345678"
+                      maxLength={8}
+                    />
+                  </div>
+                  {errors.dni && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.dni.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">
+                    {dni.length}/8 caracteres
+                  </p>
+                </div>
+
+                {/* First Name */}
+                <div className="space-y-2">
+                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                    Nombres <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="firstName"
+                    {...register("firstName")}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.firstName ? "border-red-300 bg-red-50" : "border-gray-300"
+                    }`}
+                    placeholder="Juan Carlos"
+                    maxLength={50}
+                  />
+                  {errors.firstName && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.firstName.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">
+                    {firstName.length}/50 caracteres
+                  </p>
+                </div>
+
+                {/* Last Name */}
+                <div className="space-y-2">
+                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                    Apellidos <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="lastName"
+                    {...register("lastName")}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.lastName ? "border-red-300 bg-red-50" : "border-gray-300"
+                    }`}
+                    placeholder="Pérez García"
+                    maxLength={50}
+                  />
+                  {errors.lastName && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.lastName.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">
+                    {lastName.length}/50 caracteres
+                  </p>
+                </div>
+
+                {/* Email */}
+                <div className="space-y-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                    Email <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Mail className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="email"
+                      id="email"
+                      {...register("email")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.email ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="doctor@clinica.com"
+                    />
+                  </div>
+                  {errors.email && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.email.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-2">
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                    Teléfono
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Phone className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="tel"
+                      id="phone"
+                      {...register("phone")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.phone ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="+51 987-654-321"
+                    />
+                  </div>
+                  {errors.phone && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.phone.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Password */}
+                <div className="space-y-2">
+                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                    Nueva Contraseña
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      id="password"
+                      {...register("password")}
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.password ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="••••••••"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-5 w-5" />
+                      ) : (
+                        <Eye className="h-5 w-5" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.password.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">
+                    Dejar vacío para mantener la contraseña actual
+                  </p>
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-2">
+                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+                    Confirmar Nueva Contraseña
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      id="confirmPassword"
+                      {...register("confirmPassword")}
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.confirmPassword ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="••••••••"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-5 w-5" />
+                      ) : (
+                        <Eye className="h-5 w-5" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.confirmPassword && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.confirmPassword.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Date of Birth */}
+                <div className="space-y-2">
+                  <label htmlFor="dayOfBirth" className="block text-sm font-medium text-gray-700">
+                    Fecha de Nacimiento <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Calendar className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="date"
+                      id="dayOfBirth"
+                      {...register("dayOfBirth")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.dayOfBirth ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                    />
+                  </div>
+                  {errors.dayOfBirth && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.dayOfBirth.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Gender */}
+                <div className="space-y-2">
+                  <label htmlFor="gender" className="block text-sm font-medium text-gray-700">
+                    Género <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="gender"
+                    {...register("gender")}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.gender ? "border-red-300 bg-red-50" : "border-gray-300"
+                    }`}
+                  >
+                    <option value="MALE">Masculino</option>
+                    <option value="FEMALE">Femenino</option>
+                  </select>
+                  {errors.gender && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.gender.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Professional Information */}
+            <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-green-600">
+              <h3 className="text-sm font-medium text-gray-900 mb-4">Información Profesional</h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* CMP */}
+                <div className="space-y-2">
+                  <label htmlFor="cmp" className="block text-sm font-medium text-gray-700">
+                    CMP (Colegio Médico) <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Stethoscope className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="text"
+                      id="cmp"
+                      {...register("cmp")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.cmp ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="123456"
+                      maxLength={20}
+                    />
+                  </div>
+                  {errors.cmp && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.cmp.message}
+                    </p>
+                  )}
+                  <p className="text-xs text-gray-500">
+                    {cmp.toString().length}/20 caracteres
+                  </p>
+                </div>
+
+                {/* Specialty */}
+                <div className="space-y-2">
+                  <label htmlFor="specialty" className="block text-sm font-medium text-gray-700">
+                    Especialidad <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="specialty"
+                    {...register("specialtyId")}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.specialtyId ? "border-red-300 bg-red-50" : "border-gray-300"
+                    }`}
+                  >
+                    <option value="">Seleccionar especialidad</option>
+                    {specialties.map((specialty) => (
+                      <option key={specialty.id} value={specialty.id}>
+                        {specialty.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.specialtyId && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.specialtyId.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Clinic */}
+                <div className="space-y-2">
+                  <label htmlFor="clinic" className="block text-sm font-medium text-gray-700">
+                    Clínica <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Building2 className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <select
+                      id="clinic"
+                      {...register("clinicId")}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.clinicId ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                    >
+                      <option value="">Seleccionar clínica</option>
+                      {clinics.map((clinic) => (
+                        <option key={clinic.id} value={clinic.id}>
+                          {clinic.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {errors.clinicId && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.clinicId.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Years of Experience */}
+                <div className="space-y-2">
+                  <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700">
+                    Años de Experiencia
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <GraduationCap className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="number"
+                      id="yearsOfExperience"
+                      {...register("yearsOfExperience", { valueAsNumber: true })}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.yearsOfExperience ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="5"
+                      min="0"
+                      max="50"
+                    />
+                  </div>
+                  {errors.yearsOfExperience && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.yearsOfExperience.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Consultation Price */}
+                <div className="space-y-2">
+                  <label htmlFor="consultationPrice" className="block text-sm font-medium text-gray-700">
+                    Precio de Consulta (S/.)
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <DollarSign className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <input
+                      type="number"
+                      id="consultationPrice"
+                      {...register("consultationPrice", { valueAsNumber: true })}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.consultationPrice ? "border-red-300 bg-red-50" : "border-gray-300"
+                      }`}
+                      placeholder="100.00"
+                      min="0"
+                      step="0.01"
+                    />
+                  </div>
+                  {errors.consultationPrice && (
+                    <p className="text-red-600 text-sm flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      {errors.consultationPrice.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Status Toggle */}
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Estado del Doctor
+              </label>
+              <div className="flex items-center space-x-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setValue("isActive", !isActive, { shouldDirty: true })
+                  }
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                    isActive ? "bg-blue-600" : "bg-gray-200"
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      isActive ? "translate-x-6" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+                <span className="text-sm text-gray-700">
+                  {isActive ? (
+                    <span className="flex items-center text-green-600">
+                      <CheckCircle className="w-4 h-4 mr-1" />
+                      Activo (disponible para citas)
+                    </span>
+                  ) : (
+                    <span className="flex items-center text-gray-500">
+                      <AlertCircle className="w-4 h-4 mr-1" />
+                      Inactivo (no disponible para citas)
+                    </span>
+                  )}
+                </span>
+              </div>
+              {doctor && !isActive && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <div className="flex items-center">
+                    <AlertCircle className="w-4 h-4 text-amber-600 mr-2" />
+                    <p className="text-amber-700 text-xs">
+                      Advertencia: Desactivar al doctor cancelará todas sus citas pendientes 
+                      y no podrá recibir nuevas citas hasta que sea reactivado.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Preview Card */}
+            {(firstName || lastName || selectedSpecialty || selectedClinic) && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="text-sm font-medium text-blue-900 mb-3">Vista Previa del Doctor</h3>
+                <div className="flex items-center space-x-4">
+                  <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center overflow-hidden">
+                    {imagePreview ? (
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <UserCheck className="w-8 h-8 text-blue-600" />
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-blue-900">
+                      Dr. {firstName} {lastName}
+                    </h4>
+                    <p className="text-sm text-blue-700">
+                      {selectedSpecialty?.name || 'Especialidad no seleccionada'}
+                    </p>
+                    <p className="text-sm text-blue-600">
+                      {selectedClinic?.name || 'Clínica no seleccionada'}
+                    </p>
+                    {consultationPrice && (
+                      <p className="text-sm text-blue-600">
+                        S/. {consultationPrice.toFixed(2)} por consulta
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Metadata */}
+            {doctor && (
+              <div className="bg-gray-50 rounded-lg p-4 border">
+                <h3 className="text-sm font-medium text-gray-900 mb-3">
+                  Información del Registro
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-500">ID:</span>
+                    <span className="ml-2 font-mono text-gray-900">
+                      {doctor.id}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Usuario ID:</span>
+                    <span className="ml-2 font-mono text-gray-900">
+                      {doctor.user?.id}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Creado:</span>
+                    <span className="ml-2 text-gray-900">
+                      {formatDate(doctor.createdAt)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">CMP:</span>
+                    <span className="ml-2 text-gray-900">
+                      {doctor.cmp}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Form Actions */}
+        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 rounded-b-lg">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <Link
+                href="/admin/doctors"
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              >
+                Cancelar
+              </Link>
+
+              {isDirty && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+                >
+                  Descartar Cambios
+                </button>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={!isValid || isUpdating || !isDirty}
+              className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
+                isValid && !isUpdating && isDirty
+                  ? "bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
+              }`}
+            >
+              {isUpdating ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  {isDirty ? "Guardar Cambios" : "Sin Cambios"}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </form>
+
+      {/* Help Card */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex items-start">
+          <div className="p-2 bg-blue-100 rounded-lg mr-3">
+            <AlertCircle className="w-5 h-5 text-blue-600" />
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-blue-900 mb-1">
+              Consejos para editar doctores
+            </h3>
+            <ul className="text-sm text-blue-700 space-y-1">
+              <li>• Los cambios se aplicarán inmediatamente al guardar</li>
+              <li>• Puedes gestionar las citas desde el botón &quot;Ver Citas&quot;</li>
+              <li>• Desactivar un doctor cancelará sus citas pendientes</li>
+              <li>• La foto de perfil mejora la confianza de los pacientes</li>
+              <li>• El precio de consulta se mostrará a los pacientes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

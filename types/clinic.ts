@@ -17,6 +17,21 @@ export interface Clinic {
       clinicId: string;
       floor: string | null;
     }[];
+    doctors?: {
+      id: string;
+      cmp: number;
+      isActive: boolean;
+      yearsOfExperience: number | null;
+      consultationPrice: number | null;
+      attendedAppointments: number;
+      attendedPatients: number;
+      rating: number;
+      createdAt: string;
+      updatedAt: string;
+      specialtyId: string;
+      clinicId: string;
+      userId: string;
+    }[];
 }
 
 export interface CreateClinicRequest {

@@ -7,7 +7,7 @@ export interface Specialty {
     updatedAt: string;
     doctors?: {
         id: string
-        cmp: string
+        cmp: number
         userId: string,
         specialtyId: string,
         clinicId: string
