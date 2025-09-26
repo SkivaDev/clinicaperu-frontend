@@ -6,6 +6,7 @@
         "patient",
         "admin",
         "clinics",
-        "doctors"
+        "doctors",
+        "schedule"
     ]
 }
