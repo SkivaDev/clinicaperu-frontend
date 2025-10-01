@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { 
   ArrowLeft,
@@ -15,78 +15,10 @@ import {
   Building2,
   Stethoscope
 } from 'lucide-react';
-
-// Types based on Prisma schema
-interface User {
-  id: string;
-  dni: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  dayOfBirth: string;
-  phone?: string;
-  gender: 'MALE' | 'FEMALE';
-  profileImage?: string;
-  role: 'ADMIN' | 'PATIENT' | 'DOCTOR';
-  isActive: boolean;
-}
-
-interface Specialty {
-  id: string;
-  name: string;
-  description?: string;
-  isActive: boolean;
-}
-
-interface Clinic {
-  id: string;
-  name: string;
-  address: string;
-  ubigeoDept: string;
-  ubigeoProv: string;
-  ubigeoDist: string;
-  phone?: string;
-  email?: string;
-  isActive: boolean;
-}
-
-interface Schedule {
-  id: string;
-  dayOfWeek: number; // 0=Dom, 6=Sáb
-  startTime: string; // "08:00"
-  endTime: string; // "14:00"
-  slotMinutes: number;
-  effectiveFrom?: string;
-  effectiveTo?: string;
-  isActive: boolean;
-}
-
-interface Doctor {
-  id: string;
-  cmp: number;
-  isActive: boolean;
-  yearsOfExperience?: number;
-  consultationPrice?: number;
-  attendedAppointments: number;
-  attendedPatients: number;
-  rating: number;
-  createdAt: string;
-  updatedAt: string;
-  specialty: Specialty;
-  clinic: Clinic;
-  user: User;
-  schedules: Schedule[];
-}
-
-interface ScheduleInput {
-  dayOfWeek: number;
-  startTime: string;
-  endTime: string;
-  slotMinutes: number;
-  isActive: boolean;
-  effectiveFrom?: string;
-  effectiveTo?: string;
-}
+import { useDoctor } from '@/hooks/useDoctors';
+import { useSchedules } from '@/hooks/useSchedules';
+import { CreateScheduleRequest } from '@/types/schedule';
+// import { ScheduleResponseDto, CreateScheduleRequest } from '@/types/schedule';
 
 // Day names in Spanish
 const DAYS = [
@@ -116,227 +48,99 @@ const SLOT_DURATION_OPTIONS = [
   { value: 60, label: '1 hora' },
 ];
 
-// Mock API service
-const DoctorScheduleService = {
-  async getById(id: string): Promise<Doctor> {
-    await new Promise(resolve => setTimeout(resolve, 800));
-    
-    if (id === 'not-found') {
-      throw new Error('Doctor no encontrado');
-    }
-    
-    return {
-      id: id,
-      cmp: 12345,
-      isActive: true,
-      yearsOfExperience: 15,
-      consultationPrice: 150.00,
-      attendedAppointments: 245,
-      attendedPatients: 189,
-      rating: 4.8,
-      createdAt: "2024-01-15T08:00:00.000Z",
-      updatedAt: "2024-12-01T10:30:00.000Z",
-      user: {
-        id: "user-123",
-        dni: "12345678",
-        email: "carlos.rodriguez@hospital.com",
-        firstName: "Carlos",
-        lastName: "Rodriguez Martinez",
-        dayOfBirth: "1980-05-15T00:00:00.000Z",
-        phone: "987-654-321",
-        gender: "MALE" as const,
-        profileImage: null,
-        role: "DOCTOR" as const,
-        isActive: true
-      },
-      specialty: {
-        id: "spec-1",
-        name: "Cardiología",
-        description: "Especialidad médica que se encarga del estudio, diagnóstico y tratamiento de las enfermedades del corazón",
-        isActive: true
-      },
-      clinic: {
-        id: "clinic-1",
-        name: "Clínica San Juan",
-        address: "Av. Principal 123, San Isidro",
-        ubigeoDept: "15",
-        ubigeoProv: "01",
-        ubigeoDist: "18",
-        phone: "01-234-5678",
-        email: "contacto@clinicasanjuan.com",
-        isActive: true
-      },
-      schedules: [
-        {
-          id: "sch-1",
-          dayOfWeek: 1, // Lunes
-          startTime: "09:00",
-          endTime: "12:00",
-          slotMinutes: 30,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        },
-        {
-          id: "sch-2",
-          dayOfWeek: 1, // Lunes
-          startTime: "14:00",
-          endTime: "17:00",
-          slotMinutes: 30,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        },
-        {
-          id: "sch-3",
-          dayOfWeek: 2, // Martes
-          startTime: "09:00",
-          endTime: "12:00",
-          slotMinutes: 30,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        },
-        {
-          id: "sch-4",
-          dayOfWeek: 3, // Miércoles
-          startTime: "08:00",
-          endTime: "15:00",
-          slotMinutes: 20,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        },
-        {
-          id: "sch-5",
-          dayOfWeek: 4, // Jueves
-          startTime: "09:00",
-          endTime: "18:00",
-          slotMinutes: 45,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        },
-        {
-          id: "sch-6",
-          dayOfWeek: 5, // Viernes
-          startTime: "09:00",
-          endTime: "13:00",
-          slotMinutes: 30,
-          effectiveFrom: null,
-          effectiveTo: null,
-          isActive: true
-        }
-      ]
-    };
-  },
-
-  async updateSchedules(doctorId: string, schedules: ScheduleInput[]): Promise<Doctor> {
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Simulate validation error
-    if (schedules.filter(s => s.isActive).length === 0) {
-      throw new Error('El doctor debe tener al menos un horario activo');
-    }
-    
-    // Simulate overlapping schedules validation
-    const activeSchedules = schedules.filter(s => s.isActive);
-    for (let day = 0; day <= 6; day++) {
-      const daySchedules = activeSchedules.filter(s => s.dayOfWeek === day);
-      for (let i = 0; i < daySchedules.length; i++) {
-        for (let j = i + 1; j < daySchedules.length; j++) {
-          const schedule1 = daySchedules[i];
-          const schedule2 = daySchedules[j];
-          if (schedule1.startTime < schedule2.endTime && schedule2.startTime < schedule1.endTime) {
-            throw new Error(`Hay horarios solapados en ${DAYS.find(d => d.key === day)?.name}`);
-          }
-        }
-      }
-    }
-    
-    // Return updated doctor (mock)
-    const doctor = await this.getById(doctorId);
-    return {
-      ...doctor,
-      schedules: schedules.map((s, index) => ({
-        id: `sch-updated-${index}`,
-        ...s,
-        effectiveFrom: s.effectiveFrom || null,
-        effectiveTo: s.effectiveTo || null
-      }))
-    };
-  }
-};
+interface ScheduleInput {
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotMinutes: number;
+  isActive: boolean;
+  effectiveFrom?: string;
+  effectiveTo?: string;
+}
 
 interface DoctorSchedulePageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) {
-  const [doctor, setDoctor] = useState<Doctor | null>(null);
+  // Hooks para datos reales del backend
+  const { id: doctorId } = React.use(params);
+  const { data: doctor, isLoading: isLoadingDoctor, isError: isErrorDoctor, error: doctorError } = useDoctor(doctorId);
+  const { 
+    schedules: backendSchedules, 
+    isLoading: isLoadingSchedules, 
+    isError: isErrorSchedules,
+    updateSchedules,
+    isUpdating,
+    updateError
+  } = useSchedules(doctorId);
+
+  // Estados locales para el formulario
   const [schedules, setSchedules] = useState<ScheduleInput[]>([]);
   const [originalSchedules, setOriginalSchedules] = useState<ScheduleInput[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
 
+  // Sincronizar schedules del backend con el estado local
   useEffect(() => {
-    loadDoctor();
-  }, [params.id]);
-
-  useEffect(() => {
-    if (doctor) {
-      const scheduleInputs = doctor.schedules.map(schedule => ({
+    if (backendSchedules && backendSchedules.length > 0) {
+      const scheduleInputs = backendSchedules.map(schedule => ({
         dayOfWeek: schedule.dayOfWeek,
         startTime: schedule.startTime,
         endTime: schedule.endTime,
         slotMinutes: schedule.slotMinutes,
         isActive: schedule.isActive,
-        effectiveFrom: schedule.effectiveFrom || undefined,
-        effectiveTo: schedule.effectiveTo || undefined
+        effectiveFrom: schedule.effectiveFrom?.toString() || undefined,
+        effectiveTo: schedule.effectiveTo?.toString() || undefined
       }));
       setSchedules(scheduleInputs);
       setOriginalSchedules(scheduleInputs);
+    } else if (backendSchedules) {
+      // Si no hay horarios, inicializar array vacío
+      setSchedules([]);
+      setOriginalSchedules([]);
     }
-  }, [doctor]);
+  }, [backendSchedules]);
 
+  // Detectar cambios
   useEffect(() => {
     const hasChanged = JSON.stringify(schedules) !== JSON.stringify(originalSchedules);
     setHasChanges(hasChanged);
   }, [schedules, originalSchedules]);
 
-  const loadDoctor = async () => {
-    try {
-      setLoading(true);
-      const doctorData = await DoctorScheduleService.getById(params.id);
-      setDoctor(doctorData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al cargar el doctor');
-    } finally {
-      setLoading(false);
+  // Sincronizar errores del hook
+  useEffect(() => {
+    if (updateError) {
+      setError(updateError instanceof Error ? updateError.message : 'Error al guardar los horarios');
     }
-  };
+  }, [updateError]);
 
   const handleSave = async () => {
-    if (!hasChanges || !doctor) return;
+    if (!hasChanges) return;
     
     try {
-      setSaving(true);
       setError(null);
       
-      const updatedDoctor = await DoctorScheduleService.updateSchedules(params.id, schedules);
-      setDoctor(updatedDoctor);
-      setOriginalSchedules([...schedules]);
-      setSuccess(true);
+      // Convertir ScheduleInput a CreateScheduleRequest para el backend
+      const schedulesToSave: CreateScheduleRequest[] = schedules.map(schedule => ({
+        dayOfWeek: schedule.dayOfWeek,
+        startTime: schedule.startTime,
+        endTime: schedule.endTime,
+        slotMinutes: schedule.slotMinutes,
+        isActive: schedule.isActive,
+        effectiveFrom: schedule.effectiveFrom ? new Date(schedule.effectiveFrom) : undefined,
+        effectiveTo: schedule.effectiveTo ? new Date(schedule.effectiveTo) : undefined
+      }));
+
+      await updateSchedules({ schedules: schedulesToSave });
       
+      setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
       
     } catch (err) {
+      // El error ya se maneja en el hook, pero por si acaso
       setError(err instanceof Error ? err.message : 'Error al guardar los horarios');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -363,6 +167,7 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
 
   const handleReset = () => {
     setSchedules([...originalSchedules]);
+    setError(null);
   };
 
   const getTotalHoursPerWeek = () => {
@@ -396,6 +201,9 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     }).format(price);
   };
 
+  const loading = isLoadingDoctor || isLoadingSchedules;
+  const errorState = (isErrorDoctor && doctorError) || (isErrorSchedules && !doctor);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -407,7 +215,11 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     );
   }
 
-  if (error && !doctor) {
+  if (errorState) {
+    const errorMessage = isErrorDoctor ? 
+      (doctorError instanceof Error ? doctorError.message : 'Error al cargar el doctor') :
+      'Error al cargar los horarios';
+    
     return (
       <div className="max-w-2xl mx-auto">
         <div className="bg-white rounded-lg shadow-lg p-8 text-center">
@@ -415,7 +227,7 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
             <AlertCircle className="w-8 h-8 text-red-600" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Error al cargar</h1>
-          <p className="text-gray-600 mb-6">{error}</p>
+          <p className="text-gray-600 mb-6">{errorMessage}</p>
           <Link href="/admin/doctors">
             <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
               Volver a Doctores
@@ -470,16 +282,16 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
               </div>
               <div className="ml-4">
                 <h1 className="text-2xl font-bold text-gray-900">
-                  Dr. {doctor.user.firstName} {doctor.user.lastName}
+                  Dr. {doctor.user?.firstName} {doctor.user?.lastName}
                 </h1>
                 <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
                   <div className="flex items-center">
                     <Stethoscope className="w-4 h-4 mr-1" />
-                    <span>{doctor.specialty.name}</span>
+                    <span>{doctor.specialty?.name}</span>
                   </div>
                   <div className="flex items-center">
                     <Building2 className="w-4 h-4 mr-1" />
-                    <span>{doctor.clinic.name}</span>
+                    <span>{doctor.clinic?.name}</span>
                   </div>
                   <div className="flex items-center">
                     <span className="font-medium">CMP: {doctor.cmp}</span>
@@ -531,7 +343,7 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Experiencia</p>
-              <p className="text-2xl font-bold text-gray-900">{doctor?.yearsOfExperience} años</p>
+              <p className="text-2xl font-bold text-gray-900">{doctor?.yearsOfExperience || 0} años</p>
             </div>
           </div>
         </div>
@@ -568,14 +380,14 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
               )}
               <button
                 onClick={handleSave}
-                disabled={!hasChanges || saving}
+                disabled={!hasChanges || isUpdating}
                 className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                  hasChanges && !saving
+                  hasChanges && !isUpdating
                     ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >
-                {saving ? (
+                {isUpdating ? (
                   <>
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                     Guardando...
