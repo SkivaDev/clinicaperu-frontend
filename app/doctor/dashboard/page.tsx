@@ -2,6 +2,8 @@
 
 import { Calendar, Clock, Stethoscope, Users, Activity } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import WeekCalendar from '@/components/calendar/WeekCalendar';
+import { CalendarScope } from '@/types/calendar';
 
 const stats = [
   { name: 'Today\'s Appointments', value: '12', icon: Calendar, change: '+2', changeType: 'increase' },
@@ -44,35 +46,10 @@ export default function DoctorDashboardPage() {
         {/* Upcoming Appointments */}
         <Card className="col-span-4">
           <CardHeader>
-            <CardTitle>Upcoming Appointments</CardTitle>
+            <CardTitle>Your Week Schedule</CardTitle>
           </CardHeader>
           <CardContent className="pl-2">
-            <div className="space-y-4">
-              {[1, 2, 3].map((item) => (
-                <div key={item} className="flex items-center p-4 hover:bg-gray-50 rounded-lg transition-colors">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100">
-                    <Stethoscope className="h-5 w-5 text-indigo-600" />
-                  </div>
-                  <div className="ml-4">
-                    <div className="font-medium text-gray-900">Patient Name {item}</div>
-                    <div className="text-sm text-gray-500">
-                      {item === 1 ? '09:30 AM - 10:00 AM' : item === 2 ? '10:30 AM - 11:00 AM' : '02:00 PM - 02:30 PM'}
-                    </div>
-                  </div>
-                  <div className="ml-auto">
-                    <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                      {item === 1 ? 'Confirmed' : item === 2 ? 'Upcoming' : 'Scheduled'}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 text-center">
-              <a href="/doctor/appointments" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-                View all appointments
-                <span aria-hidden="true"> &rarr;</span>
-              </a>
-            </div>
+            <WeekCalendar scope={CalendarScope.DOCTOR} includeUnavailable={true} />
           </CardContent>
         </Card>
 

@@ -3,3 +3,4 @@ export * from "./specialty";
 export * from "./common";
 export * from "./clinic";
 export * from "./doctor";
+export * from "./calendar";
