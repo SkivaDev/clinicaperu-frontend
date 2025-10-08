@@ -173,304 +173,252 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-background text-foreground">
+  
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Dashboard Administrativo</h1>
-          <p className="text-gray-600 mt-1">
-            Resumen general del sistema de gestión médica
-          </p>
+          <h1 className="text-3xl font-bold">Dashboard Administrativo</h1>
+          <p className="text-muted-foreground mt-1">Resumen general del sistema de gestión médica</p>
         </div>
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-muted-foreground">
           Última actualización: {new Date().toLocaleTimeString('es-PE')}
         </div>
       </div>
-
-      {/* Quick Stats - Primary Metrics */}
+  
+      {/* Primary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Total Appointments */}
-        <div className="bg-white rounded-lg shadow-lg p-6 border-l-4 border-blue-500">
+        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-info">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Citas Totales</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">
-                {stats?.totalAppointments || 0}
-              </p>
+              <p className="text-sm font-medium text-muted-foreground">Citas Totales</p>
+              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalAppointments || 0}</p>
               <div className="flex items-center mt-2">
                 {stats && stats.appointmentsTrend >= 0 ? (
                   <>
-                    <TrendingUp className="w-4 h-4 text-green-600 mr-1" />
-                    <span className="text-sm font-medium text-green-600">
-                      +{stats.appointmentsTrend}%
-                    </span>
+                    <TrendingUp className="w-4 h-4 text-success mr-1" />
+                    <span className="text-sm font-medium text-success">+{stats.appointmentsTrend}%</span>
                   </>
                 ) : (
                   <>
-                    <TrendingDown className="w-4 h-4 text-red-600 mr-1" />
-                    <span className="text-sm font-medium text-red-600">
-                      {stats?.appointmentsTrend}%
-                    </span>
+                    <TrendingDown className="w-4 h-4 text-error mr-1" />
+                    <span className="text-sm font-medium text-error">{stats?.appointmentsTrend}%</span>
                   </>
                 )}
-                <span className="text-xs text-gray-500 ml-2">vs mes anterior</span>
+                <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
               </div>
             </div>
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Calendar className="w-8 h-8 text-blue-600" />
+            <div className="p-3 bg-info/10 rounded-lg">
+              <Calendar className="w-8 h-8 text-info" />
             </div>
           </div>
         </div>
-
-        {/* Today's Appointments */}
-        <div className="bg-white rounded-lg shadow-lg p-6 border-l-4 border-green-500">
+  
+        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-success">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Citas Hoy</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">
-                {stats?.todayAppointments || 0}
-              </p>
+              <p className="text-sm font-medium text-muted-foreground">Citas Hoy</p>
+              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.todayAppointments || 0}</p>
               <div className="flex items-center mt-2">
-                <Clock className="w-4 h-4 text-gray-500 mr-1" />
-                <span className="text-xs text-gray-500">En curso y programadas</span>
+                <Clock className="w-4 h-4 text-muted-foreground mr-1" />
+                <span className="text-xs text-muted-foreground">En curso y programadas</span>
               </div>
             </div>
-            <div className="p-3 bg-green-100 rounded-lg">
-              <Activity className="w-8 h-8 text-green-600" />
+            <div className="p-3 bg-success/10 rounded-lg">
+              <Activity className="w-8 h-8 text-success" />
             </div>
           </div>
         </div>
-
-        {/* Total Revenue */}
-        <div className="bg-white rounded-lg shadow-lg p-6 border-l-4 border-purple-500">
+  
+        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-primary">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Ingresos Totales</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">
-                {formatPrice(stats?.totalRevenue || 0)}
-              </p>
+              <p className="text-sm font-medium text-muted-foreground">Ingresos Totales</p>
+              <p className="text-3xl font-bold text-card-foreground mt-2">{formatPrice(stats?.totalRevenue || 0)}</p>
               <div className="flex items-center mt-2">
                 {stats && stats.revenueTrend >= 0 ? (
                   <>
-                    <ArrowUpRight className="w-4 h-4 text-green-600 mr-1" />
-                    <span className="text-sm font-medium text-green-600">
-                      +{stats.revenueTrend}%
-                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-success mr-1" />
+                    <span className="text-sm font-medium text-success">+{stats.revenueTrend}%</span>
                   </>
                 ) : (
                   <>
-                    <ArrowDownRight className="w-4 h-4 text-red-600 mr-1" />
-                    <span className="text-sm font-medium text-red-600">
-                      {stats?.revenueTrend}%
-                    </span>
+                    <ArrowDownRight className="w-4 h-4 text-error mr-1" />
+                    <span className="text-sm font-medium text-error">{stats?.revenueTrend}%</span>
                   </>
                 )}
-                <span className="text-xs text-gray-500 ml-2">vs mes anterior</span>
+                <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
               </div>
             </div>
-            <div className="p-3 bg-purple-100 rounded-lg">
-              <DollarSign className="w-8 h-8 text-purple-600" />
+            <div className="p-3 bg-primary/10 rounded-lg">
+              <DollarSign className="w-8 h-8 text-primary" />
             </div>
           </div>
         </div>
-
-        {/* Active Doctors */}
-        <div className="bg-white rounded-lg shadow-lg p-6 border-l-4 border-orange-500">
+  
+        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-secondary">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Doctores Activos</p>
-              <p className="text-3xl font-bold text-gray-900 mt-2">
-                {stats?.activeDoctors || 0}
-              </p>
+              <p className="text-sm font-medium text-muted-foreground">Doctores Activos</p>
+              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.activeDoctors || 0}</p>
               <div className="flex items-center mt-2">
-                <span className="text-xs text-gray-500">
-                  de {stats?.totalDoctors || 0} totales
-                </span>
+                <span className="text-xs text-muted-foreground">de {stats?.totalDoctors || 0} totales</span>
               </div>
             </div>
-            <div className="p-3 bg-orange-100 rounded-lg">
-              <UserCog className="w-8 h-8 text-orange-600" />
+            <div className="p-3 bg-secondary rounded-lg">
+              <UserCog className="w-8 h-8 text-secondary-foreground" />
             </div>
           </div>
         </div>
       </div>
-
+  
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Pending Appointments */}
-        <div className="bg-white rounded-lg shadow p-4">
+        <div className="glass rounded-lg shadow p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Pendientes</p>
-              <p className="text-2xl font-bold text-yellow-600 mt-1">
-                {stats?.pendingAppointments || 0}
-              </p>
+              <p className="text-sm text-foreground">Pendientes</p>
+              <p className="text-2xl font-bold text-warning mt-1">{stats?.pendingAppointments || 0}</p>
             </div>
-            <AlertCircle className="w-6 h-6 text-yellow-600" />
+            <AlertCircle className="w-6 h-6 text-warning" />
           </div>
         </div>
-
-        {/* Confirmed Appointments */}
-        <div className="bg-white rounded-lg shadow p-4">
+  
+        <div className="glass rounded-lg shadow p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Confirmadas</p>
-              <p className="text-2xl font-bold text-blue-600 mt-1">
-                {stats?.confirmedAppointments || 0}
-              </p>
+              <p className="text-sm text-foreground">Confirmadas</p>
+              <p className="text-2xl font-bold text-info mt-1">{stats?.confirmedAppointments || 0}</p>
             </div>
-            <CheckCircle className="w-6 h-6 text-blue-600" />
+            <CheckCircle className="w-6 h-6 text-info" />
           </div>
         </div>
-
-        {/* Attended Appointments */}
-        <div className="bg-white rounded-lg shadow p-4">
+  
+        <div className="glass rounded-lg shadow p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Atendidas</p>
-              <p className="text-2xl font-bold text-green-600 mt-1">
-                {stats?.attendedAppointments || 0}
-              </p>
+              <p className="text-sm text-foreground">Atendidas</p>
+              <p className="text-2xl font-bold text-success mt-1">{stats?.attendedAppointments || 0}</p>
             </div>
-            <CheckCircle className="w-6 h-6 text-green-600" />
+            <CheckCircle className="w-6 h-6 text-success" />
           </div>
         </div>
-
-        {/* Cancelled/No Show */}
-        <div className="bg-white rounded-lg shadow p-4">
+  
+        <div className="glass rounded-lg shadow p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Canceladas</p>
-              <p className="text-2xl font-bold text-red-600 mt-1">
-                {(stats?.cancelledAppointments || 0) + (stats?.noShowAppointments || 0)}
-              </p>
+              <p className="text-sm text-foreground">Canceladas</p>
+              <p className="text-2xl font-bold text-error mt-1">{(stats?.cancelledAppointments || 0) + (stats?.noShowAppointments || 0)}</p>
             </div>
-            <XCircle className="w-6 h-6 text-red-600" />
+            <XCircle className="w-6 h-6 text-error" />
           </div>
         </div>
       </div>
-
+  
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quick Actions */}
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <Plus className="w-5 h-5 mr-2 text-blue-600" />
+        <div className="bg-card rounded-lg shadow-lg p-6">
+          <h2 className="text-lg font-semibold text-card-foreground mb-4 flex items-center">
+            <Plus className="w-5 h-5 mr-2 text-info" />
             Acciones Rápidas
           </h2>
           <div className="space-y-3">
-            <Link
-              href="/admin/appointments/new"
-              className="flex items-center justify-between p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors group"
-            >
+            <Link href="/admin/appointments/new" className="flex items-center justify-between p-3 bg-info/10 hover:bg-info/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <Calendar className="w-5 h-5 text-blue-600 mr-3" />
-                <span className="font-medium text-gray-900">Nueva Cita</span>
+                <Calendar className="w-5 h-5 text-info mr-3" />
+                <span className="font-medium text-card-foreground">Nueva Cita</span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ArrowUpRight className="w-4 h-4 text-info opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
-
-            <Link
-              href="/admin/doctors/new"
-              className="flex items-center justify-between p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors group"
-            >
+  
+            <Link href="/admin/doctors/new" className="flex items-center justify-between p-3 bg-success/10 hover:bg-success/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <UserCog className="w-5 h-5 text-green-600 mr-3" />
-                <span className="font-medium text-gray-900">Nuevo Doctor</span>
+                <UserCog className="w-5 h-5 text-success mr-3" />
+                <span className="font-medium text-card-foreground">Nuevo Doctor</span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-green-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ArrowUpRight className="w-4 h-4 text-success opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
-
-            <Link
-              href="/admin/clinics/new"
-              className="flex items-center justify-between p-3 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors group"
-            >
+  
+            <Link href="/admin/clinics/new" className="flex items-center justify-between p-3 bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <Building2 className="w-5 h-5 text-purple-600 mr-3" />
-                <span className="font-medium text-gray-900">Nueva Clínica</span>
+                <Building2 className="w-5 h-5 text-primary mr-3" />
+                <span className="font-medium text-card-foreground">Nueva Clínica</span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-purple-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ArrowUpRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
-
-            <Link
-              href="/admin/specialties/new"
-              className="flex items-center justify-between p-3 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors group"
-            >
+  
+            <Link href="/admin/specialties/new" className="flex items-center justify-between p-3 bg-warning/10 hover:bg-warning/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <Stethoscope className="w-5 h-5 text-orange-600 mr-3" />
-                <span className="font-medium text-gray-900">Nueva Especialidad</span>
+                <Stethoscope className="w-5 h-5 text-warning mr-3" />
+                <span className="font-medium text-card-foreground">Nueva Especialidad</span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-orange-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ArrowUpRight className="w-4 h-4 text-warning opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
           </div>
         </div>
-
+  
         {/* System Overview */}
-        <div className="bg-white rounded-lg shadow-lg p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2 text-blue-600" />
+        <div className="bg-card rounded-lg shadow-lg p-6">
+          <h2 className="text-lg font-semibold text-card-foreground mb-4 flex items-center">
+            <BarChart3 className="w-5 h-5 mr-2 text-info" />
             Resumen del Sistema
           </h2>
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b">
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center">
-                <Building2 className="w-5 h-5 text-gray-400 mr-3" />
-                <span className="text-sm font-medium text-gray-700">Clínicas</span>
+                <Building2 className="w-5 h-5 text-muted-foreground mr-3" />
+                <span className="text-sm font-medium text-card-foreground">Clínicas</span>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">{stats?.activeClinics}</p>
-                <p className="text-xs text-gray-500">activas</p>
+                <p className="text-lg font-bold text-card-foreground">{stats?.activeClinics}</p>
+                <p className="text-xs text-muted-foreground">activas</p>
               </div>
             </div>
-
-            <div className="flex items-center justify-between pb-3 border-b">
+  
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center">
-                <Stethoscope className="w-5 h-5 text-gray-400 mr-3" />
-                <span className="text-sm font-medium text-gray-700">Especialidades</span>
+                <Stethoscope className="w-5 h-5 text-muted-foreground mr-3" />
+                <span className="text-sm font-medium text-card-foreground">Especialidades</span>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">{stats?.totalSpecialties}</p>
-                <p className="text-xs text-gray-500">disponibles</p>
+                <p className="text-lg font-bold text-card-foreground">{stats?.totalSpecialties}</p>
+                <p className="text-xs text-muted-foreground">disponibles</p>
               </div>
             </div>
-
-            <div className="flex items-center justify-between pb-3 border-b">
+  
+            <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center">
-                <Users className="w-5 h-5 text-gray-400 mr-3" />
-                <span className="text-sm font-medium text-gray-700">Pacientes</span>
+                <Users className="w-5 h-5 text-muted-foreground mr-3" />
+                <span className="text-sm font-medium text-card-foreground">Pacientes</span>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">{stats?.totalPatients}</p>
-                <p className="text-xs text-gray-500">registrados</p>
+                <p className="text-lg font-bold text-card-foreground">{stats?.totalPatients}</p>
+                <p className="text-xs text-muted-foreground">registrados</p>
               </div>
             </div>
-
+  
             <div className="flex items-center justify-between">
               <div className="flex items-center">
-                <Activity className="w-5 h-5 text-gray-400 mr-3" />
-                <span className="text-sm font-medium text-gray-700">Rating Promedio</span>
+                <Activity className="w-5 h-5 text-muted-foreground mr-3" />
+                <span className="text-sm font-medium text-card-foreground">Rating Promedio</span>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-gray-900">
-                  {stats?.averageRating.toFixed(1)} ⭐
-                </p>
-                <p className="text-xs text-gray-500">de doctores</p>
+                <p className="text-lg font-bold text-card-foreground">{stats?.averageRating.toFixed(1)} ⭐</p>
+                <p className="text-xs text-muted-foreground">de doctores</p>
               </div>
             </div>
           </div>
         </div>
-
+  
         {/* Top Doctors */}
-        <div className="bg-white rounded-lg shadow-lg p-6">
+        <div className="bg-card rounded-lg shadow-lg p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-              <TrendingUp className="w-5 h-5 mr-2 text-blue-600" />
+            <h2 className="text-lg font-semibold text-card-foreground flex items-center">
+              <TrendingUp className="w-5 h-5 mr-2 text-info" />
               Top Doctores
             </h2>
-            <Link
-              href="/admin/doctors"
-              className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-            >
+            <Link href="/admin/doctors" className="text-sm text-info hover:text-info/80 font-medium">
               Ver todos
             </Link>
           </div>
@@ -480,104 +428,101 @@ export default function AdminDashboard() {
                 <Link
                   key={doctor.id}
                   href={`/admin/doctors/${doctor.id}`}
-                  className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+                  className="flex items-center justify-between p-3 bg-muted hover:bg-muted/80 rounded-lg transition-colors"
                 >
                   <div className="flex items-center flex-1 min-w-0">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                      <span className="text-sm font-bold text-blue-600">#{index + 1}</span>
+                    <div className="flex-shrink-0 w-8 h-8 bg-info/10 rounded-full flex items-center justify-center mr-3">
+                      <span className="text-sm font-bold text-info">#{index + 1}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      <p className="text-sm font-medium text-card-foreground truncate">
                         Dr. {doctor.user?.firstName} {doctor.user?.lastName}
                       </p>
-                      <p className="text-xs text-gray-500 truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {doctor.specialty?.name}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center ml-2">
-                    <span className="text-sm font-bold text-yellow-600">
-                      {doctor.rating.toFixed(1)}
-                    </span>
-                    <span className="text-yellow-500 ml-1">⭐</span>
+                    <span className="text-sm font-bold text-warning">{doctor.rating.toFixed(1)}</span>
+                    <span className="text-warning ml-1">⭐</span>
                   </div>
                 </Link>
               ))
             ) : (
-              <p className="text-center text-gray-500 py-4">No hay doctores disponibles</p>
+              <p className="text-center text-muted-foreground py-4">No hay doctores disponibles</p>
             )}
           </div>
         </div>
       </div>
-
+  
       {/* Recent Appointments */}
-      <div className="bg-white rounded-lg shadow-lg">
-        <div className="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 flex items-center">
-            <ClipboardList className="w-5 h-5 mr-2 text-blue-600" />
+      <div className="bg-card rounded-lg shadow-lg">
+        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-card-foreground flex items-center">
+            <ClipboardList className="w-5 h-5 mr-2 text-info" />
             Citas Recientes
           </h2>
-          <Link
-            href="/admin/appointments"
-            className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center"
-          >
+          <Link href="/admin/appointments" className="text-sm text-info hover:text-info/80 font-medium flex items-center">
             Ver todas
             <ArrowUpRight className="w-4 h-4 ml-1" />
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-border">
+            <thead className="bg-muted">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Paciente
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Doctor
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Fecha y Hora
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Estado
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
                   Precio
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-card divide-y divide-border">
               {recentAppointments.length > 0 ? (
                 recentAppointments.map((appointment) => {
                   const statusBadge = getStatusBadge(appointment.status);
                   return (
-                    <tr key={appointment.id} className="hover:bg-gray-50">
+                    <tr key={appointment.id} className="hover:bg-muted/50">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-card-foreground">
                           {appointment.user?.firstName} {appointment.user?.lastName}
                         </div>
-                        <div className="text-sm text-gray-500">{appointment.user?.dni}</div>
+                        <div className="text-xs text-muted-foreground">{appointment.user?.dni}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-card-foreground">
                           Dr. {appointment.doctor?.user?.firstName} {appointment.doctor?.user?.lastName}
                         </div>
-                        <div className="text-sm text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                           {appointment.doctor?.specialty?.name}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">
-                          {/* {formatDate(appointment?.slot?.startAt ? appointment.slot.startAt.toISOString() : '')} */}
+                        <div className="text-sm text-card-foreground">
+                          {/* {formatDate(appointment.slot?.startAt || '')} */}
                           xd
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadge.color}`}>
+                        <span
+                          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadge.color}`}
+                        >
                           {statusBadge.label}
                         </span>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-card-foreground">
                         {formatPrice(appointment.doctor?.consultationPrice || 0)}
                       </td>
                     </tr>
@@ -585,7 +530,7 @@ export default function AdminDashboard() {
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">
+                  <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
                     No hay citas recientes
                   </td>
                 </tr>

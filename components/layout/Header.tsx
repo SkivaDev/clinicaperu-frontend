@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, User } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 
 export default function Header({
   setSidebarOpen,
@@ -10,8 +11,8 @@ export default function Header({
   title: string;
 }) {
   return (
-    <header className="bg-white shadow-sm">
-      <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header>
+      <div className="flex h-16 items-center justify-between mx-4 sm:mx-6 lg:mx-8 border-b border-border">
         <div className="flex items-center">
           <button
             type="button"
@@ -21,10 +22,11 @@ export default function Header({
             <span className="sr-only">Open sidebar</span>
             <Menu className="h-6 w-6" />
           </button>
-          <h1 className="ml-4 text-xl font-semibold text-gray-900">{title}</h1>
+          <h1 className="ml-4 text-xl font-semibold text-foreground">{title}</h1>
         </div>
 
         <div className="flex items-center space-x-4">
+          <ThemeToggle />
           <button
             type="button"
             className="rounded-full bg-white p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
