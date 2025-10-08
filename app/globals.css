@@ -15,6 +15,7 @@
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--sidebar-border);
+  --color-header: var(--header-background);
 
   /* semánticos nuevos */
   --color-error: var(--error);
@@ -54,6 +55,7 @@
   --radius-sm: 0.25rem;
 
   --sidebar-border: oklch(0.862 0 0);
+  --header-background: oklch(1 0 0);
 }
 
 /* ----------  TEMA OSCURO – palette adaptada ---------- */
@@ -77,6 +79,7 @@
   --success: oklch(0.6682 0.1357 162.84);  /* #24AE7C */
 
   --sidebar-border: oklch(0.411 0.03 256.802);
+  --header-background: oklch(0.1666 0.0039 229.07);
 }
 
 /* ----------  base ---------- */
