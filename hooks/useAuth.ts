@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { apiClient } from '@/lib/api';
 import type { LoginRequest, RegisterRequest, AuthResponse } from '@/types/auth';
@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 
 export const useAuth = () => {
   const { user, token, isAuthenticated, setAuth, logout, syncWithCookies } = useAuthStore();
+  const queryClient = useQueryClient();
   const router = useRouter();
 
   useEffect(() => {
@@ -48,16 +49,18 @@ export const useAuth = () => {
   const logoutMutation = useMutation({
     mutationFn: async () => {
       // Llamar al endpoint de logout si existe
-      try {
-        await apiClient.post('/auth/logout');
-      } catch (error) {
-        console.log('Error en logout del backend:', error);
-      }
+      // try {
+      //   await apiClient.post('/auth/logout');
+      // } catch (error) {
+      //   console.log('Error en logout del backend:', error);
+      // }
+      return Promise.resolve();
     },
     onSuccess: () => {
       // Limpiar TODO consistentemente
       logout(); // Limpiar Zustand
       document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'; // Limpiar cookie
+      queryClient.clear(); // Limpia cache de React Query
       router.push('/auth/login');
     },
   });

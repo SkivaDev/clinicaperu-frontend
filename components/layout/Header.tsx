@@ -1,7 +1,18 @@
 "use client";
 
-import { Menu, User } from "lucide-react";
+import { Menu, User, LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+import { Button } from "@/components/ui/button";
 
 export default function Header({
   setSidebarOpen,
@@ -10,9 +21,16 @@ export default function Header({
   setSidebarOpen: (v: boolean) => void;
   title: string;
 }) {
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+  };
+
   return (
     <header>
       <div className="flex h-16 items-center justify-between mx-4 sm:mx-6 lg:mx-8 border-b border-border">
+        {/* --- Left side: Sidebar toggle + title --- */}
         <div className="flex items-center">
           <button
             type="button"
@@ -25,8 +43,11 @@ export default function Header({
           <h1 className="ml-4 text-xl font-semibold text-foreground">{title}</h1>
         </div>
 
+        {/* --- Right side: Theme toggle, notifications, user menu --- */}
         <div className="flex items-center space-x-4">
           <ThemeToggle />
+
+          {/* Notification bell */}
           <button
             type="button"
             className="rounded-full bg-white p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
@@ -49,20 +70,42 @@ export default function Header({
               <span className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-red-500"></span>
             </div>
           </button>
-          <div className="relative">
-            <button
-              type="button"
-              className="flex rounded-full bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              id="user-menu"
-              aria-expanded="false"
-              aria-haspopup="true"
-            >
-              <span className="sr-only">Open user menu</span>
-              <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
-                <User className="h-5 w-5 text-indigo-600" />
-              </div>
-            </button>
-          </div>
+
+          {/* User dropdown menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="flex rounded-full bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                id="user-menu"
+                aria-expanded="false"
+                aria-haspopup="true"
+              >
+                <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <User className="h-5 w-5 text-indigo-600" />
+                </div>
+              </button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel>
+                {user ? `Hola, ${user.firstName}` : "Usuario"}
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
+                <Settings size={16} />
+                Configuración
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-red-600 cursor-pointer focus:text-red-700"
+              >
+                <LogOut size={16} />
+                Cerrar sesión
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </header>
