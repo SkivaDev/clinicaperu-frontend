@@ -23,6 +23,13 @@
   --color-warning: var(--warning);
   --color-success: var(--success);
 
+  /* formularios */
+  --color-input-background: var(--input-background);
+  --color-input-border: var(--input-border);
+  --color-input-focus-border: var(--input-focus-border);
+  --color-input-focus-shadow: var(--input-focus-shadow);
+  --color-input-text: var(--input-text);
+
   /* radios */
   --radius-lg: var(--radius-lg);
   --radius-md: var(--radius-md);
@@ -56,6 +63,13 @@
 
   --sidebar-border: oklch(0.862 0 0);
   --header-background: oklch(1 0 0);
+
+  /* formularios (tema claro) */
+  --input-background: oklch(0.98 0 0);           /* fondo casi blanco */
+  --input-border: oklch(0.862 0 0);              /* borde gris claro */
+  --input-focus-border: oklch(0.511 0.262 276.966); /* primary color */
+  --input-focus-shadow: oklch(0.511 0.262 276.966 / 0.24); /* primary con opacidad */
+  --input-text: oklch(0.145 0 0);                /* texto oscuro */
 }
 
 /* ----------  TEMA OSCURO – palette adaptada ---------- */
@@ -80,6 +94,13 @@
 
   --sidebar-border: oklch(0.411 0.03 256.802);
   --header-background: oklch(0.1666 0.0039 229.07);
+
+  /* formularios (tema oscuro) */
+  --input-background: oklch(0.1983 0.0076 248.21);   /* fondo oscuro */
+  --input-border: oklch(0.411 0.03 256.802);         /* borde gris oscuro */
+  --input-focus-border: oklch(0.6682 0.1357 162.84); /* primary verde */
+  --input-focus-shadow: oklch(0.6682 0.1357 162.84 / 0.24); /* primary con opacidad */
+  --input-text: oklch(0.985 0 0);                    /* texto blanco */
 }
 
 /* ----------  base ---------- */

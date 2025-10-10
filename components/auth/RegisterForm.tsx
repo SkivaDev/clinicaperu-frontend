@@ -1,27 +1,16 @@
 "use client";
 import React, { useState } from "react";
-import { Eye, EyeOff, UserPlus, AlertCircle, FileUser, Loader2 } from "lucide-react";
-import {
-  RegisterFormData,
-  RegisterPayload,
-  registerSchema,
-} from "@/lib/validations";
+import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/hooks/useAuth";
+import { RegisterFormData, registerSchema } from "@/lib/validations/auth";
 
-const sedes = [
-  { label: "Sede Central", value: "central" },
-  { label: "Sede Norte", value: "norte" },
-  { label: "Sede Sur", value: "sur" },
-  { label: "Sede Este", value: "este" },
-  { label: "Sede Oeste", value: "oeste" },
-];
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { register: registerUser, isRegisterLoading, registerError, isAuthenticated } = useAuth();
+  const { register: registerUser, isRegisterLoading, registerError } = useAuth();
 
   const {
     register,
@@ -30,262 +19,199 @@ const RegisterForm = () => {
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: "onChange", // validación en tiempo real
-    defaultValues: { gender: "MALE" as const },
+    defaultValues: { 
+      gender: "MALE" as const,
+      profileImage: null,
+      phone: "",
+      email: ""
+    },
   });
 
 
   const onSubmit: SubmitHandler<RegisterFormData> = (
     data: RegisterFormData
   ) => {
-
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { confirmPassword, ...payload } = data; // quitamos confirmPassword
     if (payload.dayOfBirth) {
       payload.dayOfBirth = new Date(payload.dayOfBirth).toISOString();
     }
-    console.log(payload)
-
-    registerUser(payload as RegisterPayload);
+    
+    // Ensure email is not undefined for the API
+    const registerData = {
+      ...payload,
+      email: payload.email || ""
+    };
+    
+    console.log(registerData);
+    registerUser(registerData);
   };
 
   if (isRegisterLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
+      <div className="flex items-center justify-center bg-background">
+        <Loader2 className="w-12 h-12 text-primary animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 flex items-center justify-center p-4">
-    <div className="w-full max-w-[500px]">
-      {/* Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4">
-          <FileUser className="w-8 h-8 text-white" />
-        </div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Iniciar Sesión
-        </h1>
-        <p className="text-gray-600">
-          Accede a tu cuenta del sistema médico
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="w-full max-w-[600px] mx-auto py-[32px] flex flex-col gap-4 rounded-4xl text-foreground">
+        <h1 className="text-5xl font-bold">Crear cuenta</h1>
+        <p className="text-md font-medium text-wrap text-secondary-foreground mb-8">
+          Regístrate en el sistema médico para acceder a todos nuestros servicios.
         </p>
-      </div>
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="bg-white p-8 rounded-xl shadow-md w-full max-w-[600px] space-y-4"
-      >
-        {/* DNI */}
-        <div>
-          <label htmlFor="dni">Número de documento</label>
-          <input
-            {...register("dni")}
-            placeholder="DNI"
-            className={`w-full border rounded p-2 ${
-              errors.dni ? "border-red-500" : "border-gray-300"
-            }`}
-          />
-          {errors.dni && (
-            <p className="text-red-500 text-sm">{errors.dni.message}</p>
-          )}
-        </div>
-
-        {/* Apellidos */}
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="fatherSurname">Apellido Paterno</label>
+        {/* Nombres y Apellidos */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Nombres
+            </p>
             <input
-              {...register("fatherSurname")}
-              placeholder="Apellido Paterno"
-              className={`w-full border rounded p-2 ${
-                errors.fatherSurname ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.fatherSurname && (
-              <p className="text-red-500 text-sm">
-                {errors.fatherSurname.message}
-              </p>
-            )}
-          </div>
-          <div>
-            <label htmlFor="motherSurname">Apellido Materno</label>
-            <input
-              {...register("motherSurname")}
-              placeholder="Apellido Materno"
-              className={`w-full border rounded p-2 ${
-                errors.motherSurname ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.motherSurname && (
-              <p className="text-red-500 text-sm">
-                {errors.motherSurname.message}
-              </p>
-            )}
-          </div>
-        </div>
-        {/* Nombres y  Fecha Nacimiento*/}
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="names">Nombres</label>
-            <input
-              {...register("names")}
+              {...register("firstName")}
               placeholder="Nombres"
-              className={`w-full border rounded p-2 ${
-                errors.names ? "border-red-500" : "border-gray-300"
-              }`}
+              className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
             />
-            {errors.names && (
-              <p className="text-red-500 text-sm">{errors.names.message}</p>
-            )}
+            {errors.firstName && <span className="text-error">{errors.firstName.message}</span>}
           </div>
-          <div>
-            <label htmlFor="dayOfBirth">Fecha Nacimiento</label>
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Apellidos
+            </p>
+            <input
+              {...register("lastName")}
+              placeholder="Apellidos"
+              className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
+            />
+            {errors.lastName && <span className="text-error">{errors.lastName.message}</span>}
+          </div>
+        </div>
+        {/* DNI y Fecha Nacimiento */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Número de documento
+            </p>
+            <div className="flex items-center">
+              <div className="rounded-l-md border w-[100px] bg-input-background border-input-border md:p-2 md:px-4 lg:p-[12px] lg:px-6 font-semibold text-input-text">
+                DNI
+              </div>
+              <input
+                {...register("dni")}
+                type="number"
+                placeholder="Nro de documento"
+                className="rounded-r-md w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 border bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
+              />
+            </div>
+            {errors.dni && <span className="text-error">{errors.dni.message}</span>}
+          </div>
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Fecha de Nacimiento
+            </p>
             <input
               type="date"
               {...register("dayOfBirth")}
-              placeholder="Fecha Nacimiento"
-              className={`w-full border rounded p-2 ${
-                errors.dayOfBirth ? "border-red-500" : "border-gray-300"
-              }`}
+              className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
             />
-            {errors.dayOfBirth && (
-              <p className="text-red-500 text-sm">
-                {errors.dayOfBirth.message}
-              </p>
-            )}
+            {errors.dayOfBirth && <span className="text-error">{errors.dayOfBirth.message}</span>}
           </div>
         </div>
 
-        {/* Teléfono y Genero */}
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="phone">Teléfono (opcional)</label>
+        {/* Teléfono y Género */}
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Teléfono (opcional)
+            </p>
             <input
               {...register("phone")}
               placeholder="Teléfono (opcional)"
-              className={`w-full border rounded p-2 ${
-                errors.phone ? "border-red-500" : "border-gray-300"
-              }`}
+              className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
             />
-            {errors.phone && (
-              <p className="text-red-500 text-sm">{errors.phone.message}</p>
-            )}
+            {errors.phone && <span className="text-error">{errors.phone.message}</span>}
           </div>
-          <div>
-            <label htmlFor="gender">Genero</label>
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Género
+            </p>
             <select
               {...register("gender")}
-              className={`w-full border rounded p-2 ${
-                errors.gender ? "border-red-500" : "border-gray-300"
-              }`}
+              className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
             >
               <option value="MALE">Masculino</option>
               <option value="FEMALE">Femenino</option>
             </select>
-            {errors.gender && (
-              <p className="text-red-500 text-sm">{errors.gender.message}</p>
-            )}
+            {errors.gender && <span className="text-error">{errors.gender.message}</span>}
           </div>
         </div>
 
-        {/* Sede de clinica y Email */}
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="sede">Selecciona tu sede</label>
-            <select id="sede" className={`w-full border rounded p-2`}>
-              <option value="">Selecciona una opción</option>
-              {sedes.map((sede) => (
-                <option key={sede.value} value={sede.value}>
-                  {sede.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="email">Correo</label>
-            <input
-              {...register("email")}
-              type="email"
-              placeholder="Correo"
-              className={`w-full border rounded p-2 ${
-                errors.email ? "border-red-500" : "border-gray-300"
-              }`}
-            />
-            {errors.email && (
-              <p className="text-red-500 text-sm">{errors.email.message}</p>
-            )}
-          </div>
+        {/* Email */}
+        <div className="flex flex-col gap-2 w-full">
+          <p className="font-semibold text-sm text-secondary-foreground">
+            Correo electrónico (opcional)
+          </p>
+          <input
+            {...register("email")}
+            type="email"
+            placeholder="Correo electrónico"
+            className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
+          />
+          {errors.email && <span className="text-error">{errors.email.message}</span>}
         </div>
 
         {/* Contraseña y confirmar contraseña */}
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label htmlFor="password">Contraseña</label>
+        <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Contraseña
+            </p>
             <div className="relative">
               <input
                 {...register("password")}
                 type={showPassword ? "text" : "password"}
                 placeholder="Contraseña"
-                className={`w-full border rounded p-2 pr-10 ${
-                  errors.password ? "border-red-500" : "border-gray-300"
-                }`}
+                className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 pr-10 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2 top-2 text-gray-500"
+                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
-            {errors.password && (
-              <p className="text-red-500 text-sm">{errors.password.message}</p>
-            )}
+            {errors.password && <span className="text-error">{errors.password.message}</span>}
           </div>
-          <div>
-            <label htmlFor="confirmPassword">Confirmar contraseña</label>
+          <div className="flex flex-col gap-2 w-full">
+            <p className="font-semibold text-sm text-secondary-foreground">
+              Confirmar contraseña
+            </p>
             <div className="relative">
               <input
                 {...register("confirmPassword")}
                 type={showConfirmPassword ? "text" : "password"}
                 placeholder="Confirmar contraseña"
-                className={`w-full border rounded p-2 pr-10 ${
-                  errors.confirmPassword ? "border-red-500" : "border-gray-300"
-                }`}
+                className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 pr-10 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-2 top-2 text-gray-500"
+                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-sm">
-                {errors.confirmPassword.message}
-              </p>
-            )}
+            {errors.confirmPassword && <span className="text-error">{errors.confirmPassword.message}</span>}
           </div>
         </div>
 
-        {/* Rol
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button"
-            onClick={() => { router.replace("?role=PATIENT") }}
-            className="border p-2 rounded bg-blue-50">
-            Paciente
-          </button>
-          <button type="button"
-            onClick={() => { router.replace("?role=ADMIN") }}
-            className="border p-2 rounded">
-            Administrador
-          </button>
-        </div> */}
 
         {/* Error API */}
         { registerError && (
-          <div className="flex items-center gap-2 text-red-600 text-sm">
+          <div className="flex items-center gap-2 text-error text-sm">
             <AlertCircle size={16} /> {(registerError as Error).message}
           </div>
         )}
@@ -294,19 +220,16 @@ const RegisterForm = () => {
         <button
           type="submit"
           disabled={!isValid || isRegisterLoading}
-          className="flex justify-center items-center gap-2 w-full py-2 bg-blue-600 text-white rounded cursor-pointer disabled:bg-gray-300 disabled:cursor-not-allowed"
+          className="w-full mx-auto md:p-2 md:px-4 lg:p-[12px] lg:px-6 font-semibold bg-primary text-white rounded-md cursor-pointer hover:bg-primary/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isRegisterLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-5 h-5 animate-spin mx-auto" />
           ) : (
-            <>
-              <UserPlus size={16} /> Crear cuenta
-            </>
+            "Crear cuenta"
           )}
         </button>
-      </form>
-    </div>
-    </div>
+      </div>
+    </form>
   );
 };
 

@@ -21,8 +21,8 @@ const LoginForm = () => {
   //SPINNER SOLO MIENTRAS VERIFICA
   if (isLoginLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
+      <div className="flex items-center justify-center bg-background">
+        <Loader2 className="w-12 h-12 text-primary animate-spin" />
       </div>
     );
   }
@@ -30,9 +30,9 @@ const LoginForm = () => {
   // SI ESTÁ AUTENTICADO PERO AÚN NO REDIRIGE
   if (isAuthenticated) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="flex items-center justify-center bg-background">
         <div className="text-center">
-          <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
+          <CheckCircle className="w-12 h-12 text-success mx-auto mb-4" />
           <p>Redirigiendo...</p>
         </div>
       </div>
@@ -46,37 +46,41 @@ const LoginForm = () => {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <div className="mx-auto max-w-[500px] w-full py-[32px] px-[64px] flex flex-col gap-4 rounded-4xl bg-white text-black shadow-2xl">
-        <h1 className="text-4xl font-bold text-center">Iniciar sesión</h1>
-        <p className="text-sm text-wrap text-center">
+      <div className="w-full max-w-[600px] mx-auto py-[32px] flex flex-col gap-4 rounded-4xl text-foreground">
+        <h1 className="text-5xl font-bold">Iniciar sesión</h1>
+        <p className="text-md font-medium text-wrap text-secondary-foreground mb-8">
           Puedes reservar tus citas médicas el mismo día y puedes pagarla tan
           sólo con un click.
         </p>
         <div className="flex flex-col gap-2 w-full">
-          <p className="font-semibold text-sm">Número de documento</p>
-          <div className=" flex items-center">
-            <div className="rounded-l-md border w-[100px] border-gray-400 p-2 px-4 font-semibold">
+          <p className="font-semibold text-sm text-secondary-foreground">
+            Número de documento
+          </p>
+          <div className="flex items-center">
+            <div className="rounded-l-md border w-[100px] bg-input-background border-input-border md:p-2 md:px-4 lg:p-[12px] lg:px-6 font-semibold text-input-text">
               DNI
             </div>
             <input
               {...register("dni", { required: true })}
               type="number"
               placeholder="Nro de documento"
-              className="rounded-r-md border w-full border-gray-400 p-2 px-4"
+              className="rounded-r-md w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 border bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
             />
-            {errors.dni && <span>This field is required</span>}
           </div>
+          {errors.dni && <span className="text-error">This field is required</span>}
         </div>
         <div className="flex flex-col gap-2 w-full">
-          <p className="font-semibold text-sm">Contraseña</p>
+          <p className="font-semibold text-sm text-secondary-foreground">
+            Contraseña
+          </p>
           <input
             {...register("password", { required: true })}
             type="password"
             placeholder="Contraseña"
-            className="rounded-md border w-full border-gray-400 p-2 px-4"
-          />
-          {errors.password && <span>This field is required</span>}
+            className="rounded-md border w-full md:p-2 md:px-4 lg:p-[12px] lg:px-6 bg-input-background border-input-border text-input-text focus:border-input-focus-border focus:shadow-[0_0_0_4px_var(--input-focus-shadow)] focus:outline-none transition-all duration-200"
+            />
         </div>
+        {errors.password && <span className="text-error">This field is required</span>}
         <div className="w-full text-center">
           <a href="" className="text-sm font-semibold cursor-pointer underline">
             ¿Olvidaste tu contraseña?
@@ -84,7 +88,7 @@ const LoginForm = () => {
         </div>
         <button
           type="submit"
-          className="w-fit mx-auto px-6 py-2 font-semibold bg-blue-500 text-white rounded-2xl"
+          className="w-full mx-auto md:p-2 md:px-4 lg:p-[12px] lg:px-6 font-semibold bg-primary text-white rounded-md cursor-pointer hover:bg-primary/80 transition-colors"
         >
           Ingresar
         </button>
