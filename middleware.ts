@@ -22,6 +22,7 @@ export function middleware(request: NextRequest) {
     pathname === '/' ||
     pathname.startsWith('/auth/login') ||
     pathname.startsWith('/auth/register') ||
+    pathname.startsWith('/staff-medico') ||
     pathname.startsWith('/api/'); // Solo rutas de API
   
   // Si es una ruta pública
