@@ -125,3 +125,143 @@
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
+
+/* ----------  React Big Calendar Customization ---------- */
+.rbc-calendar {
+  font-family: inherit;
+}
+
+.rbc-header {
+  padding: 12px 4px;
+  font-weight: 600;
+  border-bottom: 1px solid oklch(0.862 0 0);
+}
+
+.dark .rbc-header {
+  border-bottom: 1px solid oklch(0.411 0.03 256.802);
+}
+
+.rbc-today {
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+.dark .rbc-today {
+  background-color: rgba(102, 126, 234, 0.1);
+}
+
+.rbc-time-slot {
+  min-height: 40px;
+  border-top: 1px solid oklch(0.95 0 0);
+}
+
+.dark .rbc-time-slot {
+  border-top: 1px solid oklch(0.269 0 0);
+}
+
+.rbc-timeslot-group {
+  min-height: 80px;
+  border-left: 1px solid oklch(0.862 0 0);
+}
+
+.dark .rbc-timeslot-group {
+  border-left: 1px solid oklch(0.411 0.03 256.802);
+}
+
+.rbc-time-content {
+  border-top: 1px solid oklch(0.862 0 0);
+}
+
+.dark .rbc-time-content {
+  border-top: 1px solid oklch(0.411 0.03 256.802);
+}
+
+.rbc-day-slot .rbc-time-slot {
+  border-top: 1px solid oklch(0.95 0 0);
+}
+
+.dark .rbc-day-slot .rbc-time-slot {
+  border-top: 1px solid oklch(0.269 0 0);
+}
+
+.rbc-time-header-content {
+  border-left: 1px solid oklch(0.862 0 0);
+}
+
+.dark .rbc-time-header-content {
+  border-left: 1px solid oklch(0.411 0.03 256.802);
+}
+
+.rbc-event {
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.rbc-event.rbc-selected {
+  background-color: inherit !important;
+}
+
+.rbc-event:hover {
+  opacity: 0.85;
+}
+
+.rbc-toolbar {
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.rbc-toolbar button {
+  color: inherit;
+  background-color: transparent;
+  border: 1px solid oklch(0.862 0 0);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.dark .rbc-toolbar button {
+  border: 1px solid oklch(0.411 0.03 256.802);
+}
+
+.rbc-toolbar button:hover {
+  background-color: oklch(0.97 0 0);
+}
+
+.dark .rbc-toolbar button:hover {
+  background-color: oklch(0.269 0 0);
+}
+
+.rbc-toolbar button.rbc-active {
+  background-color: oklch(0.511 0.262 276.966);
+  color: white;
+  border-color: oklch(0.511 0.262 276.966);
+}
+
+.dark .rbc-toolbar button.rbc-active {
+  background-color: oklch(0.6682 0.1357 162.84);
+  border-color: oklch(0.6682 0.1357 162.84);
+}
+
+.rbc-label {
+  padding: 0 4px;
+  font-size: 12px;
+  color: oklch(0.556 0 0);
+}
+
+.dark .rbc-label {
+  color: oklch(0.708 0 0);
+}
+
+.rbc-current-time-indicator {
+  background-color: oklch(0.577 0.245 27.325);
+  height: 2px;
+}
+
+.dark .rbc-current-time-indicator {
+  background-color: oklch(0.6751 0.2127 25.18);
+}
