@@ -34,6 +34,8 @@
   --radius-lg: var(--radius-lg);
   --radius-md: var(--radius-md);
   --radius-sm: var(--radius-sm);
+
+  --color-card-border: var(--card-border);
 }
 
 /* ----------  TEMA CLARO – colores del dashboard ---------- */
@@ -70,6 +72,8 @@
   --input-focus-border: oklch(0.511 0.262 276.966); /* primary color */
   --input-focus-shadow: oklch(0.511 0.262 276.966 / 0.24); /* primary con opacidad */
   --input-text: oklch(0.145 0 0);                /* texto oscuro */
+
+  --card-border: oklch(0.934 0 0);
 }
 
 /* ----------  TEMA OSCURO – palette adaptada ---------- */
@@ -101,14 +105,74 @@
   --input-focus-border: oklch(0.6682 0.1357 162.84); /* primary verde */
   --input-focus-shadow: oklch(0.6682 0.1357 162.84 / 0.24); /* primary con opacidad */
   --input-text: oklch(0.985 0 0);                    /* texto blanco */
+
+  --card-border: oklch(0.2293 0.009 255.6); 
 }
 
 /* ----------  base ---------- */
 @layer base {
+  /* html {
+    font-family: var(--font-plus-jakarta-sans), sans-serif;
+  }
+   */
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-plus-jakarta-sans), sans-serif;
+    /* Configuración para caracteres españoles */
+    font-feature-settings: "liga" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+  
+  /* Asegurar que todos los elementos manejen UTF-8 */
+  * {
+    font-family: inherit;
+  }
+}
+
+/* ----------  Animaciones personalizadas para el dashboard ---------- */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.6s ease-out forwards;
+}
+
+.animate-slide-down {
+  animation: slide-down 0.6s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.8s ease-out forwards;
 }
 
 /* ----------  utilidad glass (sin cambios) ---------- */
@@ -123,7 +187,7 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 /* ----------  React Big Calendar Customization ---------- */

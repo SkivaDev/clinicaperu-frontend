@@ -27,6 +27,8 @@ import { useClinics } from '@/hooks/useClinics';
 import { useSpecialties } from '@/hooks/useSpecialties';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useUsers } from '@/hooks/useUsers';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboard() {
   // Fetch data using custom hooks
@@ -80,7 +82,7 @@ export default function AdminDashboard() {
     // Revenue calculation (only attended appointments)
     const totalRevenue = appointments
       ?.filter(a => a.status === 'ATTENDED')
-      .reduce((sum, a) => sum + (a.doctor.consultationPrice || 0), 0) || 0;
+      .reduce((sum, a) => sum + (a.doctor?.consultationPrice || 0), 0) || 0;
 
     // Average rating
     const doctorsWithRating = doctors?.filter(d => d.rating > 0) || [];
@@ -140,33 +142,39 @@ export default function AdminDashboard() {
     }).format(price);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Intl.DateTimeFormat('es-PE', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(new Date(dateString));
+  const formatDate = (dateString: string | Date) => {
+    if (!dateString) return 'Fecha no disponible';
+    try {
+      const date = typeof dateString === 'string' ? new Date(dateString) : dateString;
+      return new Intl.DateTimeFormat('es-PE', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(date);
+    } catch (error) {
+      return 'Fecha inválida';
+    }
   };
 
   const getStatusBadge = (status: string) => {
-    const badges = {
-      PENDING: { label: 'Pendiente', color: 'bg-yellow-100 text-yellow-800' },
-      CONFIRMED: { label: 'Confirmada', color: 'bg-blue-100 text-blue-800' },
-      ATTENDED: { label: 'Atendida', color: 'bg-green-100 text-green-800' },
-      CANCELLED: { label: 'Cancelada', color: 'bg-red-100 text-red-800' },
-      NO_SHOW: { label: 'No asistió', color: 'bg-gray-100 text-gray-800' },
+    const badgeVariants = {
+      PENDING: { label: 'Pendiente', variant: 'outline' as const, className: 'border-warning text-warning' },
+      CONFIRMED: { label: 'Confirmada', variant: 'outline' as const, className: 'border-info text-info' },
+      ATTENDED: { label: 'Atendida', variant: 'success' as const, className: '' },
+      CANCELLED: { label: 'Cancelada', variant: 'destructive' as const, className: '' },
+      NO_SHOW: { label: 'No asistió', variant: 'outline' as const, className: 'border-muted-foreground text-muted-foreground' },
     };
-    return badges[status as keyof typeof badges] || badges.PENDING;
+    return badgeVariants[status as keyof typeof badgeVariants] || badgeVariants.PENDING;
   };
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando dashboard...</p>
+        <div className="text-center animate-fade-in">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Cargando dashboard...</p>
         </div>
       </div>
     );
@@ -176,105 +184,115 @@ export default function AdminDashboard() {
     <div className="space-y-6 bg-background text-foreground">
   
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between animate-slide-down">
         <div>
-          <h1 className="text-3xl font-bold">Dashboard Administrativo</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
+            Dashboard Administrativo
+          </h1>
           <p className="text-muted-foreground mt-1">Resumen general del sistema de gestión médica</p>
         </div>
-        <div className="text-sm text-muted-foreground">
+        <div className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
           Última actualización: {new Date().toLocaleTimeString('es-PE')}
         </div>
       </div>
   
       {/* Primary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-info">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Citas Totales</p>
-              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalAppointments || 0}</p>
-              <div className="flex items-center mt-2">
-                {stats && stats.appointmentsTrend >= 0 ? (
-                  <>
-                    <TrendingUp className="w-4 h-4 text-success mr-1" />
-                    <span className="text-sm font-medium text-success">+{stats.appointmentsTrend}%</span>
-                  </>
-                ) : (
-                  <>
-                    <TrendingDown className="w-4 h-4 text-error mr-1" />
-                    <span className="text-sm font-medium text-error">{stats?.appointmentsTrend}%</span>
-                  </>
-                )}
-                <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
+        <Card className="border-l-4 border-l-info hover:shadow-xl transition-all duration-300 animate-slide-up">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Citas Totales</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalAppointments || 0}</p>
+                <div className="flex items-center mt-2">
+                  {stats && stats.appointmentsTrend >= 0 ? (
+                    <>
+                      <TrendingUp className="w-4 h-4 text-success mr-1" />
+                      <span className="text-sm font-medium text-success">+{stats.appointmentsTrend}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <TrendingDown className="w-4 h-4 text-error mr-1" />
+                      <span className="text-sm font-medium text-error">{stats?.appointmentsTrend}%</span>
+                    </>
+                  )}
+                  <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
+                </div>
+              </div>
+              <div className="p-3 bg-info/10 rounded-lg">
+                <Calendar className="w-8 h-8 text-info" />
               </div>
             </div>
-            <div className="p-3 bg-info/10 rounded-lg">
-              <Calendar className="w-8 h-8 text-info" />
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
   
-        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-success">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Citas Hoy</p>
-              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.todayAppointments || 0}</p>
-              <div className="flex items-center mt-2">
-                <Clock className="w-4 h-4 text-muted-foreground mr-1" />
-                <span className="text-xs text-muted-foreground">En curso y programadas</span>
+        <Card className="border-l-4 border-l-success hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.1s'}}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Citas Hoy</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.todayAppointments || 0}</p>
+                <div className="flex items-center mt-2">
+                  <Clock className="w-4 h-4 text-muted-foreground mr-1" />
+                  <span className="text-xs text-muted-foreground">En curso y programadas</span>
+                </div>
+              </div>
+              <div className="p-3 bg-success/10 rounded-lg">
+                <Activity className="w-8 h-8 text-success" />
               </div>
             </div>
-            <div className="p-3 bg-success/10 rounded-lg">
-              <Activity className="w-8 h-8 text-success" />
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
   
-        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-primary">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Ingresos Totales</p>
-              <p className="text-3xl font-bold text-card-foreground mt-2">{formatPrice(stats?.totalRevenue || 0)}</p>
-              <div className="flex items-center mt-2">
-                {stats && stats.revenueTrend >= 0 ? (
-                  <>
-                    <ArrowUpRight className="w-4 h-4 text-success mr-1" />
-                    <span className="text-sm font-medium text-success">+{stats.revenueTrend}%</span>
-                  </>
-                ) : (
-                  <>
-                    <ArrowDownRight className="w-4 h-4 text-error mr-1" />
-                    <span className="text-sm font-medium text-error">{stats?.revenueTrend}%</span>
-                  </>
-                )}
-                <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
+        <Card className="border-l-4 border-l-primary hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.2s'}}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Ingresos Totales</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{formatPrice(stats?.totalRevenue || 0)}</p>
+                <div className="flex items-center mt-2">
+                  {stats && stats.revenueTrend >= 0 ? (
+                    <>
+                      <ArrowUpRight className="w-4 h-4 text-success mr-1" />
+                      <span className="text-sm font-medium text-success">+{stats.revenueTrend}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArrowDownRight className="w-4 h-4 text-error mr-1" />
+                      <span className="text-sm font-medium text-error">{stats?.revenueTrend}%</span>
+                    </>
+                  )}
+                  <span className="text-xs text-muted-foreground ml-2">vs mes anterior</span>
+                </div>
+              </div>
+              <div className="p-3 bg-primary/10 rounded-lg">
+                <DollarSign className="w-8 h-8 text-primary" />
               </div>
             </div>
-            <div className="p-3 bg-primary/10 rounded-lg">
-              <DollarSign className="w-8 h-8 text-primary" />
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
   
-        <div className="bg-card rounded-lg shadow-lg p-6 border-l-4 border-secondary">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Doctores Activos</p>
-              <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.activeDoctors || 0}</p>
-              <div className="flex items-center mt-2">
-                <span className="text-xs text-muted-foreground">de {stats?.totalDoctors || 0} totales</span>
+        <Card className="border-l-4 border-l-black dark:border-l-white hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.3s'}}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Doctores Activos</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.activeDoctors || 0}</p>
+                <div className="flex items-center mt-2">
+                  <span className="text-xs text-muted-foreground">de {stats?.totalDoctors || 0} totales</span>
+                </div>
+              </div>
+              <div className="p-3 bg-secondary/10 rounded-lg">
+                <UserCog className="w-8 h-8 text-gray-600 dark:text-white" />
               </div>
             </div>
-            <div className="p-3 bg-secondary rounded-lg">
-              <UserCog className="w-8 h-8 text-secondary-foreground" />
-            </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
   
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="glass rounded-lg shadow p-4">
+        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-foreground">Pendientes</p>
@@ -284,7 +302,7 @@ export default function AdminDashboard() {
           </div>
         </div>
   
-        <div className="glass rounded-lg shadow p-4">
+        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.1s'}}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-foreground">Confirmadas</p>
@@ -294,7 +312,7 @@ export default function AdminDashboard() {
           </div>
         </div>
   
-        <div className="glass rounded-lg shadow p-4">
+        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.2s'}}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-foreground">Atendidas</p>
@@ -304,7 +322,7 @@ export default function AdminDashboard() {
           </div>
         </div>
   
-        <div className="glass rounded-lg shadow p-4">
+        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.3s'}}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-foreground">Canceladas</p>
@@ -318,12 +336,14 @@ export default function AdminDashboard() {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Quick Actions */}
-        <div className="bg-card rounded-lg shadow-lg p-6">
-          <h2 className="text-lg font-semibold text-card-foreground mb-4 flex items-center">
-            <Plus className="w-5 h-5 mr-2 text-info" />
-            Acciones Rápidas
-          </h2>
-          <div className="space-y-3">
+        <Card className="hover:shadow-xl transition-all duration-300 animate-slide-up">
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Plus className="w-5 h-5 mr-2 text-info" />
+              Acciones Rápidas
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
             <Link href="/admin/appointments/new" className="flex items-center justify-between p-3 bg-info/10 hover:bg-info/20 rounded-lg transition-colors group">
               <div className="flex items-center">
                 <Calendar className="w-5 h-5 text-info mr-3" />
@@ -355,16 +375,18 @@ export default function AdminDashboard() {
               </div>
               <ArrowUpRight className="w-4 h-4 text-warning opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
   
         {/* System Overview */}
-        <div className="bg-card rounded-lg shadow-lg p-6">
-          <h2 className="text-lg font-semibold text-card-foreground mb-4 flex items-center">
-            <BarChart3 className="w-5 h-5 mr-2 text-info" />
-            Resumen del Sistema
-          </h2>
-          <div className="space-y-4">
+        <Card className="hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.1s'}}>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <BarChart3 className="w-5 h-5 mr-2 text-info" />
+              Resumen del Sistema
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center">
                 <Building2 className="w-5 h-5 text-muted-foreground mr-3" />
@@ -408,21 +430,23 @@ export default function AdminDashboard() {
                 <p className="text-xs text-muted-foreground">de doctores</p>
               </div>
             </div>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
   
         {/* Top Doctors */}
-        <div className="bg-card rounded-lg shadow-lg p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-card-foreground flex items-center">
-              <TrendingUp className="w-5 h-5 mr-2 text-info" />
-              Top Doctores
-            </h2>
-            <Link href="/admin/doctors" className="text-sm text-info hover:text-info/80 font-medium">
-              Ver todos
-            </Link>
-          </div>
-          <div className="space-y-3">
+        <Card className="hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.2s'}}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center">
+                <TrendingUp className="w-5 h-5 mr-2 text-info" />
+                Top Doctores
+              </CardTitle>
+              <Link href="/admin/doctors" className="text-sm text-info hover:text-info/80 font-medium">
+                Ver todos
+              </Link>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
             {topDoctors.length > 0 ? (
               topDoctors.map((doctor, index) => (
                 <Link
@@ -452,22 +476,25 @@ export default function AdminDashboard() {
             ) : (
               <p className="text-center text-muted-foreground py-4">No hay doctores disponibles</p>
             )}
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
   
       {/* Recent Appointments */}
-      <div className="bg-card rounded-lg shadow-lg">
-        <div className="px-6 py-4 border-b border-border flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-card-foreground flex items-center">
-            <ClipboardList className="w-5 h-5 mr-2 text-info" />
-            Citas Recientes
-          </h2>
-          <Link href="/admin/appointments" className="text-sm text-info hover:text-info/80 font-medium flex items-center">
-            Ver todas
-            <ArrowUpRight className="w-4 h-4 ml-1" />
-          </Link>
-        </div>
+      <Card className="hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.3s'}}>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center">
+              <ClipboardList className="w-5 h-5 mr-2 text-info" />
+              Citas Recientes
+            </CardTitle>
+            <Link href="/admin/appointments" className="text-sm text-info hover:text-info/80 font-medium flex items-center">
+              Ver todas
+              <ArrowUpRight className="w-4 h-4 ml-1" />
+            </Link>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-border">
             <thead className="bg-muted">
@@ -511,16 +538,16 @@ export default function AdminDashboard() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-card-foreground">
-                          {/* {formatDate(appointment.slot?.startAt || '')} */}
-                          xd
+                          {formatDate(appointment.slot?.startAt || '')}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusBadge.color}`}
+                        <Badge 
+                          variant={getStatusBadge(appointment.status).variant}
+                          className={getStatusBadge(appointment.status).className}
                         >
-                          {statusBadge.label}
-                        </span>
+                          {getStatusBadge(appointment.status).label}
+                        </Badge>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-card-foreground">
                         {formatPrice(appointment.doctor?.consultationPrice || 0)}
@@ -538,7 +565,8 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

@@ -5,9 +5,13 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    "Content-Type": "application/json",
+    "Content-Type": "application/json; charset=utf-8",
+    "Accept": "application/json; charset=utf-8",
   },
   withCredentials: true, // Envía cookies automáticamente
+  // Configuración adicional para UTF-8
+  responseType: 'json',
+  responseEncoding: 'utf8',
 });
 
 // Request interceptor para usar cookies

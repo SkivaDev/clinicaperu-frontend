@@ -1,0 +1,13 @@
+# Configuración para UTF-8
+AddDefaultCharset UTF-8
+
+# Headers para asegurar UTF-8
+<IfModule mod_headers.c>
+    Header always set Content-Type "text/html; charset=utf-8"
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Configuración para archivos estáticos
+<FilesMatch "\.(html|htm|css|js|json)$">
+    Header set Content-Type "text/html; charset=utf-8"
+</FilesMatch>
