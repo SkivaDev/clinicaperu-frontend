@@ -178,8 +178,8 @@ export default function DoctorsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Doctores</h1>
-          <p className="text-sm text-gray-600">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Doctores</h1>
+          <p className="text-muted-foreground mt-1">
             Gestiona los médicos especialistas del sistema
           </p>
         </div>

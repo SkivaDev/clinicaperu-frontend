@@ -36,6 +36,9 @@
   --radius-sm: var(--radius-sm);
 
   --color-card-border: var(--card-border);
+  
+  /* table */
+  --color-table-head-bg: var(--table-head-bg);
 }
 
 /* ----------  TEMA CLARO – colores del dashboard ---------- */
@@ -74,6 +77,8 @@
   --input-text: oklch(0.145 0 0);                /* texto oscuro */
 
   --card-border: oklch(0.934 0 0);
+
+  --table-head-bg: oklch(98.5% 0.002 247.839);
 }
 
 /* ----------  TEMA OSCURO – palette adaptada ---------- */
@@ -107,6 +112,8 @@
   --input-text: oklch(0.985 0 0);                    /* texto blanco */
 
   --card-border: oklch(0.2293 0.009 255.6); 
+
+  --table-head-bg: oklch(16.66% 0.0039 229.1);
 }
 
 /* ----------  base ---------- */
@@ -128,6 +135,10 @@
   /* Asegurar que todos los elementos manejen UTF-8 */
   * {
     font-family: inherit;
+  }
+
+  button {
+    @apply cursor-pointer;
   }
 }
 

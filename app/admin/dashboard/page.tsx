@@ -292,7 +292,7 @@ export default function AdminDashboard() {
   
       {/* Secondary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in">
+        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.1s'}}>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-foreground">Pendientes</p>

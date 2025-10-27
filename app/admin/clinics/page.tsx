@@ -112,8 +112,8 @@ export default function ClinicsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Clínicas</h1>
-          <p className="text-sm text-gray-600">
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Clínicas</h1>
+          <p className="text-muted-foreground mt-1">
             Gestiona las clínicas y centros médicos del sistema
           </p>
         </div>
