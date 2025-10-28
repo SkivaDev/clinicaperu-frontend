@@ -15,6 +15,10 @@ import {
   FolderOpen,
   CreditCard,
   UserCheck,
+  Clock,
+  CalendarX,
+  UserPlus,
+  BarChart3,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
 
@@ -49,27 +53,32 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
           icon: <LayoutDashboard className="h-5 w-5" />,
         },
         {
-          name: "Specialties",
+          name: "Especialidades",
           href: "/admin/specialties",
           icon: <BriefcaseMedical className="h-5 w-5" />,
         },
         {
-          name: "Clinics",
+          name: "Clinicas",
           href: "/admin/clinics",
           icon: <Building2 className="h-5 w-5" />,
         },
         {
-          name: "Doctors",
+          name: "Doctores",
           href: "/admin/doctors",
+          icon: <Stethoscope className="h-5 w-5" />,
+        },
+        {
+          name: "Pacientes",
+          href: "/admin/patients",
           icon: <Users className="h-5 w-5" />,
         },
         {
-          name: "Reports",
+          name: "Reportes",
           href: "/admin/reports",
-          icon: <FileText className="h-5 w-5" />,
+          icon: <BarChart3 className="h-5 w-5" />,
         },
         {
-          name: "Settings",
+          name: "Configuración",
           href: "/admin/settings",
           icon: <Settings className="h-5 w-5" />,
         },
@@ -83,27 +92,42 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
           icon: <LayoutDashboard className="h-5 w-5" />,
         },
         {
-          name: "Appointments",
-          href: "/doctor/appointments",
+          name: "Mi Agenda",
+          href: "/doctor/schedule",
           icon: <Calendar className="h-5 w-5" />,
         },
         {
-          name: "Patients",
+          name: "Gestión de Horarios",
+          href: "/doctor/availability",
+          icon: <Clock className="h-5 w-5" />,
+        },
+        {
+          name: "Días No Disponibles",
+          href: "/doctor/unavailable-days",
+          icon: <CalendarX className="h-5 w-5" />,
+        },
+        {
+          name: "Reservar para Paciente",
+          href: "/doctor/book-appointment",
+          icon: <UserPlus className="h-5 w-5" />,
+        },
+        {
+          name: "Mis Pacientes",
           href: "/doctor/patients",
           icon: <Users className="h-5 w-5" />,
         },
         {
-          name: "Medical Records",
-          href: "/doctor/records",
+          name: "Expedientes Médicos",
+          href: "/doctor/medical-records",
           icon: <FolderOpen className="h-5 w-5" />,
         },
         {
-          name: "Profile",
-          href: "/doctor/profile",
-          icon: <User className="h-5 w-5" />,
+          name: "Mis Estadísticas",
+          href: "/doctor/statistics",
+          icon: <BarChart3 className="h-5 w-5" />,
         },
         {
-          name: "Settings",
+          name: "Configuración",
           href: "/doctor/settings",
           icon: <Settings className="h-5 w-5" />,
         },
@@ -117,8 +141,8 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
           icon: <LayoutDashboard className="h-5 w-5" />,
         },
         {
-          name: "Doctores y Especialidades",
-          href: "/patient/search-doctors-and-specialties",
+          name: "Buscar Doctores",
+          href: "/patient/search-doctors",
           icon: <Search className="h-5 w-5" />,
         },
         {
@@ -144,12 +168,12 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
         {
           name: "Mis Doctores",
           href: "/patient/my-doctors",
-          icon: <Stethoscope className="h-5 w-5" />,
+          icon: <UserCheck className="h-5 w-5" />,
         },
         {
-          name: "Mi Perfil",
-          href: "/patient/profile",
-          icon: <User className="h-5 w-5" />,
+          name: "Configuración",
+          href: "/patient/settings",
+          icon: <Settings className="h-5 w-5" />,
         },
       ];
 
