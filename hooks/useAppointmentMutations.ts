@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api';
 import { toast } from 'sonner';
+import { AxiosError } from 'axios';
 
 interface BookingFormData {
   slotId: string;
@@ -10,6 +11,43 @@ interface BookingFormData {
 
 interface DoctorBookingFormData extends BookingFormData {
   patientId: string;
+}
+
+interface ApiErrorResponse {
+  message: string;
+  statusCode: number;
+  error?: string;
+}
+
+/**
+ * Maneja errores de API con mensajes específicos según el código de estado
+ */
+function handleApiError(error: unknown, defaultMessage: string): string {
+  if (error instanceof AxiosError) {
+    const status = error.response?.status;
+    const data = error.response?.data as ApiErrorResponse | undefined;
+    const message = data?.message;
+
+    switch (status) {
+      case 409:
+        return message || 'El slot ya fue reservado por otro paciente. Por favor, selecciona otro horario.';
+      case 400:
+        return message || 'Los datos proporcionados no son válidos. Verifica la información e intenta nuevamente.';
+      case 404:
+        return message || 'El slot seleccionado no existe o ya no está disponible.';
+      case 401:
+        return 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.';
+      case 403:
+        return 'No tienes permisos para realizar esta acción.';
+      case 500:
+      case 502:
+      case 503:
+        return 'Error del servidor. Por favor, intenta de nuevo más tarde.';
+      default:
+        return message || defaultMessage;
+    }
+  }
+  return defaultMessage;
 }
 
 export function useAppointmentMutations() {
@@ -22,13 +60,13 @@ export function useAppointmentMutations() {
       return response.data.data;
     },
     onSuccess: () => {
-      toast.success('Cita reservada exitosamente');
+      toast.success('¡Cita reservada exitosamente! Recibirás un email de confirmación.');
       // Invalidate calendar and appointments queries
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
-    onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al reservar la cita';
+    onError: (error: unknown) => {
+      const message = handleApiError(error, 'Error al reservar la cita');
       toast.error(message);
     },
   });
@@ -40,12 +78,12 @@ export function useAppointmentMutations() {
       return response.data.data;
     },
     onSuccess: () => {
-      toast.success('Cita reservada para el paciente');
+      toast.success('Cita reservada para el paciente exitosamente');
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
-    onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al reservar la cita';
+    onError: (error: unknown) => {
+      const message = handleApiError(error, 'Error al reservar la cita para el paciente');
       toast.error(message);
     },
   });
@@ -61,8 +99,8 @@ export function useAppointmentMutations() {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
-    onError: (error: any) => {
-      const message = error.response?.data?.message || 'Error al cancelar la cita';
+    onError: (error: unknown) => {
+      const message = handleApiError(error, 'Error al cancelar la cita');
       toast.error(message);
     },
   });

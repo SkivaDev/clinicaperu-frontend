@@ -7,17 +7,28 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { CalendarSlot } from '@/types/calendar';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { Calendar, Clock, Building2, User, Stethoscope, AlertCircle, CheckCircle } from 'lucide-react';
+import { z } from 'zod';
 
-const bookingSchema = z.object({
-  reason: z.string().min(10, 'El motivo debe tener al menos 10 caracteres').max(500),
-  notes: z.string().max(1000).optional(),
+// Schema local para el formulario (sin slotId que se agrega después)
+const formSchema = z.object({
+  reason: z
+    .string()
+    .min(10, 'El motivo debe tener al menos 10 caracteres')
+    .max(500, 'El motivo no puede exceder 500 caracteres')
+    .trim(),
+  notes: z
+    .string()
+    .max(1000, 'Las notas no pueden exceder 1000 caracteres')
+    .trim()
+    .optional()
+    .or(z.literal('')),
 });
 
-type BookingFormData = z.infer<typeof bookingSchema>;
+type BookingFormData = z.infer<typeof formSchema>;
 
 interface BookingModalProps {
   open: boolean;
@@ -40,7 +51,11 @@ export function BookingModal({
     formState: { errors },
     reset,
   } = useForm<BookingFormData>({
-    resolver: zodResolver(bookingSchema),
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      reason: '',
+      notes: '',
+    },
   });
 
   const handleFormSubmit = (data: BookingFormData) => {
@@ -54,78 +69,124 @@ export function BookingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[550px]">
         <DialogHeader>
-          <DialogTitle>Reservar Cita</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-xl">
+            <Calendar className="w-6 h-6 text-primary" />
+            Reservar Cita Médica
+          </DialogTitle>
           <DialogDescription>
-            Completa la información para reservar tu cita
+            Completa la información para confirmar tu reserva
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">
           {/* Doctor Info */}
-          <div className="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+          <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-primary/5 to-info/5 border border-primary/20 rounded-lg">
+            <div className="p-2 bg-primary/10 rounded-full">
+              <User className="w-5 h-5 text-primary" />
+            </div>
             <div className="flex-1">
-              <p className="font-semibold">
-                {slot.doctor.user.firstName} {slot.doctor.user.lastName}
+              <p className="text-xs text-muted-foreground">Doctor</p>
+              <p className="font-semibold text-card-foreground">
+                Dr. {slot.doctor.user.firstName} {slot.doctor.user.lastName}
               </p>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                {slot.doctor.specialty.name}
-              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <Stethoscope className="w-3 h-3 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  {slot.doctor.specialty.name}
+                </p>
+              </div>
             </div>
           </div>
 
           {/* Date/Time Info */}
-          <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Fecha</p>
-              <p className="font-semibold">
-                {format(new Date(slot.startAt), 'PPP', { locale: es })}
-              </p>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
+              <Calendar className="w-5 h-5 text-info mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Fecha</p>
+                <p className="font-semibold text-card-foreground">
+                  {format(new Date(slot.startAt), 'PPP', { locale: es })}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm text-gray-600 dark:text-gray-400">Hora</p>
-              <p className="font-semibold">
-                {format(new Date(slot.startAt), 'p', { locale: es })} -{' '}
-                {format(new Date(slot.endAt), 'p', { locale: es })}
-              </p>
+            <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
+              <Clock className="w-5 h-5 text-info mt-0.5" />
+              <div>
+                <p className="text-xs text-muted-foreground">Horario</p>
+                <p className="font-semibold text-card-foreground">
+                  {format(new Date(slot.startAt), 'p', { locale: es })} -{' '}
+                  {format(new Date(slot.endAt), 'p', { locale: es })}
+                </p>
+              </div>
             </div>
           </div>
 
           {/* Clinic Info */}
-          <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
-            <p className="text-sm text-gray-600 dark:text-gray-400">Clínica</p>
-            <p className="font-semibold">{slot.clinic.name}</p>
+          <div className="flex items-start gap-3 p-4 bg-muted/50 rounded-lg">
+            <Building2 className="w-5 h-5 text-info mt-0.5" />
+            <div>
+              <p className="text-xs text-muted-foreground">Clínica</p>
+              <p className="font-semibold text-card-foreground">{slot.clinic.name}</p>
+            </div>
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
-            <div>
-              <Label htmlFor="reason">Motivo de la consulta *</Label>
+            <div className="space-y-2">
+              <Label htmlFor="reason" className="flex items-center gap-2">
+                Motivo de la consulta
+                <span className="text-error">*</span>
+              </Label>
               <Input
                 id="reason"
-                placeholder="Ej: Consulta general, dolor de cabeza..."
+                placeholder="Ej: Consulta general, dolor de cabeza, control..."
                 {...register('reason')}
+                disabled={isLoading}
+                className={errors.reason ? 'border-error' : ''}
               />
               {errors.reason && (
-                <p className="text-sm text-red-500 mt-1">{errors.reason.message}</p>
+                <div className="flex items-center gap-1 text-error text-sm">
+                  <AlertCircle className="w-3 h-3" />
+                  <p>{errors.reason.message}</p>
+                </div>
               )}
+              <p className="text-xs text-muted-foreground">
+                Mínimo 10 caracteres, máximo 500
+              </p>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="notes">Notas adicionales (opcional)</Label>
               <Textarea
                 id="notes"
-                placeholder="Información adicional que el doctor deba saber..."
-                rows={3}
+                placeholder="Información adicional que el doctor deba saber (síntomas, alergias, medicamentos actuales, etc.)"
+                rows={4}
                 {...register('notes')}
+                disabled={isLoading}
+                className={errors.notes ? 'border-error' : ''}
               />
               {errors.notes && (
-                <p className="text-sm text-red-500 mt-1">{errors.notes.message}</p>
+                <div className="flex items-center gap-1 text-error text-sm">
+                  <AlertCircle className="w-3 h-3" />
+                  <p>{errors.notes.message}</p>
+                </div>
               )}
+              <p className="text-xs text-muted-foreground">
+                Máximo 1000 caracteres
+              </p>
             </div>
 
-            <div className="flex justify-end gap-2 pt-4">
+            {/* Info adicional */}
+            <div className="flex items-start gap-2 p-3 bg-info/10 border border-info/20 rounded-lg">
+              <CheckCircle className="w-5 h-5 text-info mt-0.5 flex-shrink-0" />
+              <p className="text-sm text-muted-foreground">
+                Recibirás un email de confirmación automáticamente después de reservar tu cita.
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t">
               <Button
                 type="button"
                 variant="outline"
@@ -134,8 +195,22 @@ export function BookingModal({
               >
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading ? 'Reservando...' : 'Confirmar Reserva'}
+              <Button 
+                type="submit" 
+                disabled={isLoading}
+                className="gap-2"
+              >
+                {isLoading ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                    Reservando...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4" />
+                    Confirmar Reserva
+                  </>
+                )}
               </Button>
             </div>
           </form>
