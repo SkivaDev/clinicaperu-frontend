@@ -10,6 +10,11 @@ import {
   User,
   BriefcaseMedical,
   Calendar,
+  Search,
+  CalendarCheck,
+  FolderOpen,
+  CreditCard,
+  UserCheck,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
 
@@ -90,7 +95,7 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
         {
           name: "Medical Records",
           href: "/doctor/records",
-          icon: <FileText className="h-5 w-5" />,
+          icon: <FolderOpen className="h-5 w-5" />,
         },
         {
           name: "Profile",
@@ -112,24 +117,39 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
           icon: <LayoutDashboard className="h-5 w-5" />,
         },
         {
-          name: "Appointments",
+          name: "Doctores y Especialidades",
+          href: "/patient/search-doctors-and-specialties",
+          icon: <Search className="h-5 w-5" />,
+        },
+        {
+          name: "Disponibilidad",
+          href: "/patient/availability",
+          icon: <CalendarCheck className="h-5 w-5" />,
+        },
+        {
+          name: "Mis Citas",
           href: "/patient/appointments",
           icon: <Calendar className="h-5 w-5" />,
         },
         {
-          name: "Medical Records",
-          href: "/patient/records",
-          icon: <FileText className="h-5 w-5" />,
+          name: "Historial Médico",
+          href: "/patient/medical-history",
+          icon: <FolderOpen className="h-5 w-5" />,
         },
         {
-          name: "Profile",
+          name: "Mis Pagos",
+          href: "/patient/payments",
+          icon: <CreditCard className="h-5 w-5" />,
+        },
+        {
+          name: "Mis Doctores",
+          href: "/patient/my-doctors",
+          icon: <Stethoscope className="h-5 w-5" />,
+        },
+        {
+          name: "Mi Perfil",
           href: "/patient/profile",
           icon: <User className="h-5 w-5" />,
-        },
-        {
-          name: "Settings",
-          href: "/patient/settings",
-          icon: <Settings className="h-5 w-5" />,
         },
       ];
 
