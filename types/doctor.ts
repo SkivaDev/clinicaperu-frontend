@@ -5,43 +5,85 @@ import { Clinic } from "./clinic";
 import { Specialty } from "./specialty";
 
 export interface Doctor {
-    id: string;
-    cmp: number;
+  id: string;
+  cmp: number;
 
-    isActive: boolean;
-    yearsOfExperience?: number | null;
-    consultationPrice?: number | null;
-    attendedAppointments: number;
-    attendedPatients: number;
-    rating: number;
-    createdAt: string;
-    updatedAt: string;
-    
-    // Relaciones opcionales
-    schedules?: {
-      id: string;
-      // Aquí puedes agregar más campos según tu ScheduleResponseDto
-    }[];
-    
-    user?: User;
-    specialty?: Specialty;
-    clinic?: Clinic;
-  }
-  
-  export interface CreateDoctorRequest {
-    cmp: number;
-    isActive?: boolean;
-    yearsOfExperience?: number;
-    consultationPrice?: number;
-    specialtyId: string;
-    clinicId: string;
-  }
-  
-  export interface UpdateDoctorRequest {
-    cmp?: number;
-    isActive?: boolean;
-    yearsOfExperience?: number;
-    consultationPrice?: number;
-    specialtyId?: string;
-    clinicId?: string;
-  }
+  isActive: boolean;
+  yearsOfExperience?: number | null;
+  consultationPrice?: number | null;
+  attendedAppointments: number;
+  attendedPatients: number;
+  rating: number;
+  createdAt: string;
+  updatedAt: string;
+
+  // Relaciones opcionales
+  schedules?: {
+    id: string;
+    // Aquí puedes agregar más campos según tu ScheduleResponseDto
+  }[];
+
+  user?: User;
+  specialty?: Specialty;
+  clinic?: Clinic;
+}
+
+export interface CreateDoctorRequest {
+  cmp: number;
+  isActive?: boolean;
+  yearsOfExperience?: number;
+  consultationPrice?: number;
+  specialtyId: string;
+  clinicId: string;
+}
+
+export interface UpdateDoctorRequest {
+  cmp?: number;
+  isActive?: boolean;
+  yearsOfExperience?: number;
+  consultationPrice?: number;
+  specialtyId?: string;
+  clinicId?: string;
+}
+
+// Types para datos públicos (sin información sensible)
+
+export interface PublicDoctor {
+  id: string;
+  cmp: number;
+  yearsOfExperience: number | null;
+  consultationPrice: number | null;
+  rating: number;
+  attendedPatients: number;
+  user: {
+    firstName: string;
+    lastName: string;
+    profileImage: string | null;
+    gender: "MALE" | "FEMALE";
+  };
+  specialty: {
+    id: string;
+    name: string;
+  };
+  clinic: {
+    id: string;
+    name: string;
+    address: string;
+  };
+}
+
+export interface PublicDoctorDetail extends PublicDoctor {
+  schedules: Array<{
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+  }>;
+}
+
+export interface PublicDoctorsFilters {
+  search?: string;
+  specialtyId?: string;
+  clinicId?: string;
+  page?: number;
+  limit?: number;
+}
