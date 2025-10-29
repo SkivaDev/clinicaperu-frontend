@@ -16,9 +16,8 @@ import {
   Stethoscope
 } from 'lucide-react';
 import { useDoctor } from '@/hooks/useDoctors';
-import { useSchedules } from '@/hooks/useSchedules';
+import { useAdminDoctorSchedules } from '@/hooks/useAdminDoctorSchedules';
 import { CreateScheduleRequest } from '@/types/schedule';
-// import { ScheduleResponseDto, CreateScheduleRequest } from '@/types/schedule';
 
 // Day names in Spanish
 const DAYS = [
@@ -70,10 +69,16 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     schedules: backendSchedules, 
     isLoading: isLoadingSchedules, 
     isError: isErrorSchedules,
-    updateSchedules,
+    createSchedule,
+    updateSchedule: updateScheduleMutation,
+    deleteSchedule,
+    isCreating,
     isUpdating,
-    updateError
-  } = useSchedules(doctorId);
+    isDeleting,
+    createError,
+    updateError,
+    deleteError
+  } = useAdminDoctorSchedules(doctorId);
 
   // Estados locales para el formulario
   const [schedules, setSchedules] = useState<ScheduleInput[]>([]);
@@ -122,24 +127,42 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     try {
       setError(null);
       
-      // Convertir ScheduleInput a CreateScheduleRequest para el backend
-      const schedulesToSave: CreateScheduleRequest[] = schedules.map(schedule => ({
-        dayOfWeek: schedule.dayOfWeek,
-        startTime: schedule.startTime,
-        endTime: schedule.endTime,
-        slotMinutes: schedule.slotMinutes,
-        isActive: schedule.isActive,
-        effectiveFrom: schedule.effectiveFrom ? new Date(schedule.effectiveFrom) : undefined,
-        effectiveTo: schedule.effectiveTo ? new Date(schedule.effectiveTo) : undefined
-      }));
+      // Procesar cada horario individualmente
+      // Comparar con los originales para determinar qué hacer
+      const promises = schedules.map(async (schedule, index) => {
+        const original = originalSchedules[index];
+        const scheduleData: Omit<CreateScheduleRequest, 'doctorId'> = {
+          dayOfWeek: schedule.dayOfWeek,
+          startTime: schedule.startTime,
+          endTime: schedule.endTime,
+          slotMinutes: schedule.slotMinutes,
+          isActive: schedule.isActive,
+          effectiveFrom: schedule.effectiveFrom ? new Date(schedule.effectiveFrom) : undefined,
+          effectiveTo: schedule.effectiveTo ? new Date(schedule.effectiveTo) : undefined
+        };
 
-      await updateSchedules({ schedules: schedulesToSave });
+        // Si es un horario nuevo (no existe en backendSchedules)
+        const existingSchedule = backendSchedules.find(
+          s => s.dayOfWeek === schedule.dayOfWeek && 
+               s.startTime === schedule.startTime && 
+               s.endTime === schedule.endTime
+        );
+
+        if (!existingSchedule) {
+          // Crear nuevo horario
+          await createSchedule(scheduleData);
+        } else if (original && JSON.stringify(schedule) !== JSON.stringify(original)) {
+          // Actualizar horario existente
+          await updateScheduleMutation({ scheduleId: existingSchedule.id, payload: scheduleData });
+        }
+      });
+
+      await Promise.all(promises);
       
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
       
     } catch (err) {
-      // El error ya se maneja en el hook, pero por si acaso
       setError(err instanceof Error ? err.message : 'Error al guardar los horarios');
     }
   };
