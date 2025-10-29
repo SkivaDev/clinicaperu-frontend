@@ -87,3 +87,23 @@ export interface PublicDoctorsFilters {
   page?: number;
   limit?: number;
 }
+
+// Type para "Mis Doctores" del paciente (HU-027)
+export interface MyDoctor {
+  doctorId: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  profileImage: string | null;
+  cmp: number;
+  rating: number;
+  yearsOfExperience: number | null;
+  consultationPrice: number | null;
+  specialty: string;
+  clinic: string;
+  statistics: {
+    totalAppointments: number;
+    attendedAppointments: number;
+    lastAppointmentDate: string; // ISO date string
+  };
+}
