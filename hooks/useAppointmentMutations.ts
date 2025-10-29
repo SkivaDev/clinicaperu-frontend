@@ -91,7 +91,7 @@ export function useAppointmentMutations() {
   // Cancel appointment
   const cancelAppointment = useMutation({
     mutationFn: async (appointmentId: string) => {
-      const response = await apiClient.patch(`/appointments/${appointmentId}/cancel`);
+      const response = await apiClient.delete(`/appointments/${appointmentId}`);
       return response.data.data;
     },
     onSuccess: () => {
@@ -101,6 +101,23 @@ export function useAppointmentMutations() {
     },
     onError: (error: unknown) => {
       const message = handleApiError(error, 'Error al cancelar la cita');
+      toast.error(message);
+    },
+  });
+
+  // Reschedule appointment
+  const rescheduleAppointment = useMutation({
+    mutationFn: async ({ appointmentId, newSlotId }: { appointmentId: string; newSlotId: string }) => {
+      const response = await apiClient.put(`/appointments/${appointmentId}/reschedule`, { newSlotId });
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success('Cita reprogramada exitosamente. Recibirás un email de confirmación.');
+      queryClient.invalidateQueries({ queryKey: ['calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    },
+    onError: (error: unknown) => {
+      const message = handleApiError(error, 'Error al reprogramar la cita');
       toast.error(message);
     },
   });
@@ -117,5 +134,9 @@ export function useAppointmentMutations() {
     cancelAppointment: cancelAppointment.mutate,
     cancelAppointmentAsync: cancelAppointment.mutateAsync,
     isCancelling: cancelAppointment.isPending,
+
+    rescheduleAppointment: rescheduleAppointment.mutate,
+    rescheduleAppointmentAsync: rescheduleAppointment.mutateAsync,
+    isRescheduling: rescheduleAppointment.isPending,
   };
 }
