@@ -23,8 +23,6 @@ export function AppointmentDetailModal({
   onCancel,
   canCancel = false,
 }: AppointmentDetailModalProps) {
-  if (!slot || !slot.appointment) return null;
-
   const getStatusBadge = (status: AppointmentStatus) => {
     const variants: Record<AppointmentStatus, any> = {
       PENDING: { variant: 'secondary', label: 'Pendiente' },
@@ -37,6 +35,27 @@ export function AppointmentDetailModal({
     const config = variants[status] || variants.PENDING;
     return <Badge variant={config.variant}>{config.label}</Badge>;
   };
+
+  // Si no hay datos, mostrar el dialog vacío con un mensaje
+  if (!slot || !slot.appointment) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Detalle de la Cita</DialogTitle>
+          </DialogHeader>
+          <div className="py-8 text-center text-muted-foreground">
+            No se pudieron cargar los detalles de la cita.
+          </div>
+          <div className="flex justify-end pt-4 border-t">
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cerrar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,7 +80,7 @@ export function AppointmentDetailModal({
                 {slot.doctor.user.firstName} {slot.doctor.user.lastName}
               </p>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                {slot.doctor.specialty.name} - CMP {slot.doctor.cmp}
+                {slot.specialty.name} - CMP {slot.doctor.cmp}
               </p>
             </div>
           </div>

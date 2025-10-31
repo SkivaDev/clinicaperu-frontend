@@ -91,8 +91,10 @@ export default function PatientAppointmentsPage() {
 
   // Handlers
   const handleViewDetail = (appointment: Appointment) => {
+    console.log('handleViewDetail called with:', appointment);
     setSelectedAppointment(appointment);
     setDetailModalOpen(true);
+    console.log('detailModalOpen set to true');
   };
 
   const handleCancelClick = (appointment: Appointment) => {
@@ -136,6 +138,59 @@ export default function PatientAppointmentsPage() {
   };
 
   const hasActiveFilters = statusFilter !== 'ALL' || dateFilter !== 'ALL';
+
+  // Convertir Appointment a CalendarSlot para el modal
+  const convertToCalendarSlot = (appointment: Appointment): CalendarSlot | null => {
+    console.log('Converting appointment to CalendarSlot:', appointment);
+    
+    if (!appointment.slot || !appointment.doctor || !appointment.user) {
+      console.warn('Missing required data for appointment:', {
+        hasSlot: !!appointment.slot,
+        hasDoctor: !!appointment.doctor,
+        hasUser: !!appointment.user,
+      });
+      return null;
+    }
+
+    const calendarSlot: CalendarSlot = {
+      id: appointment.slot.id,
+      type: 'STANDARD',
+      startAt: appointment.slot.startAt.toString(),
+      endAt: appointment.slot.endAt.toString(),
+      status: appointment.slot.status as any,
+      doctor: {
+        id: appointment.doctor.id,
+        cmp: appointment.doctor.cmp,
+        user: {
+          firstName: appointment.doctor.user?.firstName || '',
+          lastName: appointment.doctor.user?.lastName || '',
+        },
+      },
+      specialty: {
+        id: appointment.doctor.specialty?.id || '',
+        name: appointment.doctor.specialty?.name || '',
+      },
+      clinic: {
+        id: appointment.doctor.clinic?.id || '',
+        name: appointment.doctor.clinic?.name || '',
+      },
+      appointment: {
+        id: appointment.id,
+        status: appointment.status as any,
+        reason: appointment.reason || undefined,
+        notes: appointment.notes || undefined,
+        patient: {
+          id: appointment.user.id,
+          firstName: appointment.user.firstName,
+          lastName: appointment.user.lastName,
+          dni: appointment.user.dni,
+        },
+      },
+    };
+
+    console.log('Converted CalendarSlot:', calendarSlot);
+    return calendarSlot;
+  };
 
   if (isLoading) {
     return (
@@ -389,14 +444,12 @@ export default function PatientAppointmentsPage() {
         isLoading={isRescheduling}
       />
 
-      {selectedAppointment?.slot && (
-        <AppointmentDetailModal
-          open={detailModalOpen}
-          onOpenChange={setDetailModalOpen}
-          slot={selectedAppointment.slot as any}
-          canCancel={false}
-        />
-      )}
+      <AppointmentDetailModal
+        open={detailModalOpen}
+        onOpenChange={setDetailModalOpen}
+        slot={selectedAppointment ? convertToCalendarSlot(selectedAppointment) : null}
+        canCancel={false}
+      />
     </div>
   );
 }
