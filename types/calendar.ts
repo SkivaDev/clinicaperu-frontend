@@ -31,6 +31,7 @@ export interface AppointmentInfo {
 
 export interface CalendarSlot {
   id: string;
+  type: string;
   startAt: string; // ISO string from API
   endAt: string;   // ISO string from API
   status: SlotStatus;
@@ -43,11 +44,11 @@ export interface CalendarSlot {
       firstName: string;
       lastName: string;
     };
-    specialty: {
-      name: string;
-    };
   };
-
+  specialty: {
+    id: string;
+    name: string;
+  };
   clinic: {
     id: string;
     name: string;

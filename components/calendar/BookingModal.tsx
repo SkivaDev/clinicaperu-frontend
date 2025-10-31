@@ -94,7 +94,7 @@ export function BookingModal({
               <div className="flex items-center gap-2 mt-1">
                 <Stethoscope className="w-3 h-3 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  {slot.doctor.specialty.name}
+                  {slot.specialty.name}
                 </p>
               </div>
             </div>

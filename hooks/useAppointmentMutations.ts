@@ -59,13 +59,40 @@ export function useAppointmentMutations() {
       const response = await apiClient.post('/appointments', data);
       return response.data.data;
     },
+    // Optimistic update: remove slot from cache immediately
+    onMutate: async (newBooking) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['calendar'] });
+      
+      // Snapshot the previous value
+      const previousCalendar = queryClient.getQueryData(['calendar']);
+      
+      // Optimistically update to remove the booked slot
+      queryClient.setQueryData(['calendar'], (old: any) => {
+        if (!old?.data?.slots) return old;
+        return {
+          ...old,
+          data: {
+            ...old.data,
+            slots: old.data.slots.filter((slot: any) => slot.id !== newBooking.slotId),
+          },
+        };
+      });
+      
+      // Return context with snapshot
+      return { previousCalendar };
+    },
     onSuccess: () => {
       toast.success('¡Cita reservada exitosamente! Recibirás un email de confirmación.');
       // Invalidate calendar and appointments queries
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
-    onError: (error: unknown) => {
+    onError: (error: unknown, _variables, context) => {
+      // Revert optimistic update on error
+      if (context?.previousCalendar) {
+        queryClient.setQueryData(['calendar'], context.previousCalendar);
+      }
       const message = handleApiError(error, 'Error al reservar la cita');
       toast.error(message);
     },
