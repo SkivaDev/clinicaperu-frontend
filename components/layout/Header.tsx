@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
-
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 export default function Header({
   setSidebarOpen,
   title,
@@ -22,9 +23,15 @@ export default function Header({
   title: string;
 }) {
   const { user, logout } = useAuth();
+  const router = useRouter();
 
   const handleLogout = async () => {
     await logout();
+  };
+
+  const handleSettings = (e: React.MouseEvent) => {
+    e.preventDefault();
+    router.push(`/${user?.role.toLowerCase() || "user"}/settings`);
   };
 
   return (
@@ -40,7 +47,9 @@ export default function Header({
             <span className="sr-only">Open sidebar</span>
             <Menu className="h-6 w-6" />
           </button>
-          <h1 className="ml-4 text-xl font-semibold text-foreground">{title}</h1>
+          <h1 className="ml-4 text-xl font-semibold text-foreground">
+            {title}
+          </h1>
         </div>
 
         {/* --- Right side: Theme toggle, notifications, user menu --- */}
@@ -81,13 +90,23 @@ export default function Header({
                 aria-expanded="false"
                 aria-haspopup="true"
               >
-                <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
-                  <User className="h-5 w-5 text-indigo-600" />
-                </div>
+                {user?.profileImage ? (
+                  <Image
+                    className="h-8 w-8 rounded-full object-cover"
+                    src={user.profileImage}
+                    width={32}
+                    height={32}
+                    alt="Foto de perfil"
+                  />
+                ) : (
+                  <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                    <User className="h-5 w-5 text-indigo-600" />
+                  </div>
+                )}
               </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" className="w-48">
+            {/* <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuLabel>
                 {user ? `Hola, ${user.firstName}` : "Usuario"}
               </DropdownMenuLabel>
@@ -103,6 +122,65 @@ export default function Header({
               >
                 <LogOut size={16} />
                 Cerrar sesión
+              </DropdownMenuItem>
+            </DropdownMenuContent> */}
+            <DropdownMenuContent
+              align="end"
+              className="w-56 overflow-hidden rounded-xl border border-card-border bg-background/80 backdrop-blur-xl shadow-2xl p-2 animate-fade-in"
+            >
+              {/* Avatar + Nombre (opcional, más premium) */}
+              <div className="flex items-center gap-3 px-3 py-2">
+                {user?.profileImage ? (
+                  <Image
+                    className="h-10 w-10 rounded-full object-cover ring-2 ring-primary/20"
+                    src={user.profileImage}
+                    width={40}
+                    height={40}
+                    alt="Foto de perfil"
+                  />
+                ) : (
+                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center ring-2 ring-primary/20">
+                    <User className="h-5 w-5 text-primary" />
+                  </div>
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {user
+                      ? `${user.firstName} ${user.lastName || ""}`.trim()
+                      : "Usuario"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {user?.email || "Sin correo"}
+                  </p>
+                </div>
+              </div>
+
+              <DropdownMenuSeparator className="my-1 bg-border/50" />
+
+              {/* Configuración */}
+              <DropdownMenuItem
+                onClick={handleSettings}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-all duration-200 hover:bg-primary/5 hover:text-primary focus:bg-primary/5 focus:text-primary cursor-pointer group"
+              >
+                <Settings
+                  size={16}
+                  className="text-muted-foreground group-hover:text-primary transition-colors"
+                />
+                <span>Configuración</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator className="my-1 bg-border/50" />
+
+              {/* Cerrar sesión */}
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-error transition-all duration-200 hover:bg-error/5 hover:text-error focus:bg-error/5 focus:text-error cursor-pointer group"
+              >
+                <LogOut
+                  size={16}
+                  className="text-error group-hover:scale-110 transition-transform"
+                />
+                <span>Cerrar sesión</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

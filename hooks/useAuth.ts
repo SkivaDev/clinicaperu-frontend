@@ -1,12 +1,15 @@
+"use client";
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/store/authStore';
 import { apiClient } from '@/lib/api';
-import type { LoginRequest, RegisterRequest, AuthResponse } from '@/types/auth';
+import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { DoctorProfile, ProfileResponse, UserProfile } from '@/types/profile';
 
 export const useAuth = () => {
-  const { user, token, isAuthenticated, setAuth, logout, syncWithCookies } = useAuthStore();
+  const { user, token, isAuthenticated, setAuth, setUserProfile, logout, syncWithCookies } = useAuthStore();
   const queryClient = useQueryClient();
   const router = useRouter();
 
@@ -81,14 +84,22 @@ export const useAuth = () => {
 
 
   const profileQuery = useQuery({
-    queryKey: ['profile'],
-    queryFn: async () => {
-      const response = await apiClient.get('/auth/profile');
-      return response.data;
-    },
-    enabled: isAuthenticated && !!token,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
+      queryKey: ['profile'],
+      queryFn: async (): Promise<UserProfile | DoctorProfile> => {
+        const { data } = await apiClient.get<ProfileResponse>("/users/profile");
+        console.log("SE ESTA HACIENDO CONSULTAS S3 tener cuidado!!! profileQuery.data", data.data);
+        return data.data;
+      },
+      staleTime: 2 * 60 * 1000, // 2 minutos (la URL prefirmada expira en 5 min)
+      retry: 2,
+    });
+
+  // Sincronizar perfil con el store cuando los datos cambien
+  useEffect(() => {
+    if (profileQuery.data) {
+      setUserProfile(profileQuery.data);
+    }
+  }, [profileQuery.data, setUserProfile]);
 
   return {
     user,

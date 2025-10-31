@@ -21,6 +21,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import SidebarItem from "./SidebarItem";
+// import { User as UserInfo} from "@/types/auth";
 
 export type UserType = "admin" | "doctor" | "patient";
 
@@ -31,8 +32,10 @@ export type NavItem = {
 };
 
 export type UserInfo = {
-  name: string;
-  role: string;
+  firstName: string | undefined;
+  lastName: string | undefined;
+  role: string | undefined;
+  profileImage: string | null | undefined;
 };
 
 type SidebarProps = {
@@ -186,13 +189,13 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
 const getDefaultUserInfo = (userType: UserType): UserInfo => {
   switch (userType) {
     case "admin":
-      return { name: "Admin User", role: "Administrator" };
+      return { firstName: "Admin User", lastName: "Admin User", role: "ADMIN", profileImage: null };
     case "doctor":
-      return { name: "Dr. John Doe", role: "Cardiologist" };
+      return { firstName: "Dr. John Doe", lastName: "Dr. John Doe", role: "DOCTOR", profileImage: null };
     case "patient":
-      return { name: "Patient User", role: "Patient" };
+      return { firstName: "Patient User", lastName: "Patient User", role: "PATIENT", profileImage: null };
     default:
-      return { name: "User", role: "User" };
+      return { firstName: "User", lastName: "User", role: "User", profileImage: null };
   }
 };
 
@@ -252,7 +255,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, userType, userInfo }: SidebarPro
               <User className="h-5 w-5 text-primary" />
             </div>
             <div className="ml-3">
-              <p className="text-sm font-medium text-gray-700">{currentUserInfo.name}</p>
+              <p className="text-sm font-medium text-gray-700">{currentUserInfo.firstName + " " + currentUserInfo.lastName}</p>
               <p className="text-xs text-gray-500">{currentUserInfo.role}</p>
             </div>
           </div>
