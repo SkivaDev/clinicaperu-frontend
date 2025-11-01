@@ -35,7 +35,7 @@ export const useAuth = () => {
       const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'DOCTOR' ? '/doctor/dashboard' : '/patient/dashboard';
          
         
-      setTimeout(() => router.push(redirectUrl), 2000);
+      setTimeout(() => router.push(redirectUrl), 3000);
     },
   });
 
@@ -90,6 +90,7 @@ export const useAuth = () => {
         console.log("SE ESTA HACIENDO CONSULTAS S3 tener cuidado!!! profileQuery.data", data.data);
         return data.data;
       },
+      enabled: isAuthenticated || !!token, // Solo ejecutar cuando el usuario esté autenticado
       staleTime: 2 * 60 * 1000, // 2 minutos (la URL prefirmada expira en 5 min)
       retry: 2,
     });

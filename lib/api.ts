@@ -25,8 +25,10 @@ apiClient.interceptors.response.use(
   (error) => {
     const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
     
-    // Solo manejar errores en el cliente y si no está ya en login
-    if (typeof window !== "undefined" && !currentPath.startsWith('/auth/login')) {
+    // Solo manejar errores en el cliente y si no está ya en una página de auth
+    const isAuthPage = currentPath.startsWith('/auth/login') || currentPath.startsWith('/auth/register');
+    
+    if (typeof window !== "undefined" && !isAuthPage) {
       
       if (error.response?.status === 401) {
         console.log("🔐 Sesión expirada o no autorizada");
