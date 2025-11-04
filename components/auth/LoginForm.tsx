@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginFormData, loginSchema } from "@/lib/validations";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, ArrowRight, ExternalLink } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import Link from "next/link";
@@ -186,12 +186,24 @@ const LoginForm = () => {
           )}
         </div>
 
-        <div className="w-full text-center">
+        <div className="w-full text-center flex gap-2 items-center justify-center">
           <Link 
             href="/auth/forgot-password" 
-            className="text-sm font-semibold cursor-pointer underline hover:text-primary transition-colors"
+            className="text-sm font-semibold cursor-pointer underline text-primary hover:text-primary/80 transition-colors"
           >
-            ¿Olvidaste tu contraseña?
+            ¿Olvidaste tu DNI o contraseña?
+          </Link>
+          <ExternalLink size={16} className="w-4 h-4 text-primary" />
+        </div>
+
+        {/* Registrarse */}
+        <div className="w-full text-center flex gap-2 items-center justify-center">
+          <p className="text-sm font-semibold text-secondary-foreground">¿No tienes una cuenta?</p>
+          <Link 
+            href="/auth/register" 
+            className="text-sm font-semibold cursor-pointer text-primary underline hover:text-primary/80 transition-colors"
+          >
+            Crea uno ahora
           </Link>
         </div>
 

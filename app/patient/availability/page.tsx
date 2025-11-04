@@ -26,6 +26,7 @@ import { useCalendar } from '@/hooks/useCalendar';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { usePublicDoctors } from '@/hooks/public/usePublicDoctors';
 import { usePublicSpecialties } from '@/hooks/public/usePublicSpecialties';
+import { useDebounce } from '@/hooks/useDebounce';
 import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/types/calendar';
 import { format, parseISO, startOfDay, endOfDay, setHours } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -56,12 +57,15 @@ export default function PatientAvailabilityPage() {
     date: '',
   });
 
+  // Aplicar debounce al filtro de búsqueda (500ms)
+  const debouncedSearch = useDebounce(filters.search, 500);
+
   // Fetch data
   const { specialties, isLoading: loadingSpecialties } = usePublicSpecialties();
   
   const { doctors, isLoading: loadingDoctors } = usePublicDoctors({
     specialtyId: filters.specialtyId || undefined,
-    search: filters.search || undefined,
+    search: debouncedSearch || undefined,
   });
 
   const { data: calendarData, isLoading: loadingCalendar, isError, refetch } = useCalendar({
@@ -118,9 +122,9 @@ export default function PatientAvailabilityPage() {
       }
     }
 
-    // Filtro por búsqueda de doctor
-    if (filters.search) {
-      const searchLower = filters.search.toLowerCase();
+    // Filtro por búsqueda de doctor (usando valor con debounce)
+    if (debouncedSearch) {
+      const searchLower = debouncedSearch.toLowerCase();
       slots = slots.filter(slot => {
         const fullName = `${slot.doctor.user.firstName} ${slot.doctor.user.lastName}`.toLowerCase();
         return fullName.includes(searchLower);
@@ -156,7 +160,7 @@ export default function PatientAvailabilityPage() {
     }
 
     return slots;
-  }, [freeSlots, filters]);
+  }, [freeSlots, filters.specialtyId, filters.timeOfDay, filters.date, debouncedSearch]);
 
   // Agrupar slots por doctor para mostrar "próximo disponible"
   const doctorsWithNextSlot = useMemo(() => {

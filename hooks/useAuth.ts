@@ -7,6 +7,7 @@ import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { DoctorProfile, ProfileResponse, UserProfile } from '@/types/profile';
+import { toast } from 'sonner';
 
 export const useAuth = () => {
   const { user, token, isAuthenticated, setAuth, setUserProfile, logout, syncWithCookies } = useAuthStore();
@@ -45,7 +46,8 @@ export const useAuth = () => {
       return response.data;
     },
     onSuccess: () => {
-      setTimeout(() => router.push("/auth/login"), 2000);
+      router.push("/auth/login");
+      toast.success("Cuenta creada correctamente, por favor ingresa con tus credenciales");
     },
   });
 

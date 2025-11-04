@@ -20,6 +20,7 @@ import { DoctorCard } from '@/components/patient/DoctorCard';
 import { usePublicDoctors } from '@/hooks/public/usePublicDoctors';
 import { usePublicSpecialties } from '@/hooks/public/usePublicSpecialties';
 import { usePublicClinics } from '@/hooks/public/usePublicClinics';
+import { useDebounce } from '@/hooks/useDebounce';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -34,9 +35,12 @@ export default function SearchDoctorsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
 
+  // Aplicar debounce al campo de búsqueda (500ms)
+  const debouncedSearchText = useDebounce(searchText, 500);
+
   // Fetch data con paginación server-side
   const { doctors, meta, isLoading: loadingDoctors, isError: errorDoctors } = usePublicDoctors({
-    search: searchText || undefined,
+    search: debouncedSearchText || undefined,
     specialtyId: selectedSpecialty || undefined,
     clinicId: selectedClinic || undefined,
     page: currentPage,
@@ -45,27 +49,27 @@ export default function SearchDoctorsPage() {
   const { specialties, isLoading: loadingSpecialties } = usePublicSpecialties();
   const { clinics, isLoading: loadingClinics } = usePublicClinics();
 
-  // Sincronizar con URL params
+  // Sincronizar con URL params (usando el valor con debounce)
   useEffect(() => {
     const params = new URLSearchParams();
-    if (searchText) params.set('search', searchText);
+    if (debouncedSearchText) params.set('search', debouncedSearchText);
     if (selectedSpecialty) params.set('specialtyId', selectedSpecialty);
     if (selectedClinic) params.set('clinicId', selectedClinic);
     if (currentPage > 1) params.set('page', currentPage.toString());
     
     const newUrl = params.toString() ? `/patient/search-doctors?${params.toString()}` : '/patient/search-doctors';
     router.replace(newUrl, { scroll: false });
-  }, [searchText, selectedSpecialty, selectedClinic, currentPage, router]);
+  }, [debouncedSearchText, selectedSpecialty, selectedClinic, currentPage, router]);
 
   // Los doctores ya vienen filtrados y paginados del servidor
   // No necesitamos filtrado client-side
   const totalPages = meta?.totalPages || 1;
   const totalDoctors = meta?.total || 0;
 
-  // Reset página cuando cambian filtros
+  // Reset página cuando cambian filtros (usando el valor con debounce)
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchText, selectedSpecialty, selectedClinic]);
+  }, [debouncedSearchText, selectedSpecialty, selectedClinic]);
 
   // Handlers
   const handleSearch = () => {
@@ -77,9 +81,9 @@ export default function SearchDoctorsPage() {
     setSelectedSpecialty('');
     setSelectedClinic('');
     setCurrentPage(1);
-    router.replace('/patient/search-doctors');
   };
 
+  // Mostrar filtros activos basado en el valor inmediato (no el debounced) para mejor UX
   const hasActiveFilters = searchText || selectedSpecialty || selectedClinic;
 
   const handlePageChange = (page: number) => {
