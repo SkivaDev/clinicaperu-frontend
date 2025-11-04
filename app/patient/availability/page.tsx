@@ -29,6 +29,8 @@ import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { usePublicDoctors } from '@/hooks/public/usePublicDoctors';
 import { usePublicSpecialties } from '@/hooks/public/usePublicSpecialties';
 import { useDebounce } from '@/hooks/useDebounce';
+import { useAvailabilityFilters } from '@/hooks/useAvailabilityFilters';
+import { useUrlSync } from '@/hooks/useUrlSync';
 import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/types/calendar';
 import { format, parseISO, startOfDay, endOfDay, setHours } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -37,41 +39,56 @@ type ViewMode = 'specialty' | 'doctor' | 'next-available' | 'calendar';
 
 export default function PatientAvailabilityPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user } = useAuth();
   
-  // Obtener doctorId de URL si existe
-  const doctorIdFromUrl = searchParams.get('doctorId');
+  // ✅ Single source of truth: Filtros desde URL
+  const urlFilters = useAvailabilityFilters();
+  const { updateFilters, clearFilters: clearUrlFilters } = useUrlSync('/patient/availability');
   
-  // Estados principales
-  const [viewMode, setViewMode] = useState<ViewMode>(doctorIdFromUrl ? 'calendar' : 'specialty');
+  // Estados de UI (no relacionados con filtros)
+  const [viewMode, setViewMode] = useState<ViewMode>(
+    urlFilters.doctorId ? 'calendar' : 'specialty'
+  );
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
-  const [selectedDoctorId, setSelectedDoctorId] = useState<string | undefined>(doctorIdFromUrl || undefined);
   
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
   
-  // Filtros
-  const [filters, setFilters] = useState<Filters>({
-    specialtyId: searchParams.get('specialtyId') || '',
-    search: '',
-    priceRange: [0, 1000],
-    timeOfDay: 'all',
-    date: '',
-  });
+  // Adaptar filtros para FiltersBar (componente existente)
+  const filtersForBar: Filters = {
+    specialtyId: urlFilters.specialtyId || '',
+    search: urlFilters.search || '',
+    priceRange: [0, 1000], // No está en URL aún, mantener default
+    timeOfDay: urlFilters.timeOfDay || 'all',
+    date: urlFilters.date || '',
+  };
 
-  // Aplicar debounce al filtro de búsqueda (500ms)
-  const debouncedSearch = useDebounce(filters.search, 500);
+  // Aplicar debounce al filtro de búsqueda (500ms) - solo para UI
+  const debouncedSearch = useDebounce(urlFilters.search || '', 500);
+  
+  // Sincronizar viewMode cuando cambia doctorId en URL
+  useEffect(() => {
+    if (urlFilters.doctorId && viewMode !== 'calendar') {
+      setViewMode('calendar');
+      // Scroll al calendario cuando viene de otra página
+      setTimeout(() => {
+        document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 500);
+    } else if (!urlFilters.doctorId && viewMode === 'calendar' && !urlFilters.specialtyId) {
+      // Si se limpia el doctor y no hay especialidad, volver a vista inicial
+      setViewMode('specialty');
+    }
+  }, [urlFilters.doctorId, urlFilters.specialtyId, viewMode]);
 
-  // Fetch data
+  // ✅ Fetch data con filtros de backend desde URL
   const { specialties, isLoading: loadingSpecialties } = usePublicSpecialties();
   
   const { doctors, isLoading: loadingDoctors } = usePublicDoctors({
-    specialtyId: filters.specialtyId || undefined,
-    search: debouncedSearch || undefined,
+    specialtyId: urlFilters.specialtyId || undefined,
+    search: debouncedSearch || undefined, // Debounce para reducir llamadas
   });
 
   const { data: calendarData, isLoading: loadingCalendar, isError, refetch } = useCalendar({
@@ -79,35 +96,11 @@ export default function PatientAvailabilityPage() {
     view: currentView,
     start: currentDate,
     includeUnavailable: false,
-    doctorId: selectedDoctorId, // Filtrar por doctor seleccionado si existe
+    doctorId: urlFilters.doctorId, // ✅ Filtro desde URL
   });
 
   // Mutations
   const { bookAppointment, isBooking, cancelAppointment, isCancelling } = useAppointmentMutations();
-
-  // Sincronizar estado cuando cambian los parámetros de URL (solo al montar o cuando cambia la URL externamente)
-  useEffect(() => {
-    const doctorIdFromParams = searchParams.get('doctorId');
-    const specialtyIdFromParams = searchParams.get('specialtyId');
-    
-    // Solo actualizar si el parámetro existe y es diferente al estado actual
-    if (doctorIdFromParams && doctorIdFromParams !== selectedDoctorId) {
-      setSelectedDoctorId(doctorIdFromParams);
-      setViewMode('calendar');
-      // Scroll al calendario cuando viene de otra página
-      setTimeout(() => {
-        document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
-      }, 500);
-    } else if (!doctorIdFromParams && selectedDoctorId) {
-      // Si no hay doctorId en URL pero hay uno seleccionado, limpiarlo (ej: botón back)
-      setSelectedDoctorId(undefined);
-    }
-    
-    if (specialtyIdFromParams && specialtyIdFromParams !== filters.specialtyId) {
-      setFilters(prev => ({ ...prev, specialtyId: specialtyIdFromParams }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams.get('doctorId'), searchParams.get('specialtyId')]);
 
   // Filtrar solo slots FREE y futuros
   const freeSlots = useMemo(() => {
@@ -131,24 +124,25 @@ export default function PatientAvailabilityPage() {
 
   console.log(calendarData);
 
-  // Filtrar slots por filtros avanzados
+  // ✅ Filtrar slots por filtros avanzados
+  // Backend ya filtró por doctorId, aquí solo filtramos UI (timeOfDay, date, search)
   const filteredSlots = useMemo(() => {
     let slots = [...freeSlots];
 
-    // Filtro por doctor seleccionado (prioridad más alta)
-    if (selectedDoctorId) {
-      slots = slots.filter(slot => slot.doctor.id === selectedDoctorId);
+    // Backend ya filtró por doctorId, pero validamos por seguridad
+    if (urlFilters.doctorId) {
+      slots = slots.filter(slot => slot.doctor.id === urlFilters.doctorId);
     }
 
-    // Filtro por especialidad
-    if (filters.specialtyId) {
-      const selectedSpecialty = specialties.find(s => s.id === filters.specialtyId);
+    // Filtro por especialidad (puede estar en backend, pero validamos aquí también)
+    if (urlFilters.specialtyId) {
+      const selectedSpecialty = specialties.find(s => s.id === urlFilters.specialtyId);
       if (selectedSpecialty) {
         slots = slots.filter(slot => slot.specialty?.name === selectedSpecialty.name);
       }
     }
 
-    // Filtro por búsqueda de doctor (usando valor con debounce)
+    // ✅ Filtro frontend: Búsqueda de doctor (solo UI, no afecta API)
     if (debouncedSearch) {
       const searchLower = debouncedSearch.toLowerCase();
       slots = slots.filter(slot => {
@@ -157,14 +151,14 @@ export default function PatientAvailabilityPage() {
       });
     }
 
-    // Filtro por horario del día
-    if (filters.timeOfDay !== 'all') {
+    // ✅ Filtro frontend: Horario del día (solo UI)
+    if (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') {
       slots = slots.filter(slot => {
         try {
           const hour = parseISO(slot.startAt).getHours();
-          if (filters.timeOfDay === 'morning') return hour >= 8 && hour < 12;
-          if (filters.timeOfDay === 'afternoon') return hour >= 12 && hour < 18;
-          if (filters.timeOfDay === 'evening') return hour >= 18 && hour <= 20;
+          if (urlFilters.timeOfDay === 'morning') return hour >= 8 && hour < 12;
+          if (urlFilters.timeOfDay === 'afternoon') return hour >= 12 && hour < 18;
+          if (urlFilters.timeOfDay === 'evening') return hour >= 18 && hour <= 20;
           return true;
         } catch {
           return true;
@@ -172,12 +166,12 @@ export default function PatientAvailabilityPage() {
       });
     }
 
-    // Filtro por fecha específica
-    if (filters.date) {
+    // ✅ Filtro frontend: Fecha específica (solo UI)
+    if (urlFilters.date) {
       slots = slots.filter(slot => {
         try {
           const slotDate = parseISO(slot.startAt);
-          const filterDate = new Date(filters.date);
+          const filterDate = new Date(urlFilters.date!);
           return slotDate.toDateString() === filterDate.toDateString();
         } catch {
           return true;
@@ -186,7 +180,7 @@ export default function PatientAvailabilityPage() {
     }
 
     return slots;
-  }, [freeSlots, selectedDoctorId, filters.specialtyId, filters.timeOfDay, filters.date, debouncedSearch, specialties]);
+  }, [freeSlots, urlFilters.doctorId, urlFilters.specialtyId, urlFilters.timeOfDay, urlFilters.date, debouncedSearch, specialties]);
 
   // Agrupar slots por doctor para mostrar "próximo disponible"
   const doctorsWithNextSlot = useMemo(() => {
@@ -295,20 +289,20 @@ export default function PatientAvailabilityPage() {
   };
 
   const handleSpecialtySelect = (specialtyId: string) => {
-    setFilters(prev => ({ ...prev, specialtyId }));
+    updateFilters({ 
+      specialtyId, 
+      doctorId: null // Limpiar doctor si había uno seleccionado
+    });
     setViewMode('doctor');
-    // Actualizar URL
-    if (specialtyId) {
-      router.replace(`/patient/availability?specialtyId=${specialtyId}`, { scroll: false });
-    }
   };
 
   const handleDoctorViewSchedule = (doctorId: string) => {
-    setSelectedDoctorId(doctorId);
-    setFilters(prev => ({ ...prev, specialtyId: '', search: '' }));
+    updateFilters({ 
+      doctorId, 
+      specialtyId: null, // Limpiar especialidad
+      search: null // Limpiar búsqueda
+    });
     setViewMode('calendar');
-    // Actualizar URL
-    router.replace(`/patient/availability?doctorId=${doctorId}`, { scroll: false });
     // Scroll al calendario
     setTimeout(() => {
       document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -333,15 +327,19 @@ export default function PatientAvailabilityPage() {
     refetch();
   };
 
-  const clearFilters = () => {
-    setFilters({
-      specialtyId: '',
-      search: '',
-      priceRange: [0, 1000],
-      timeOfDay: 'all',
-      date: '',
+  const handleClearFilters = () => {
+    clearUrlFilters();
+    setViewMode('specialty');
+  };
+  
+  // Handler para cambios de filtros desde FiltersBar
+  const handleFiltersChange = (newFilters: Filters) => {
+    updateFilters({
+      specialtyId: newFilters.specialtyId || null,
+      search: newFilters.search || null,
+      timeOfDay: newFilters.timeOfDay !== 'all' ? newFilters.timeOfDay : null,
+      date: newFilters.date || null,
     });
-    setSelectedDoctorId(undefined);
   };
 
   // Loading
@@ -375,7 +373,7 @@ export default function PatientAvailabilityPage() {
       <SearchHero
         specialties={specialties}
         onSelectSpecialty={handleSpecialtySelect}
-        selectedSpecialtyId={filters.specialtyId}
+        selectedSpecialtyId={urlFilters.specialtyId}
       />
 
       {/* Estadísticas */}
@@ -429,14 +427,14 @@ export default function PatientAvailabilityPage() {
       {/* Filtros */}
       <FiltersBar
         specialties={specialties}
-        filters={filters}
-        onFiltersChange={setFilters}
-        onClear={clearFilters}
+        filters={filtersForBar}
+        onFiltersChange={handleFiltersChange}
+        onClear={handleClearFilters}
         isCompact={true}
       />
 
       {/* Indicador de doctor seleccionado */}
-      {selectedDoctorId && (
+      {urlFilters.doctorId && (
         <Card className="border-l-4 border-l-primary animate-slide-down">
           <CardContent className="p-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -448,12 +446,12 @@ export default function PatientAvailabilityPage() {
                   <p className="text-sm font-medium text-card-foreground">
                     Viendo horarios de:{' '}
                     <span className="text-primary font-semibold">
-                      Dr. {doctors.find(d => d.id === selectedDoctorId)?.user.firstName}{' '}
-                      {doctors.find(d => d.id === selectedDoctorId)?.user.lastName}
+                      Dr. {doctors.find(d => d.id === urlFilters.doctorId)?.user.firstName}{' '}
+                      {doctors.find(d => d.id === urlFilters.doctorId)?.user.lastName}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {doctors.find(d => d.id === selectedDoctorId)?.specialty.name}
+                    {doctors.find(d => d.id === urlFilters.doctorId)?.specialty.name}
                   </p>
                 </div>
               </div>
@@ -470,9 +468,8 @@ export default function PatientAvailabilityPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
-                    setSelectedDoctorId(undefined);
+                    updateFilters({ doctorId: null });
                     setViewMode('doctor');
-                    router.replace('/patient/availability', { scroll: false });
                   }}
                   className="gap-2"
                 >
@@ -551,7 +548,7 @@ export default function PatientAvailabilityPage() {
                     No hay doctores disponibles
                   </p>
                   <p className="text-muted-foreground mt-2">
-                    {filters.specialtyId 
+                    {urlFilters.specialtyId 
                       ? 'Intenta con otra especialidad o limpia los filtros'
                       : 'No hay horarios disponibles en este momento'}
                   </p>
@@ -601,7 +598,7 @@ export default function PatientAvailabilityPage() {
                     No hay slots disponibles
                   </p>
                   <p className="text-muted-foreground mt-2">
-                    {filters.specialtyId || filters.search
+                    {urlFilters.specialtyId || urlFilters.search
                       ? 'Intenta ajustar los filtros para ver más opciones'
                       : 'No hay horarios disponibles esta semana'}
                   </p>
