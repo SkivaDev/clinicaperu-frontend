@@ -9,9 +9,11 @@ import {
   TrendingUp,
   Users,
   CheckCircle,
-  Sparkles
+  Sparkles,
+  X
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CalendarView } from '@/components/calendar/CalendarView';
 import { BookingModal } from '@/components/calendar/BookingModal';
@@ -38,11 +40,15 @@ export default function PatientAvailabilityPage() {
   const searchParams = useSearchParams();
   const { user } = useAuth();
   
+  // Obtener doctorId de URL si existe
+  const doctorIdFromUrl = searchParams.get('doctorId');
+  
   // Estados principales
-  const [viewMode, setViewMode] = useState<ViewMode>('specialty');
+  const [viewMode, setViewMode] = useState<ViewMode>(doctorIdFromUrl ? 'calendar' : 'specialty');
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string | undefined>(doctorIdFromUrl || undefined);
   
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -73,20 +79,35 @@ export default function PatientAvailabilityPage() {
     view: currentView,
     start: currentDate,
     includeUnavailable: false,
-    doctorId: undefined, // Mostrar todos los doctores
+    doctorId: selectedDoctorId, // Filtrar por doctor seleccionado si existe
   });
 
   // Mutations
   const { bookAppointment, isBooking, cancelAppointment, isCancelling } = useAppointmentMutations();
 
-  // Actualizar URL cuando cambia el filtro de especialidad
+  // Sincronizar estado cuando cambian los parámetros de URL (solo al montar o cuando cambia la URL externamente)
   useEffect(() => {
-    if (filters.specialtyId) {
-      router.push(`/patient/availability?specialtyId=${filters.specialtyId}`, { scroll: false });
-    } else if (searchParams.get('specialtyId')) {
-      router.push('/patient/availability', { scroll: false });
+    const doctorIdFromParams = searchParams.get('doctorId');
+    const specialtyIdFromParams = searchParams.get('specialtyId');
+    
+    // Solo actualizar si el parámetro existe y es diferente al estado actual
+    if (doctorIdFromParams && doctorIdFromParams !== selectedDoctorId) {
+      setSelectedDoctorId(doctorIdFromParams);
+      setViewMode('calendar');
+      // Scroll al calendario cuando viene de otra página
+      setTimeout(() => {
+        document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 500);
+    } else if (!doctorIdFromParams && selectedDoctorId) {
+      // Si no hay doctorId en URL pero hay uno seleccionado, limpiarlo (ej: botón back)
+      setSelectedDoctorId(undefined);
     }
-  }, [filters.specialtyId]);
+    
+    if (specialtyIdFromParams && specialtyIdFromParams !== filters.specialtyId) {
+      setFilters(prev => ({ ...prev, specialtyId: specialtyIdFromParams }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.get('doctorId'), searchParams.get('specialtyId')]);
 
   // Filtrar solo slots FREE y futuros
   const freeSlots = useMemo(() => {
@@ -113,6 +134,11 @@ export default function PatientAvailabilityPage() {
   // Filtrar slots por filtros avanzados
   const filteredSlots = useMemo(() => {
     let slots = [...freeSlots];
+
+    // Filtro por doctor seleccionado (prioridad más alta)
+    if (selectedDoctorId) {
+      slots = slots.filter(slot => slot.doctor.id === selectedDoctorId);
+    }
 
     // Filtro por especialidad
     if (filters.specialtyId) {
@@ -160,7 +186,7 @@ export default function PatientAvailabilityPage() {
     }
 
     return slots;
-  }, [freeSlots, filters.specialtyId, filters.timeOfDay, filters.date, debouncedSearch]);
+  }, [freeSlots, selectedDoctorId, filters.specialtyId, filters.timeOfDay, filters.date, debouncedSearch, specialties]);
 
   // Agrupar slots por doctor para mostrar "próximo disponible"
   const doctorsWithNextSlot = useMemo(() => {
@@ -271,11 +297,18 @@ export default function PatientAvailabilityPage() {
   const handleSpecialtySelect = (specialtyId: string) => {
     setFilters(prev => ({ ...prev, specialtyId }));
     setViewMode('doctor');
+    // Actualizar URL
+    if (specialtyId) {
+      router.replace(`/patient/availability?specialtyId=${specialtyId}`, { scroll: false });
+    }
   };
 
   const handleDoctorViewSchedule = (doctorId: string) => {
-    setFilters(prev => ({ ...prev, specialtyId: '' }));
+    setSelectedDoctorId(doctorId);
+    setFilters(prev => ({ ...prev, specialtyId: '', search: '' }));
     setViewMode('calendar');
+    // Actualizar URL
+    router.replace(`/patient/availability?doctorId=${doctorId}`, { scroll: false });
     // Scroll al calendario
     setTimeout(() => {
       document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -308,6 +341,7 @@ export default function PatientAvailabilityPage() {
       timeOfDay: 'all',
       date: '',
     });
+    setSelectedDoctorId(undefined);
   };
 
   // Loading
@@ -400,6 +434,56 @@ export default function PatientAvailabilityPage() {
         onClear={clearFilters}
         isCompact={true}
       />
+
+      {/* Indicador de doctor seleccionado */}
+      {selectedDoctorId && (
+        <Card className="border-l-4 border-l-primary animate-slide-down">
+          <CardContent className="p-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="p-2 bg-primary/10 rounded-lg">
+                  <Users className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-card-foreground">
+                    Viendo horarios de:{' '}
+                    <span className="text-primary font-semibold">
+                      Dr. {doctors.find(d => d.id === selectedDoctorId)?.user.firstName}{' '}
+                      {doctors.find(d => d.id === selectedDoctorId)?.user.lastName}
+                    </span>
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {doctors.find(d => d.id === selectedDoctorId)?.specialty.name}
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push('/patient/search-doctors')}
+                  className="gap-2"
+                >
+                  ← Volver a búsqueda
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedDoctorId(undefined);
+                    setViewMode('doctor');
+                    router.replace('/patient/availability', { scroll: false });
+                  }}
+                  className="gap-2"
+                >
+                  <X className="w-4 h-4" />
+                  Ver todos
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Tabs de Vistas */}
       <Card className="animate-slide-up" style={{animationDelay: '0.3s'}}>
