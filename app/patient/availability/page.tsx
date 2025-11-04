@@ -43,6 +43,10 @@ export default function PatientAvailabilityPage() {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   
+  // Estados para controlar navegación y vista del calendario
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  
   // Filtros
   const [filters, setFilters] = useState<Filters>({
     specialtyId: searchParams.get('specialtyId') || '',
@@ -60,9 +64,10 @@ export default function PatientAvailabilityPage() {
     search: filters.search || undefined,
   });
 
-  const { data: calendarData, isLoading: loadingCalendar, isError } = useCalendar({
+  const { data: calendarData, isLoading: loadingCalendar, isError, refetch } = useCalendar({
     scope: CalendarScope.PATIENT,
-    view: CalendarViewEnum.WEEK,
+    view: currentView,
+    start: currentDate,
     includeUnavailable: false,
     doctorId: undefined, // Mostrar todos los doctores
   });
@@ -280,6 +285,17 @@ export default function PatientAvailabilityPage() {
     }
   };
 
+  // Callbacks para cuando cambian la vista o fecha en el calendario
+  const handleViewChange = (view: CalendarViewEnum) => {
+    setCurrentView(view);
+    refetch();
+  };
+
+  const handleDateChange = (date: Date) => {
+    setCurrentDate(date);
+    refetch();
+  };
+
   const clearFilters = () => {
     setFilters({
       specialtyId: '',
@@ -484,6 +500,9 @@ export default function PatientAvailabilityPage() {
                   onSelectSlot={handleSlotClick}
                   onSelectAppointment={handleAppointmentClick}
                   isLoading={loadingCalendar}
+                  showNavigation={true}
+                  onViewChange={handleViewChange}
+                  onDateChange={handleDateChange}
                   minTime={new Date(1970, 1, 1, 8, 0, 0)}
                   maxTime={new Date(1970, 1, 1, 20, 0, 0)}
                 />

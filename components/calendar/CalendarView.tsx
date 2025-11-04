@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Calendar, dateFnsLocalizer, View, Views } from 'react-big-calendar';
-import { format, parse, startOfWeek, getDay } from 'date-fns';
+import { format, parse, startOfWeek, getDay, addDays, addWeeks, addMonths, startOfDay, startOfMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
-import { CalendarSlot, SlotStatus, AppointmentStatus } from '@/types/calendar';
+import { CalendarSlot, SlotStatus, AppointmentStatus, CalendarView as CalendarViewEnum } from '@/types/calendar';
+import { Button } from '@/components/ui/button';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const locales = {
   es: es,
@@ -37,6 +39,9 @@ interface CalendarViewProps {
   minTime?: Date;
   maxTime?: Date;
   isLoading?: boolean;
+  showNavigation?: boolean; // Control para mostrar u ocultar navegación
+  onViewChange?: (view: CalendarViewEnum) => void; // Callback cuando cambia la vista
+  onDateChange?: (date: Date) => void; // Callback cuando cambia la fecha
 }
 
 export function CalendarView({
@@ -47,7 +52,18 @@ export function CalendarView({
   minTime = new Date(1970, 1, 1, 8, 0, 0), // 8am
   maxTime = new Date(1970, 1, 1, 20, 0, 0), // 8pm
   isLoading = false,
+  showNavigation = true,
+  onViewChange,
+  onDateChange,
 }: CalendarViewProps) {
+  // Estados internos para controlar navegación y vista del calendario
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentView, setCurrentView] = useState<View>(defaultView);
+  const [currentCalendarView, setCurrentCalendarView] = useState<CalendarViewEnum>(
+    defaultView === Views.DAY ? CalendarViewEnum.DAY :
+    defaultView === Views.MONTH ? CalendarViewEnum.MONTH :
+    CalendarViewEnum.WEEK
+  );
   
   // Transform slots to calendar events
   const events: CalendarEvent[] = useMemo(() => {
@@ -151,45 +167,235 @@ export function CalendarView({
     );
   };
 
+  // Funciones de navegación
+  const handleToday = () => {
+    const today = new Date();
+    setCurrentDate(today);
+    onDateChange?.(today);
+  };
+
+  const handlePrevious = () => {
+    let newDate: Date;
+    switch (currentCalendarView) {
+      case CalendarViewEnum.DAY:
+        newDate = addDays(currentDate, -1);
+        break;
+      case CalendarViewEnum.WEEK:
+        newDate = addWeeks(currentDate, -1);
+        break;
+      case CalendarViewEnum.MONTH:
+        newDate = addMonths(currentDate, -1);
+        break;
+      default:
+        newDate = addDays(currentDate, -1);
+    }
+    setCurrentDate(newDate);
+    onDateChange?.(newDate);
+  };
+
+  const handleNext = () => {
+    let newDate: Date;
+    switch (currentCalendarView) {
+      case CalendarViewEnum.DAY:
+        newDate = addDays(currentDate, 1);
+        break;
+      case CalendarViewEnum.WEEK:
+        newDate = addWeeks(currentDate, 1);
+        break;
+      case CalendarViewEnum.MONTH:
+        newDate = addMonths(currentDate, 1);
+        break;
+      default:
+        newDate = addDays(currentDate, 1);
+    }
+    setCurrentDate(newDate);
+    onDateChange?.(newDate);
+  };
+
+  const handleViewChange = (view: CalendarViewEnum, bigCalendarView: View) => {
+    setCurrentCalendarView(view);
+    setCurrentView(bigCalendarView);
+    
+    // Normalizar la fecha según la vista
+    let normalizedDate: Date;
+    switch (view) {
+      case CalendarViewEnum.DAY:
+        normalizedDate = startOfDay(currentDate);
+        break;
+      case CalendarViewEnum.WEEK:
+        normalizedDate = startOfWeek(currentDate, { weekStartsOn: 1 });
+        break;
+      case CalendarViewEnum.MONTH:
+        normalizedDate = startOfMonth(currentDate);
+        break;
+      default:
+        normalizedDate = currentDate;
+    }
+    
+    setCurrentDate(normalizedDate);
+    onViewChange?.(view);
+    onDateChange?.(normalizedDate);
+  };
+
+  const handleInternalNavigate = (date: Date) => {
+    setCurrentDate(date);
+    onDateChange?.(date);
+  };
+
+  const handleInternalViewChange = (view: View) => {
+    setCurrentView(view);
+    // Sincronizar con el enum CalendarViewEnum
+    let calendarView: CalendarViewEnum;
+    switch(view) {
+      case Views.DAY:
+        calendarView = CalendarViewEnum.DAY;
+        break;
+      case Views.WEEK:
+        calendarView = CalendarViewEnum.WEEK;
+        break;
+      case Views.MONTH:
+        calendarView = CalendarViewEnum.MONTH;
+        break;
+      default:
+        calendarView = CalendarViewEnum.WEEK;
+    }
+    setCurrentCalendarView(calendarView);
+    onViewChange?.(calendarView);
+  };
+
+  // Formatear el título del rango de fechas actual
+  const getDateRangeTitle = () => {
+    switch (currentCalendarView) {
+      case CalendarViewEnum.DAY:
+        return format(currentDate, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
+      case CalendarViewEnum.WEEK:
+        const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
+        const weekEnd = addDays(weekStart, 6);
+        return `${format(weekStart, "d 'de' MMMM", { locale: es })} - ${format(weekEnd, "d 'de' MMMM 'de' yyyy", { locale: es })}`;
+      case CalendarViewEnum.MONTH:
+        return format(currentDate, "MMMM 'de' yyyy", { locale: es });
+      default:
+        return format(currentDate, "MMMM 'de' yyyy", { locale: es });
+    }
+  };
+
+  // Ajustar altura según vista
+  const containerHeight = useMemo(() => {
+    if (currentView === Views.MONTH) return 'h-[800px]';
+    if (currentView === Views.WEEK) return 'h-[700px]';
+    return 'h-[600px]';
+  }, [currentView]);
+
   return (
-    <div className="h-[700px] bg-white dark:bg-gray-900 rounded-lg p-4 calendar-container">
-      {isLoading ? (
-        <div className="h-full flex items-center justify-center">
-          <p className="text-gray-500">Cargando calendario...</p>
+    <div className="space-y-4">
+      {/* Controles de Navegación y Vista */}
+      {showNavigation && (
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/30 p-4 rounded-lg">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleToday}
+              className="font-medium"
+            >
+              Hoy
+            </Button>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handlePrevious}
+                className="h-8 w-8"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleNext}
+                className="h-8 w-8"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+            <div className="text-sm font-semibold text-foreground ml-2 capitalize">
+              {getDateRangeTitle()}
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Button
+              variant={currentCalendarView === CalendarViewEnum.DAY ? "default" : "outline"}
+              size="sm"
+              onClick={() => handleViewChange(CalendarViewEnum.DAY, Views.DAY)}
+              className="min-w-[70px]"
+            >
+              Día
+            </Button>
+            <Button
+              variant={currentCalendarView === CalendarViewEnum.WEEK ? "default" : "outline"}
+              size="sm"
+              onClick={() => handleViewChange(CalendarViewEnum.WEEK, Views.WEEK)}
+              className="min-w-[70px]"
+            >
+              Semana
+            </Button>
+            <Button
+              variant={currentCalendarView === CalendarViewEnum.MONTH ? "default" : "outline"}
+              size="sm"
+              onClick={() => handleViewChange(CalendarViewEnum.MONTH, Views.MONTH)}
+              className="min-w-[70px]"
+            >
+              Mes
+            </Button>
+          </div>
         </div>
-      ) : (
-        <Calendar
-          localizer={localizer}
-          events={events}
-          startAccessor="start"
-          endAccessor="end"
-          defaultView={defaultView}
-          views={[Views.WEEK, Views.DAY]}
-          onSelectEvent={handleSelectEvent}
-          eventPropGetter={eventStyleGetter}
-          min={minTime}
-          max={maxTime}
-          step={30}
-          timeslots={2}
-          components={{
-            event: EventComponent,
-          }}
-          messages={{
-            next: 'Siguiente',
-            previous: 'Anterior',
-            today: 'Hoy',
-            month: 'Mes',
-            week: 'Semana',
-            day: 'Día',
-            agenda: 'Agenda',
-            date: 'Fecha',
-            time: 'Hora',
-            event: 'Evento',
-            noEventsInRange: 'No hay eventos en este rango',
-            showMore: (total) => `+ Ver ${total} más`,
-          }}
-        />
       )}
+
+      {/* Calendario */}
+      <div className={`${containerHeight} bg-white dark:bg-gray-900 rounded-lg p-4 calendar-container`}>
+        {isLoading ? (
+          <div className="h-full flex items-center justify-center">
+            <p className="text-gray-500">Cargando calendario...</p>
+          </div>
+        ) : (
+          <Calendar
+            localizer={localizer}
+            events={events}
+            startAccessor="start"
+            endAccessor="end"
+            defaultView={defaultView}
+            view={currentView}
+            date={currentDate}
+            onNavigate={handleInternalNavigate}
+            onView={handleInternalViewChange}
+            views={[Views.DAY, Views.WEEK, Views.MONTH]}
+            onSelectEvent={handleSelectEvent}
+            eventPropGetter={eventStyleGetter}
+            min={minTime}
+            max={maxTime}
+            step={30}
+            timeslots={2}
+            components={{
+              event: EventComponent,
+            }}
+            messages={{
+              next: 'Siguiente',
+              previous: 'Anterior',
+              today: 'Hoy',
+              month: 'Mes',
+              week: 'Semana',
+              day: 'Día',
+              agenda: 'Agenda',
+              date: 'Fecha',
+              time: 'Hora',
+              event: 'Evento',
+              noEventsInRange: 'No hay eventos en este rango',
+              showMore: (total) => `+ Ver ${total} más`,
+            }}
+          />
+        )}
+      </div>
       
       <style jsx global>{`
         .calendar-container .rbc-calendar {
@@ -219,6 +425,49 @@ export function CalendarView({
         
         .calendar-container .rbc-today {
           background-color: rgba(59, 130, 246, 0.05);
+        }
+        
+        /* Estilos específicos para vista mensual */
+        .calendar-container .rbc-month-view {
+          border: 1px solid #e5e7eb;
+        }
+        
+        .calendar-container .rbc-month-view .rbc-header {
+          border-bottom: 2px solid #e5e7eb;
+          background-color: #f9fafb;
+        }
+        
+        .calendar-container .rbc-month-row {
+          min-height: 100px;
+        }
+        
+        .calendar-container .rbc-date-cell {
+          padding: 8px;
+        }
+        
+        .calendar-container .rbc-off-range {
+          color: #9ca3af;
+        }
+        
+        .calendar-container .rbc-off-range-bg {
+          background-color: #f9fafb;
+        }
+        
+        .calendar-container .rbc-show-more {
+          background-color: transparent;
+          color: #3b82f6;
+          font-weight: 500;
+          padding: 2px 4px;
+          font-size: 0.75rem;
+        }
+        
+        .calendar-container .rbc-show-more:hover {
+          text-decoration: underline;
+        }
+        
+        /* Toolbar personalizada - oculta cuando showNavigation es true */
+        .calendar-container .rbc-toolbar {
+          ${showNavigation ? 'display: none;' : ''}
         }
       `}</style>
     </div>

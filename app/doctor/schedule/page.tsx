@@ -23,16 +23,32 @@ export default function DoctorSchedulePage() {
   const { user } = useAuth();
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  
+  // Estados para controlar navegación y vista del calendario
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
 
-  const { data, isLoading, isError } = useCalendar({
+  const { data, isLoading, isError, refetch } = useCalendar({
     scope: CalendarScope.DOCTOR,
-    view: CalendarViewEnum.WEEK,
+    view: currentView,
+    start: currentDate,
     includeUnavailable: true,
   });
 
   const handleAppointmentClick = (slot: CalendarSlot) => {
     setSelectedSlot(slot);
     setDetailModalOpen(true);
+  };
+
+  // Callbacks para cuando cambian la vista o fecha en el calendario
+  const handleViewChange = (view: CalendarViewEnum) => {
+    setCurrentView(view);
+    refetch(); // Refrescar datos cuando cambia la vista
+  };
+
+  const handleDateChange = (date: Date) => {
+    setCurrentDate(date);
+    refetch(); // Refrescar datos cuando cambia la fecha
   };
 
   // Calcular estadísticas del día
@@ -126,7 +142,7 @@ export default function DoctorSchedulePage() {
       <div className="flex items-center justify-between animate-slide-down">
         <div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
-            Mi Agenda Semanal
+            Mi Agenda
           </h1>
           <p className="text-muted-foreground mt-1">
             Dr. {user?.firstName} {user?.lastName} - Gestión de disponibilidad y citas
@@ -265,10 +281,10 @@ export default function DoctorSchedulePage() {
         <CardHeader>
           <CardTitle className="flex items-center">
             <Calendar className="w-5 h-5 mr-2 text-info" />
-            Calendario Semanal
+            Mi Calendario
           </CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Vista de lunes a viernes, 8:00 AM - 8:00 PM
+            Gestiona tu disponibilidad y visualiza tus citas
           </p>
         </CardHeader>
         <CardContent>
@@ -276,6 +292,9 @@ export default function DoctorSchedulePage() {
             slots={data?.slots || []}
             onSelectAppointment={handleAppointmentClick}
             isLoading={isLoading}
+            showNavigation={true}
+            onViewChange={handleViewChange}
+            onDateChange={handleDateChange}
             minTime={new Date(1970, 1, 1, 8, 0, 0)}
             maxTime={new Date(1970, 1, 1, 20, 0, 0)}
           />

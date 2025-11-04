@@ -15,10 +15,15 @@ const PatientDashboardPage = () => {
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  
+  // Estados para controlar navegación y vista del calendario
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
 
-  const { data, events, isLoading } = useCalendar({
+  const { data, events, isLoading, refetch } = useCalendar({
     scope: CalendarScope.PATIENT,
-    view: CalendarViewEnum.WEEK,
+    view: currentView,
+    start: currentDate,
     includeUnavailable: false,
   });
 
@@ -43,6 +48,17 @@ const PatientDashboardPage = () => {
       cancelAppointment(appointmentId);
       setDetailModalOpen(false);
     }
+  };
+
+  // Callbacks para cuando cambian la vista o fecha en el calendario
+  const handleViewChange = (view: CalendarViewEnum) => {
+    setCurrentView(view);
+    refetch();
+  };
+
+  const handleDateChange = (date: Date) => {
+    setCurrentDate(date);
+    refetch();
   };
 
   return (
@@ -115,6 +131,9 @@ const PatientDashboardPage = () => {
             onSelectSlot={handleSlotClick}
             onSelectAppointment={handleAppointmentClick}
             isLoading={isLoading}
+            showNavigation={true}
+            onViewChange={handleViewChange}
+            onDateChange={handleDateChange}
           />
         </CardContent>
       </Card>
