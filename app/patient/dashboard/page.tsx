@@ -1,161 +1,589 @@
 "use client";
 
-import { useState } from 'react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Calendar, Clock, User, Activity, AlertCircle, CheckCircle, XCircle, ChevronRight, Bell, MapPin, Phone, Search, Plus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useCalendar } from '@/hooks/useCalendar';
+import { useAppointments } from '@/hooks/useAppointments';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
-import { CalendarView } from '@/components/calendar/CalendarView';
-import { BookingModal } from '@/components/calendar/BookingModal';
-import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot } from '@/types/calendar';
+import { CancelAppointmentModal } from '@/components/patient/CancelAppointmentModal';
+import { RescheduleAppointmentModal } from '@/components/patient/RescheduleAppointmentModal';
+import { Appointment } from '@/types/appointment';
+import { format, isPast, differenceInDays } from 'date-fns';
+import { es } from 'date-fns/locale';
 
-const PatientDashboardPage = () => {
+const PatientDashboard = () => {
+  const router = useRouter();
   const { user } = useAuth();
-  const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [detailModalOpen, setDetailModalOpen] = useState(false);
-  
-  // Estados para controlar navegación y vista del calendario
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  const { appointments, isLoading } = useAppointments();
+  const { cancelAppointment, rescheduleAppointment, isCancelling, isRescheduling } = useAppointmentMutations();
 
-  const { data, events, isLoading, refetch } = useCalendar({
-    scope: CalendarScope.PATIENT,
-    view: currentView,
-    start: currentDate,
-    includeUnavailable: false,
-  });
+  // Estados para modales
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
 
-  const { bookAppointment, isBooking, cancelAppointment, isCancelling } = useAppointmentMutations();
+  // Filtrar citas
+  const upcomingAppointments = appointments
+    .filter(apt => ['PENDING', 'CONFIRMED'].includes(apt.status))
+    .filter(apt => apt.slot && !isPast(new Date(apt.slot.startAt)))
+    .sort((a, b) => {
+      if (!a.slot || !b.slot) return 0;
+      return new Date(a.slot.startAt).getTime() - new Date(b.slot.startAt).getTime();
+    })
+    .slice(0, 3); // Solo mostrar las próximas 3
 
-  const handleSlotClick = (slot: CalendarSlot) => {
-    setSelectedSlot(slot);
-    setBookingModalOpen(true);
+  const recentAppointments = appointments
+    .filter(apt => ['ATTENDED', 'CANCELLED', 'NO_SHOW'].includes(apt.status) || (apt.slot && isPast(new Date(apt.slot.startAt))))
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5); // Últimas 5 citas
+
+  // Calcular estadísticas
+  const stats = {
+    totalAppointments: appointments.length,
+    upcomingAppointments: upcomingAppointments.length,
+    completedAppointments: appointments.filter(apt => apt.status === 'ATTENDED').length,
+    cancelledAppointments: appointments.filter(apt => apt.status === 'CANCELLED').length
   };
 
-  const handleAppointmentClick = (slot: CalendarSlot) => {
-    setSelectedSlot(slot);
-    setDetailModalOpen(true);
+  const getStatusColor = (status: string) => {
+    const colors: Record<string, string> = {
+      CONFIRMED: "bg-success/10 text-success border-success/20",
+      PENDING: "bg-warning/10 text-warning border-warning/20",
+      ATTENDED: "bg-info/10 text-info border-info/20",
+      CANCELLED: "bg-error/10 text-error border-error/20",
+      NO_SHOW: "bg-muted/10 text-muted-foreground border-muted/20"
+    };
+    return colors[status] || colors.PENDING;
   };
 
-  const handleBooking = (data: { slotId: string; reason: string; notes?: string }) => {
-    bookAppointment(data);
+  const getStatusIcon = (status: string) => {
+    const icons: Record<string, any> = {
+      CONFIRMED: CheckCircle,
+      PENDING: Clock,
+      ATTENDED: CheckCircle,
+      CANCELLED: XCircle,
+      NO_SHOW: AlertCircle
+    };
+    const Icon = icons[status] || Clock;
+    return <Icon className="w-4 h-4" />;
   };
 
-  const handleCancelAppointment = (appointmentId: string) => {
-    if (confirm('¿Estás seguro de que deseas cancelar esta cita?')) {
-      cancelAppointment(appointmentId);
-      setDetailModalOpen(false);
+  const getStatusText = (status: string) => {
+    const texts: Record<string, string> = {
+      CONFIRMED: "Confirmada",
+      PENDING: "Pendiente",
+      ATTENDED: "Atendida",
+      CANCELLED: "Cancelada",
+      NO_SHOW: "No asistió"
+    };
+    return texts[status] || status;
+  };
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+
+    const isToday = date.toDateString() === today.toDateString();
+    const isTomorrow = date.toDateString() === tomorrow.toDateString();
+
+    if (isToday) return "Hoy";
+    if (isTomorrow) return "Mañana";
+
+    return date.toLocaleDateString('es-PE', { 
+      weekday: 'short', 
+      day: 'numeric', 
+      month: 'short' 
+    });
+  };
+
+  const getDaysUntil = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const today = new Date();
+    const diffTime = date.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
+  };
+
+  // Funciones para manejar acciones
+  const handleViewAppointmentDetail = (appointment: Appointment) => {
+    // Aquí puedes implementar navegación a detalles o modal
+    console.log('Ver detalle de cita:', appointment);
+  };
+
+  const handleCancelAppointment = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setCancelModalOpen(true);
+  };
+
+  const handleRescheduleAppointment = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setRescheduleModalOpen(true);
+  };
+
+  const handleConfirmCancel = () => {
+    if (selectedAppointment) {
+      cancelAppointment(selectedAppointment.id);
+      setCancelModalOpen(false);
+      setSelectedAppointment(null);
     }
   };
 
-  // Callbacks para cuando cambian la vista o fecha en el calendario
-  const handleViewChange = (view: CalendarViewEnum) => {
-    setCurrentView(view);
-    refetch();
+  const handleConfirmReschedule = (newSlotId: string) => {
+    if (selectedAppointment) {
+      rescheduleAppointment({ appointmentId: selectedAppointment.id, newSlotId });
+      setRescheduleModalOpen(false);
+      setSelectedAppointment(null);
+    }
   };
 
-  const handleDateChange = (date: Date) => {
-    setCurrentDate(date);
-    refetch();
+  // Funciones de navegación
+  const handleNewAppointment = () => {
+    router.push('/patient/search-doctors');
+  };
+
+  const handleViewAllAppointments = () => {
+    router.push('/patient/appointments');
+  };
+
+  const handleViewHistory = () => {
+    router.push('/patient/appointments');
+  };
+
+  const handleMyDoctors = () => {
+    router.push('/patient/my-doctors');
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6 bg-background text-foreground">
+      {/* Header */}
+      {/* <header className="sticky top-0 z-10 bg-header border-b border-border backdrop-blur-sm bg-opacity-90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">
+              Hola, {user?.firstName || 'Usuario'} 👋
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Bienvenido a tu panel de salud
+            </p>
+          </div>
+            <div className="flex items-center gap-4">
+              <button className="relative p-2 rounded-lg hover:bg-muted transition-colors">
+                <Bell className="w-5 h-5 text-foreground" />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+              </button>
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <User className="w-5 h-5 text-primary" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </header> */}
+      {/* Header */}
+      <div className="flex items-center justify-between animate-slide-down">
         <div>
-          <h1 className="text-3xl font-bold">Mi Calendario</h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Reserva tus citas y gestiona tu agenda
-          </p>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
+              Hola, {user?.firstName || 'Usuario'}
+              <span className="text-muted-foreground"> 👋</span>
+          </h1>
+          <p className="text-muted-foreground mt-1">Bienvenido a tu panel de salud</p>
+        </div>
+        <div className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
+          Última actualización: {new Date().toLocaleTimeString('es-PE')}
         </div>
       </div>
 
-      {/* Stats */}
-      {data?.summary && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Slots Disponibles</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{data.summary.available}</div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Slots Reservados</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{data.summary.booked}</div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Tasa de Ocupación</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {data.summary.totalSlots > 0 
-                  ? ((data.summary.booked / data.summary.totalSlots) * 100).toFixed(1)
-                  : 0}%
+      <main className="py-8">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border hover:border-primary/50 transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-info/10">
+                <Calendar className="w-6 h-6 text-info" />
               </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Total Slots</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{data.summary.totalSlots}</div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+              <span className="text-xs font-medium text-muted-foreground">PRÓXIMAS</span>
+            </div>
+            <h3 className="text-3xl font-bold text-foreground mb-1">
+              {isLoading ? (
+                <div className="animate-pulse bg-muted/50 h-8 w-12 rounded"></div>
+              ) : (
+                stats.upcomingAppointments
+              )}
+            </h3>
+            <p className="text-sm text-muted-foreground">Citas agendadas</p>
+          </div>
 
-      {/* Calendar */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Calendario de Disponibilidad</CardTitle>
-          <CardDescription>
-            Haz clic en un slot verde para reservar tu cita
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <CalendarView
-            slots={data?.slots || []}
-            onSelectSlot={handleSlotClick}
-            onSelectAppointment={handleAppointmentClick}
-            isLoading={isLoading}
-            showNavigation={true}
-            onViewChange={handleViewChange}
-            onDateChange={handleDateChange}
-          />
-        </CardContent>
-      </Card>
+          <div className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border hover:border-success/50 transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-success/10">
+                <CheckCircle className="w-6 h-6 text-success" />
+              </div>
+              <span className="text-xs font-medium text-muted-foreground">COMPLETADAS</span>
+            </div>
+            <h3 className="text-3xl font-bold text-foreground mb-1">
+              {isLoading ? (
+                <div className="animate-pulse bg-muted/50 h-8 w-12 rounded"></div>
+              ) : (
+                stats.completedAppointments
+              )}
+            </h3>
+            <p className="text-sm text-muted-foreground">Citas atendidas</p>
+          </div>
+
+          <div className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border hover:border-primary/50 transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-primary/10">
+                <Activity className="w-6 h-6 text-primary" />
+              </div>
+              <span className="text-xs font-medium text-muted-foreground">TOTAL</span>
+            </div>
+            <h3 className="text-3xl font-bold text-foreground mb-1">
+              {isLoading ? (
+                <div className="animate-pulse bg-muted/50 h-8 w-12 rounded"></div>
+              ) : (
+                stats.totalAppointments
+              )}
+            </h3>
+            <p className="text-sm text-muted-foreground">Todas las citas</p>
+          </div>
+
+          <div className="bg-gradient-to-br from-primary/10 to-primary/5 backdrop-blur rounded-xl p-6 border border-primary/20 hover:border-primary/50 transition-all duration-300">
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-primary/20">
+                <Plus className="w-6 h-6 text-primary" />
+              </div>
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-1">
+              Agendar Cita
+            </h3>
+            <button
+              onClick={handleNewAppointment}
+              className="text-sm text-primary font-medium hover:underline flex items-center gap-1 mt-2"
+            >
+              Nueva cita
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Próximas Citas */}
+          <div className="lg:col-span-2">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-primary" />
+                Próximas Citas
+              </h2>
+              <button
+                onClick={handleViewAllAppointments}
+                className="text-sm text-primary font-medium hover:underline flex items-center gap-1"
+              >
+                Ver todas
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {isLoading ? (
+                // Loading state for upcoming appointments
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border">
+                    <div className="animate-pulse">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 bg-muted/50 rounded-full"></div>
+                          <div className="space-y-2">
+                            <div className="h-4 bg-muted/50 rounded w-32"></div>
+                            <div className="h-3 bg-muted/50 rounded w-24"></div>
+                          </div>
+                        </div>
+                        <div className="h-6 bg-muted/50 rounded-full w-20"></div>
+                      </div>
+                      <div className="space-y-2 mb-4">
+                        <div className="h-4 bg-muted/50 rounded w-48"></div>
+                        <div className="h-4 bg-muted/50 rounded w-40"></div>
+                      </div>
+                      <div className="flex gap-2 pt-4 border-t border-border">
+                        <div className="flex-1 h-8 bg-muted/50 rounded-lg"></div>
+                        <div className="h-8 bg-muted/50 rounded-lg w-20"></div>
+                        <div className="h-8 bg-muted/50 rounded-lg w-20"></div>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              ) : upcomingAppointments.length > 0 ? (
+                upcomingAppointments.map((appointment) => {
+                  if (!appointment.slot) return null;
+
+                  const daysUntil = differenceInDays(new Date(appointment.slot.startAt), new Date());
+                  const isUrgent = daysUntil <= 1;
+
+                  return (
+                    <div
+                      key={appointment.id}
+                      className={`bg-card-border/30 backdrop-blur rounded-xl p-6 border transition-all duration-300 hover:shadow-lg hover:scale-[1.01] ${
+                        isUrgent
+                          ? 'border-warning/50 bg-warning/5'
+                          : 'border-card-border hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            {appointment.doctor?.user?.profileImage ? (
+                              <img
+                                src={appointment.doctor.user.profileImage}
+                                alt={`Dr. ${appointment.doctor.user.firstName}`}
+                                className="w-full h-full rounded-full object-cover"
+                              />
+                            ) : (
+                              <User className="w-6 h-6 text-primary" />
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-foreground text-lg">
+                              Dr. {appointment.doctor?.user?.firstName} {appointment.doctor?.user?.lastName}
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              {appointment.doctor?.specialty?.name}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`px-3 py-1 rounded-full text-xs font-medium border flex items-center gap-1.5 ${getStatusColor(appointment.status)}`}>
+                          {getStatusIcon(appointment.status)}
+                          {getStatusText(appointment.status)}
+                        </span>
+                      </div>
+
+                      <div className="space-y-3 mb-4">
+                        <div className="flex items-center gap-3 text-sm">
+                          <Calendar className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                          <span className="text-foreground font-medium">
+                            {format(new Date(appointment.slot.startAt), 'PPP', { locale: es })}
+                          </span>
+                          <span className="text-muted-foreground">•</span>
+                          <Clock className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                          <span className="text-foreground">{format(new Date(appointment.slot.startAt), 'p', { locale: es })}</span>
+                          {isUrgent && (
+                            <>
+                              <span className="text-muted-foreground">•</span>
+                              <span className="text-warning font-medium">¡Próximamente!</span>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="flex items-start gap-3 text-sm">
+                          <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                          <div>
+                            <p className="text-foreground font-medium">
+                              {appointment.doctor?.clinic?.name}
+                            </p>
+                            <p className="text-muted-foreground text-xs">
+                              {appointment.doctor?.clinic?.address}
+                            </p>
+                          </div>
+                        </div>
+
+                        {appointment.reason && (
+                          <div className="flex items-start gap-3 text-sm">
+                            <Activity className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                            <p className="text-muted-foreground">
+                              {appointment.reason}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex gap-2 pt-4 border-t border-border">
+                        <button
+                          onClick={() => handleViewAppointmentDetail(appointment)}
+                          className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity text-sm"
+                        >
+                          Ver detalles
+                        </button>
+                        <button
+                          onClick={() => handleRescheduleAppointment(appointment)}
+                          className="px-4 py-2 border border-border rounded-lg font-medium hover:bg-muted transition-colors text-sm text-foreground"
+                        >
+                          Reagendar
+                        </button>
+                        <button
+                          onClick={() => handleCancelAppointment(appointment)}
+                          className="px-4 py-2 border border-error/30 text-error rounded-lg font-medium hover:bg-error/10 transition-colors text-sm"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="bg-card-border/30 backdrop-blur rounded-xl p-12 border border-dashed border-card-border text-center">
+                  <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4 opacity-50" />
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    No tienes citas programadas
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-6">
+                    Agenda tu próxima consulta médica
+                  </p>
+                  <button
+                    onClick={handleNewAppointment}
+                    className="px-6 py-2 bg-primary text-white rounded-lg font-medium hover:opacity-90 transition-opacity"
+                  >
+                    Agendar cita
+                  </button>
+                </div>
+              )}
+
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Historial Reciente */}
+            <div className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border">
+              <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-primary" />
+                Historial Reciente
+              </h3>
+              <div className="space-y-3">
+                {isLoading ? (
+                  // Loading state for recent appointments
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-lg">
+                      <div className="w-10 h-10 bg-muted/50 rounded-full animate-pulse"></div>
+                      <div className="flex-1 space-y-2">
+                        <div className="h-3 bg-muted/50 rounded animate-pulse w-24"></div>
+                        <div className="h-2 bg-muted/50 rounded animate-pulse w-16"></div>
+                        <div className="h-2 bg-muted/50 rounded animate-pulse w-20"></div>
+                      </div>
+                    </div>
+                  ))
+                ) : recentAppointments.length > 0 ? (
+                  recentAppointments.map((appointment) => (
+                    <div
+                      key={appointment.id}
+                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors cursor-pointer"
+                      onClick={() => handleViewAppointmentDetail(appointment)}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center flex-shrink-0">
+                        <CheckCircle className="w-5 h-5 text-success" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate">
+                          Dr. {appointment.doctor?.user?.firstName} {appointment.doctor?.user?.lastName}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {appointment.doctor?.specialty?.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {appointment.slot ? new Date(appointment.slot.startAt).toLocaleDateString('es-PE', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          }) : 'Fecha no disponible'}
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4">
+                    <p className="text-sm text-muted-foreground">No hay citas recientes</p>
+                  </div>
+                )}
+              </div>
+              {recentAppointments.length > 0 && (
+                <button
+                  onClick={handleViewHistory}
+                  className="w-full mt-4 text-sm text-primary font-medium hover:underline"
+                >
+                  Ver historial completo
+                </button>
+              )}
+            </div>
+
+            {/* Acciones Rápidas */}
+            <div className="bg-card-border/30 backdrop-blur rounded-xl p-6 border border-card-border">
+              <h3 className="font-semibold text-foreground mb-4">
+                Acciones Rápidas
+              </h3>
+              <div className="space-y-2">
+                <button
+                  onClick={handleNewAppointment}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
+                >
+                  <div className="p-2 rounded-lg bg-primary/10">
+                    <Calendar className="w-4 h-4 text-primary" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">
+                    Agendar nueva cita
+                  </span>
+                </button>
+                <button
+                  onClick={handleNewAppointment}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
+                >
+                  <div className="p-2 rounded-lg bg-info/10">
+                    <Search className="w-4 h-4 text-info" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">
+                    Buscar especialista
+                  </span>
+                </button>
+                <button
+                  onClick={handleMyDoctors}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
+                >
+                  <div className="p-2 rounded-lg bg-success/10">
+                    <Activity className="w-4 h-4 text-success" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">
+                    Mis doctores
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Contacto de Emergencia */}
+            <div className="bg-gradient-to-br from-error/10 to-error/5 backdrop-blur rounded-xl p-6 border border-error/20">
+              <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-error" />
+                ¿Emergencia?
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Llama inmediatamente al número de emergencias
+              </p>
+              <button className="w-full flex items-center justify-center gap-2 p-3 bg-error text-white rounded-lg font-medium hover:opacity-90 transition-opacity">
+                <Phone className="w-4 h-4" />
+                <span>106 - Emergencias</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
 
       {/* Modals */}
-      <BookingModal
-        open={bookingModalOpen}
-        onOpenChange={setBookingModalOpen}
-        slot={selectedSlot}
-        onSubmit={handleBooking}
-        isLoading={isBooking}
+      <CancelAppointmentModal
+        open={cancelModalOpen}
+        onOpenChange={setCancelModalOpen}
+        appointment={selectedAppointment}
+        onConfirm={handleConfirmCancel}
+        isLoading={isCancelling}
       />
 
-      <AppointmentDetailModal
-        open={detailModalOpen}
-        onOpenChange={setDetailModalOpen}
-        slot={selectedSlot}
-        canCancel={true}
-        onCancel={handleCancelAppointment}
+      <RescheduleAppointmentModal
+        open={rescheduleModalOpen}
+        onOpenChange={setRescheduleModalOpen}
+        appointment={selectedAppointment}
+        onConfirm={handleConfirmReschedule}
+        isLoading={isRescheduling}
       />
     </div>
   );
-}
+};
 
-export default PatientDashboardPage;
+export default PatientDashboard;
