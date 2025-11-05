@@ -134,17 +134,34 @@ export function useAppointmentMutations() {
 
   // Reschedule appointment
   const rescheduleAppointment = useMutation({
-    mutationFn: async ({ appointmentId, newSlotId }: { appointmentId: string; newSlotId: string }) => {
-      const response = await apiClient.put(`/appointments/${appointmentId}/reschedule`, { newSlotId });
+    mutationFn: async ({ appointmentId, newSlotId }: { appointmentId: string; newSlotId: string }) => {                                                         
+      const response = await apiClient.put(`/appointments/${appointmentId}/reschedule`, { newSlotId });                                                         
       return response.data.data;
     },
     onSuccess: () => {
-      toast.success('Cita reprogramada exitosamente. Recibirás un email de confirmación.');
+      toast.success('Cita reprogramada exitosamente. Recibirás un email de confirmación.');                                                                     
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al reprogramar la cita');
+      const message = handleApiError(error, 'Error al reprogramar la cita');    
+      toast.error(message);
+    },
+  });
+
+  // Mark appointment as attended (Doctor only)
+  const markAsAttended = useMutation({
+    mutationFn: async (appointmentId: string) => {
+      const response = await apiClient.patch(`/appointments/${appointmentId}/attend`);
+      return response.data.data;
+    },
+    onSuccess: () => {
+      toast.success('Cita marcada como atendida exitosamente');
+      queryClient.invalidateQueries({ queryKey: ['calendar'] });
+      queryClient.invalidateQueries({ queryKey: ['appointments'] });
+    },
+    onError: (error: unknown) => {
+      const message = handleApiError(error, 'Error al marcar la cita como atendida');
       toast.error(message);
     },
   });
@@ -153,11 +170,11 @@ export function useAppointmentMutations() {
     bookAppointment: bookAppointment.mutate,
     bookAppointmentAsync: bookAppointment.mutateAsync,
     isBooking: bookAppointment.isPending,
-    
+
     doctorBookAppointment: doctorBookAppointment.mutate,
     doctorBookAppointmentAsync: doctorBookAppointment.mutateAsync,
     isDoctorBooking: doctorBookAppointment.isPending,
-    
+
     cancelAppointment: cancelAppointment.mutate,
     cancelAppointmentAsync: cancelAppointment.mutateAsync,
     isCancelling: cancelAppointment.isPending,
@@ -165,5 +182,9 @@ export function useAppointmentMutations() {
     rescheduleAppointment: rescheduleAppointment.mutate,
     rescheduleAppointmentAsync: rescheduleAppointment.mutateAsync,
     isRescheduling: rescheduleAppointment.isPending,
+
+    markAsAttended: markAsAttended.mutate,
+    markAsAttendedAsync: markAsAttended.mutateAsync,
+    isMarkingAttended: markAsAttended.isPending,
   };
 }

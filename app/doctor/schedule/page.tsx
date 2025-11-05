@@ -15,18 +15,19 @@ import { CalendarView } from '@/components/calendar/CalendarView';
 import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useCalendar } from '@/hooks/useCalendar';
+import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot, AppointmentStatus, SlotStatus } from '@/types/calendar';
 import { format, isToday } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export default function DoctorSchedulePage() {
   const { user } = useAuth();
-  const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);  
   const [detailModalOpen, setDetailModalOpen] = useState(false);
-  
+
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);                                                                      
 
   const { data, isLoading, isError, refetch } = useCalendar({
     scope: CalendarScope.DOCTOR,
@@ -35,9 +36,15 @@ export default function DoctorSchedulePage() {
     includeUnavailable: true,
   });
 
+  const { markAsAttended, isMarkingAttended } = useAppointmentMutations();
+
   const handleAppointmentClick = (slot: CalendarSlot) => {
     setSelectedSlot(slot);
     setDetailModalOpen(true);
+  };
+
+  const handleMarkAttended = (appointmentId: string) => {
+    markAsAttended(appointmentId);
   };
 
   // Callbacks para cuando cambian la vista o fecha en el calendario
@@ -392,6 +399,8 @@ export default function DoctorSchedulePage() {
         onOpenChange={setDetailModalOpen}
         slot={selectedSlot}
         canCancel={false}
+        onMarkAttended={handleMarkAttended}
+        isMarkingAttended={isMarkingAttended}
       />
     </div>
   );

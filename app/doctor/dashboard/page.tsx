@@ -7,6 +7,7 @@ import { CalendarView } from '@/components/calendar/CalendarView';
 import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
 import { useAuth } from '@/hooks/useAuth';
 import { useCalendar } from '@/hooks/useCalendar';
+import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot } from '@/types/calendar';
 
 export default function DoctorDashboardPage() {
@@ -20,9 +21,15 @@ export default function DoctorDashboardPage() {
     includeUnavailable: true,
   });
 
+  const { markAsAttended, isMarkingAttended } = useAppointmentMutations();
+
   const handleAppointmentClick = (slot: CalendarSlot) => {
     setSelectedSlot(slot);
     setDetailModalOpen(true);
+  };
+
+  const handleMarkAttended = (appointmentId: string) => {
+    markAsAttended(appointmentId);
   };
 
   // Calculate stats from data
@@ -115,6 +122,8 @@ export default function DoctorDashboardPage() {
         onOpenChange={setDetailModalOpen}
         slot={selectedSlot}
         canCancel={false}
+        onMarkAttended={handleMarkAttended}
+        isMarkingAttended={isMarkingAttended}
       />
     </div>
   );

@@ -4,9 +4,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CalendarSlot, AppointmentStatus } from '@/types/calendar';
-import { format } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Calendar, Clock, User, FileText, Building2 } from 'lucide-react';
+import { Calendar, Clock, User, FileText, Building2, CheckCircle } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 interface AppointmentDetailModalProps {
   open: boolean;
@@ -14,6 +15,8 @@ interface AppointmentDetailModalProps {
   slot: CalendarSlot | null;
   onCancel?: (appointmentId: string) => void;
   canCancel?: boolean;
+  onMarkAttended?: (appointmentId: string) => void;
+  isMarkingAttended?: boolean;
 }
 
 export function AppointmentDetailModal({
@@ -22,7 +25,32 @@ export function AppointmentDetailModal({
   slot,
   onCancel,
   canCancel = false,
+  onMarkAttended,
+  isMarkingAttended = false,
 }: AppointmentDetailModalProps) {
+  const { user } = useAuth();
+  
+  // Detectar si el usuario es doctor o admin
+  const isDoctor = user?.role === 'DOCTOR' || user?.role === 'ADMIN';
+  
+  // Verificar si la cita puede ser marcada como atendida
+  const canMarkAsAttended = (slot: CalendarSlot | null): boolean => {
+    if (!slot?.appointment || !onMarkAttended) return false;
+    
+    const appointment = slot.appointment;
+    const appointmentDate = startOfDay(new Date(slot.startAt));
+    const today = startOfDay(new Date());
+    
+    // Solo si es doctor/admin, la cita está CONFIRMED o NO_SHOW, y es del día actual o pasada
+    return (
+      isDoctor &&
+      (appointment.status === AppointmentStatus.CONFIRMED || 
+       appointment.status === AppointmentStatus.NO_SHOW) &&
+      appointmentDate <= today &&
+      appointment.status !== AppointmentStatus.ATTENDED
+    );
+  };
+
   const getStatusBadge = (status: AppointmentStatus) => {
     const variants: Record<AppointmentStatus, any> = {
       PENDING: { variant: 'secondary', label: 'Pendiente' },
@@ -161,6 +189,26 @@ export function AppointmentDetailModal({
                 onClick={() => onCancel(slot.appointment!.id)}
               >
                 Cancelar Cita
+              </Button>
+            )}
+                        {canMarkAsAttended(slot) && (
+              <Button
+                variant="default"
+                onClick={() => onMarkAttended?.(slot.appointment!.id)}
+                disabled={isMarkingAttended}
+                className="gap-2 bg-success hover:bg-success/90"
+              >
+                {isMarkingAttended ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                    Marcando...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4" />
+                    Marcar como Atendido
+                  </>
+                )}
               </Button>
             )}
             <Button variant="outline" onClick={() => onOpenChange(false)}>
