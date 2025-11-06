@@ -37,6 +37,7 @@ export default function AdminDashboard() {
   const { specialties, isLoading: loadingSpecialties } = useSpecialties();
   const { appointments, isLoading: loadingAppointments } = useAppointments();
   const { users, isLoading: loadingUsers } = useUsers();
+  console.log("Users", users);
 
   // Loading state
   const isLoading = loadingDoctors || loadingClinics || loadingSpecialties || loadingAppointments || loadingUsers;

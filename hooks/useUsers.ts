@@ -12,7 +12,7 @@ export const useUsers = () => {
         queryKey: [BASE_KEY],
         queryFn: async (): Promise<User[]> => {
             const { data } = await apiClient.get("/admin/users");
-            return data.data; // { statusCode, message, data: User[] }
+            return data.data.users; // { statusCode, message, data: { adminInfo: {}, total: number, users: User[] } }
         },
         staleTime: 5 * 60 * 1000,
     });
