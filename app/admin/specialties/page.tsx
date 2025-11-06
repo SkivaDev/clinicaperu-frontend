@@ -110,7 +110,7 @@ export default function SpecialtiesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
       </div>
     );
   }
@@ -129,7 +129,7 @@ export default function SpecialtiesPage() {
         </div>
         <div className="mt-4 sm:mt-0">
           <Link href="/admin/specialties/new">
-            <button className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition-colors">
+            <button className="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/80 focus:ring-4 focus:ring-blue-300 transition-colors">
               <Plus className="w-4 h-4 mr-2" />
               Nueva Especialidad
             </button>
@@ -139,15 +139,16 @@ export default function SpecialtiesPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.1s'}}>
+        <div
+          className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in"
+          style={{ animationDelay: "0.1s" }}
+        >
           <div className="flex items-center">
             <div className="p-2 bg-blue-100 rounded-lg">
               <Stethoscope className="w-6 h-6 text-blue-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm text-foreground">
-                Total Especialidades
-              </p>
+              <p className="text-sm text-foreground">Total Especialidades</p>
               <p className="text-2xl font-bold text-info mt-1">
                 {specialties?.length ?? 0}
               </p>
@@ -156,7 +157,10 @@ export default function SpecialtiesPage() {
         </div>
 
         {/* <div className="bg-white rounded-lg shadow p-6"> */}
-        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.1s'}}>
+        <div
+          className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in"
+          style={{ animationDelay: "0.1s" }}
+        >
           <div className="flex items-center">
             <div className="p-2 bg-green-100 rounded-lg">
               <CheckCircle className="w-6 h-6 text-green-600" />
@@ -171,15 +175,16 @@ export default function SpecialtiesPage() {
         </div>
 
         {/* <div className="bg-white rounded-lg shadow p-6"> */}
-        <div className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in" style={{animationDelay: '0.1s'}}>
+        <div
+          className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in"
+          style={{ animationDelay: "0.1s" }}
+        >
           <div className="flex items-center">
             <div className="p-2 bg-purple-100 rounded-lg">
               <Users className="w-6 h-6 text-purple-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm text-foreground">
-                Total Doctores
-              </p>
+              <p className="text-sm text-foreground">Total Doctores</p>
               <p className="text-2xl font-bold text-purple-600 mt-1">
                 {specialties?.reduce(
                   (total, s) => total + (s.doctors?.length || 0),
@@ -192,7 +197,7 @@ export default function SpecialtiesPage() {
       </div>
 
       {/* Filters and Search */}
-      <div className="bg-white dark:bg-[#0D0F10] rounded-lg shadow p-6 border border-card-border">
+      <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg shadow p-6 border border-card-border">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
           {/* Search */}
           <div className="relative flex-1 max-w-md">
@@ -260,35 +265,32 @@ export default function SpecialtiesPage() {
       {/* Specialties Table */}
       <div className="rounded-lg shadow overflow-hidden border border-card-border">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-table-head-bg text-left text-xs text-muted-foreground uppercase font-medium">
               <tr>
-                <th className="px-6 py-4 tracking-wider">
-                  Especialidad
-                </th>
-                <th className="px-6 py-4 tracking-wider">
-                  Estado
-                </th>
-                <th className="px-6 py-4 tracking-wider">
-                  Doctores
-                </th>
-                <th className="px-6 py-4 tracking-wider">
-                  Creado
-                </th>
+                <th className="px-6 py-4 tracking-wider">Especialidad</th>
+                <th className="px-6 py-4 tracking-wider">Estado</th>
+                <th className="px-6 py-4 tracking-wider">Doctores</th>
+                <th className="px-6 py-4 tracking-wider">Creado</th>
                 <th className="px-6 py-4 text-right tracking-wider">
                   Acciones
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {filteredSpecialties.map((specialty) => (
-                <tr key={specialty.id} className="hover:bg-gray-50">
+            <tbody className="bg-white dark:bg-[#131619] divide-y divide-gray-200 dark:divide-gray-700">
+              {filteredSpecialties.map((specialty, index) => (
+                <tr
+                  key={specialty.id}
+                  className={`hover:bg-gray-50 dark:hover:bg-[#252a2e] transition-colors ${
+                    index % 2 === 0 ? "dark:bg-[#131619]" : "dark:bg-[#1C2023]"
+                  }`}
+                >
                   <td className="px-6 py-4">
                     <div>
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {specialty.name}
                       </div>
-                      <div className="text-sm text-gray-500 max-w-xs truncate">
+                      <div className="text-sm text-gray-500 dark:text-gray-400 max-w-xs truncate">
                         {specialty.description}
                       </div>
                     </div>
@@ -298,8 +300,8 @@ export default function SpecialtiesPage() {
                       onClick={() => handleToggleStatus(specialty)}
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         specialty.isActive
-                          ? "bg-green-100 text-green-800 hover:bg-green-200"
-                          : "bg-red-100 text-red-800 hover:bg-red-200"
+                          ? "bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900 dark:text-green-200 dark:hover:bg-green-800"
+                          : "bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800"
                       } transition-colors`}
                     >
                       {specialty.isActive ? "Activa" : "Inactiva"}
@@ -307,19 +309,19 @@ export default function SpecialtiesPage() {
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center">
-                      <Users className="w-4 h-4 text-gray-400 mr-1" />
-                      <span className="text-sm text-gray-900">
+                      <Users className="w-4 h-4 text-gray-400 dark:text-gray-500 mr-1" />
+                      <span className="text-sm text-gray-900 dark:text-gray-100">
                         {specialty.doctors?.length ?? 0}
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
+                  <td className="px-6 py-4 text-sm text-gray-500 dark:text-gray-400">
                     {formatDate(specialty.createdAt)}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end space-x-2">
                       <Link href={`/admin/specialties/${specialty.id}`}>
-                        <button className="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-100 rounded-lg transition-colors">
+                        <button className="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-100 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-blue-950 rounded-lg transition-colors">
                           <Edit className="w-4 h-4" />
                         </button>
                       </Link>
@@ -328,7 +330,7 @@ export default function SpecialtiesPage() {
                           setSelectedSpecialty(specialty);
                           setDeleteModalOpen(true);
                         }}
-                        className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 rounded-lg transition-colors"
+                        className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950 rounded-lg transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -342,11 +344,11 @@ export default function SpecialtiesPage() {
 
         {filteredSpecialties.length === 0 && (
           <div className="text-center py-12">
-            <Stethoscope className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-sm font-medium text-gray-900">
+            <Stethoscope className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+            <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
               No se encontraron especialidades
             </h3>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {searchTerm || statusFilter !== "all"
                 ? "Intenta ajustar los filtros de búsqueda"
                 : "Comienza creando tu primera especialidad médica"}

@@ -103,7 +103,10 @@ export default function PatientsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="text-center animate-fade-in">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Cargando pacientes...</p>
+        </div>
       </div>
     );
   }
@@ -112,17 +115,17 @@ export default function PatientsPage() {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <p className="text-red-600 text-lg font-semibold">Error al cargar pacientes</p>
-          <p className="text-gray-500 mt-2">Por favor, intenta nuevamente</p>
+          <p className="text-error text-lg font-semibold">Error al cargar pacientes</p>
+          <p className="text-muted-foreground mt-2">Por favor, intenta nuevamente</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-background text-foreground">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between animate-slide-down">
         <div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
             Gestión de Pacientes
@@ -134,7 +137,7 @@ export default function PatientsPage() {
         <div className="mt-4 sm:mt-0">
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition-colors"
+            className="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all duration-300 shadow-lg hover:shadow-xl"
           >
             <UserPlus className="w-4 h-4 mr-2" />
             Nuevo Paciente
@@ -168,8 +171,8 @@ export default function PatientsPage() {
       />
 
       {/* Pagination Info */}
-      <div className="flex items-center justify-between bg-white px-6 py-3 rounded-lg shadow">
-        <div className="text-sm text-gray-700">
+      <div className="flex items-center justify-between bg-white dark:bg-[#131619] px-6 py-3 rounded-lg shadow">
+        <div className="text-sm text-gray-700 dark:text-gray-100">
           Mostrando{" "}
           <span className="font-medium">{filteredPatients.length}</span> de{" "}
           <span className="font-medium">{patients?.length || 0}</span> pacientes
