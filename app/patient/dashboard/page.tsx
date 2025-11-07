@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, Clock, User, Activity, AlertCircle, CheckCircle, XCircle, ChevronRight, Bell, MapPin, Phone, Search, Plus } from 'lucide-react';
+import { Calendar, Clock, User, Activity, AlertCircle, CheckCircle, XCircle, ChevronRight, Bell, MapPin, Phone, Search, Plus, FileText } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
@@ -174,6 +174,10 @@ const PatientDashboard = () => {
 
   const handleMyDoctors = () => {
     router.push('/patient/my-doctors');
+  };
+
+  const handleMedicalHistory = () => {
+    router.push('/patient/medical-history');
   };
 
   return (
@@ -548,6 +552,17 @@ const PatientDashboard = () => {
                   </div>
                   <span className="text-sm font-medium text-foreground">
                     Mis doctores
+                  </span>
+                </button>
+                <button
+                  onClick={handleMedicalHistory}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
+                >
+                  <div className="p-2 rounded-lg bg-warning/10">
+                    <FileText className="w-4 h-4 text-warning" />
+                  </div>
+                  <span className="text-sm font-medium text-foreground">
+                    Historial médico
                   </span>
                 </button>
               </div>
