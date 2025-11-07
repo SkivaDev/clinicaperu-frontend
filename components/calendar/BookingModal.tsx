@@ -26,6 +26,7 @@ const formSchema = z.object({
     .trim()
     .optional()
     .or(z.literal('')),
+  paymentMethod: z.enum(['SIMULATED_CARD', 'CASH_AT_CLINIC']),
 });
 
 type BookingFormData = z.infer<typeof formSchema>;
@@ -55,6 +56,7 @@ export function BookingModal({
     defaultValues: {
       reason: '',
       notes: '',
+      paymentMethod: 'SIMULATED_CARD',
     },
   });
 
@@ -154,6 +156,31 @@ export function BookingModal({
               )}
               <p className="text-xs text-muted-foreground">
                 Mínimo 10 caracteres, máximo 500
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="paymentMethod" className="flex items-center gap-2">
+                Método de pago
+                <span className="text-error">*</span>
+              </Label>
+              <select
+                id="paymentMethod"
+                {...register('paymentMethod')}
+                disabled={isLoading}
+                className="w-full px-4 py-2 border border-input rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground"
+              >
+                <option value="SIMULATED_CARD">💳 Tarjeta de Crédito/Débito (Pago Online)</option>
+                <option value="CASH_AT_CLINIC">💵 Efectivo en Clínica</option>
+              </select>
+              {errors.paymentMethod && (
+                <div className="flex items-center gap-1 text-error text-sm">
+                  <AlertCircle className="w-3 h-3" />
+                  <p>{errors.paymentMethod.message}</p>
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Si pagas con tarjeta, deberás completar el pago en los próximos 15 minutos para confirmar tu cita.
               </p>
             </div>
 

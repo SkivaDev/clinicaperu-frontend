@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Clock, User, Activity, AlertCircle, CheckCircle, XCircle, ChevronRight, Bell, MapPin, Phone, Search, Plus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
@@ -17,6 +17,22 @@ const PatientDashboard = () => {
   const { user } = useAuth();
   const { appointments, isLoading } = useAppointments();
   const { cancelAppointment, rescheduleAppointment, isCancelling, isRescheduling } = useAppointmentMutations();
+  
+  // Estado para manejar el tiempo en el cliente y evitar hydration mismatch
+  const [currentTime, setCurrentTime] = useState<string>('');
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    setCurrentTime(new Date().toLocaleTimeString('es-PE'));
+    
+    // Actualizar el tiempo cada segundo
+    const interval = setInterval(() => {
+      setCurrentTime(new Date().toLocaleTimeString('es-PE'));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Estados para modales
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
@@ -141,11 +157,15 @@ const PatientDashboard = () => {
 
   // Funciones de navegación
   const handleNewAppointment = () => {
-    router.push('/patient/search-doctors');
+    router.push('/patient/availability');
   };
 
   const handleViewAllAppointments = () => {
     router.push('/patient/appointments');
+  };
+  
+  const handleFindSpecialist = () => {
+    router.push('/patient/search-doctors');
   };
 
   const handleViewHistory = () => {
@@ -158,31 +178,6 @@ const PatientDashboard = () => {
 
   return (
     <div className="space-y-6 bg-background text-foreground">
-      {/* Header */}
-      {/* <header className="sticky top-0 z-10 bg-header border-b border-border backdrop-blur-sm bg-opacity-90">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              Hola, {user?.firstName || 'Usuario'} 👋
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Bienvenido a tu panel de salud
-            </p>
-          </div>
-            <div className="flex items-center gap-4">
-              <button className="relative p-2 rounded-lg hover:bg-muted transition-colors">
-                <Bell className="w-5 h-5 text-foreground" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
-              </button>
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <User className="w-5 h-5 text-primary" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </header> */}
-      {/* Header */}
       <div className="flex items-center justify-between animate-slide-down">
         <div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
@@ -191,9 +186,11 @@ const PatientDashboard = () => {
           </h1>
           <p className="text-muted-foreground mt-1">Bienvenido a tu panel de salud</p>
         </div>
-        <div className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
-          Última actualización: {new Date().toLocaleTimeString('es-PE')}
-        </div>
+        {isClient && (
+          <div className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
+            Última actualización: {currentTime}
+          </div>
+        )}
       </div>
 
       <main className="py-8">
@@ -336,12 +333,20 @@ const PatientDashboard = () => {
                             {appointment.doctor?.user?.profileImage ? (
                               <img
                                 src={appointment.doctor.user.profileImage}
-                                alt={`Dr. ${appointment.doctor.user.firstName}`}
+                                alt={`Dr. ${appointment.doctor.user.firstName} ${appointment.doctor.user.lastName}`}
                                 className="w-full h-full rounded-full object-cover"
+                                onError={(e) => {
+                                  console.log('Error loading image:', appointment.doctor?.user?.profileImage);
+                                  const target = e.currentTarget;
+                                  target.style.display = 'none';
+                                  const nextElement = target.nextElementSibling as HTMLElement;
+                                  if (nextElement) {
+                                    nextElement.style.display = 'flex';
+                                  }
+                                }}
                               />
-                            ) : (
-                              <User className="w-6 h-6 text-primary" />
-                            )}
+                            ) : null}
+                            <User className="w-6 h-6 text-primary" style={{ display: appointment.doctor?.user?.profileImage ? 'none' : 'flex' }} />
                           </div>
                           <div>
                             <h3 className="font-semibold text-foreground text-lg">
@@ -400,7 +405,7 @@ const PatientDashboard = () => {
                       <div className="flex gap-2 pt-4 border-t border-border">
                         <button
                           onClick={() => handleViewAppointmentDetail(appointment)}
-                          className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:opacity-90 transition-opacity text-sm"
+                          className="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:opacity-90 transition-opacity text-sm"
                         >
                           Ver detalles
                         </button>
@@ -524,7 +529,7 @@ const PatientDashboard = () => {
                   </span>
                 </button>
                 <button
-                  onClick={handleNewAppointment}
+                  onClick={handleFindSpecialist}
                   className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-muted transition-colors text-left"
                 >
                   <div className="p-2 rounded-lg bg-info/10">

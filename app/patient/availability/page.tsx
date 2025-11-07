@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CalendarView } from '@/components/calendar/CalendarView';
 import { BookingModal } from '@/components/calendar/BookingModal';
 import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
+import { CheckoutModal } from '@/components/payment';
 import { SearchHero } from '@/components/availability/SearchHero';
 import { SpecialtyCard } from '@/components/availability/SpecialtyCard';
 import { DoctorCard } from '@/components/availability/DoctorCard';
@@ -52,6 +53,17 @@ export default function PatientAvailabilityPage() {
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
+  
+  // Estados para checkout de pagos (HU-030)
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [checkoutData, setCheckoutData] = useState<{
+    paymentId: string;
+    amount: number;
+    currency: string;
+    expiresAt: string;
+    doctor: { firstName: string; lastName: string; specialty: string };
+    slot?: { startAt: string }; // Hacer slot opcional
+  } | null>(null);
   
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -270,13 +282,29 @@ export default function PatientAvailabilityPage() {
     setDetailModalOpen(true);
   };
 
-  const handleBooking = async (formData: { slotId: string; reason: string; notes?: string }) => {
+  const handleBooking = async (formData: { slotId: string; reason: string; notes?: string; paymentMethod: 'SIMULATED_CARD' | 'CASH_AT_CLINIC' }) => {
     bookAppointment(formData, {
-      onSuccess: () => {
+      onSuccess: (data: any) => {
         setBookingModalOpen(false);
-        setTimeout(() => {
-          router.push('/patient/appointments');
-        }, 2000);
+        
+        // HU-030: Si el pago es con tarjeta, abrir modal de checkout
+        if (formData.paymentMethod === 'SIMULATED_CARD' && data.payment.status === 'PENDING') {
+          console.log('Datos de checkout:', data); // Debug
+          setCheckoutData({
+            paymentId: data.paymentId,
+            amount: data.payment.amount,
+            currency: data.payment.currency,
+            expiresAt: data.payment.expiresAt,
+            doctor: data.doctor,
+            slot: data.slot || selectedSlot, // Fallback al slot original
+          });
+          setCheckoutModalOpen(true);
+        } else if (formData.paymentMethod === 'CASH_AT_CLINIC') {
+          // Pago en efectivo: redirigir a citas
+          setTimeout(() => {
+            router.push('/patient/appointments');
+          }, 2000);
+        }
       },
     });
   };
@@ -623,7 +651,9 @@ export default function PatientAvailabilityPage() {
             <li>Revisa los horarios disponibles en las diferentes vistas</li>
             <li>Haz clic en "Reservar" o en un slot del calendario</li>
             <li>Completa el formulario con el motivo de tu consulta</li>
-            <li>Confirma tu reserva y recibirás un email de confirmación</li>
+            <li>Elige tu método de pago (tarjeta o efectivo en clínica)</li>
+            <li>Si pagas con tarjeta, completa el pago en los próximos 15 minutos</li>
+            <li>Recibirás un email de confirmación una vez completado el pago</li>
           </ol>
         </CardContent>
       </Card>
@@ -644,6 +674,20 @@ export default function PatientAvailabilityPage() {
         canCancel={true}
         onCancel={handleCancelAppointment}
       />
+
+      {/* HU-030: Modal de checkout de pago */}
+      {checkoutData && (
+        <CheckoutModal
+          isOpen={checkoutModalOpen}
+          onClose={() => setCheckoutModalOpen(false)}
+          paymentId={checkoutData.paymentId}
+          amount={checkoutData.amount}
+          currency={checkoutData.currency}
+          expiresAt={checkoutData.expiresAt}
+          doctor={checkoutData.doctor}
+          slot={checkoutData.slot}
+        />
+      )}
     </div>
   );
 }
