@@ -16,10 +16,13 @@ export const useCreateMedicalRecord = () => {
     mutationFn: async (
       data: CreateMedicalRecordFormData
     ): Promise<MedicalRecord> => {
+      console.log("🚀 Sending medical record to API:", data);
       const response = await apiClient.post("/medical-records", data);
+      console.log("✅ API Response:", response.data);
       return response.data.data;
     },
     onSuccess: (data) => {
+      console.log("✅ Medical record created successfully:", data);
       // Invalidate queries relacionadas
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
       queryClient.invalidateQueries({ queryKey: ["appointments"] });
@@ -29,6 +32,8 @@ export const useCreateMedicalRecord = () => {
       });
     },
     onError: (error: any) => {
+      console.error("❌ Error creating medical record:", error);
+      console.error("❌ Error response:", error.response?.data);
       const message =
         error.response?.data?.message || "Error al crear el expediente médico";
       toast.error("Error", {

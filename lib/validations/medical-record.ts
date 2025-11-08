@@ -3,32 +3,39 @@ import { z } from 'zod';
 /**
  * Schema de validación para signos vitales
  */
-export const vitalSignsSchema = z.object({
-  bloodPressure: z
-    .string()
-    .regex(/^\d{2,3}\/\d{2,3}$/, 'Formato inválido. Ejemplo: 120/80')
-    .optional(),
-  heartRate: z
-    .number()
-    .min(30, 'Frecuencia cardíaca muy baja')
-    .max(250, 'Frecuencia cardíaca muy alta')
-    .optional(),
-  temperature: z
-    .number()
-    .min(30, 'Temperatura muy baja')
-    .max(45, 'Temperatura muy alta')
-    .optional(),
-  weight: z
-    .number()
-    .min(1, 'Peso inválido')
-    .max(500, 'Peso inválido')
-    .optional(),
-  height: z
-    .number()
-    .min(20, 'Altura inválida')
-    .max(300, 'Altura inválida')
-    .optional(),
-}).optional();
+export const vitalSignsSchema = z
+  .object({
+    bloodPressure: z
+      .string()
+      .regex(/^\d{2,3}\/\d{2,3}$/, 'Formato inválido. Ejemplo: 120/80')
+      .optional()
+      .or(z.literal('')),
+    heartRate: z
+      .number()
+      .min(30, 'Frecuencia cardíaca muy baja')
+      .max(250, 'Frecuencia cardíaca muy alta')
+      .optional()
+      .or(z.nan()),
+    temperature: z
+      .number()
+      .min(30, 'Temperatura muy baja')
+      .max(45, 'Temperatura muy alta')
+      .optional()
+      .or(z.nan()),
+    weight: z
+      .number()
+      .min(1, 'Peso inválido')
+      .max(500, 'Peso inválido')
+      .optional()
+      .or(z.nan()),
+    height: z
+      .number()
+      .min(20, 'Altura inválida')
+      .max(300, 'Altura inválida')
+      .optional()
+      .or(z.nan()),
+  })
+  .optional();
 
 /**
  * Schema de validación para crear un expediente médico

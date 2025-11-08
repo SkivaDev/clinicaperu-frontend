@@ -66,8 +66,33 @@ export function CreateMedicalRecordModal({
 
   const [showVitalSigns, setShowVitalSigns] = useState(false);
 
+  // Log validation errors
+  if (Object.keys(errors).length > 0) {
+    console.log("❌ Form validation errors:", errors);
+  }
+
   const onSubmit = async (data: CreateMedicalRecordFormData) => {
     if (!appointment) return;
+
+    console.log("submit medical record", data);
+    
+    // Clean vital signs - remove NaN and empty strings
+    let cleanedVitalSigns = undefined;
+    if (showVitalSigns && data.vitalSigns) {
+      const vs = data.vitalSigns;
+      cleanedVitalSigns = {
+        bloodPressure: vs.bloodPressure && vs.bloodPressure !== '' ? vs.bloodPressure : undefined,
+        heartRate: vs.heartRate && !isNaN(vs.heartRate) ? vs.heartRate : undefined,
+        temperature: vs.temperature && !isNaN(vs.temperature) ? vs.temperature : undefined,
+        weight: vs.weight && !isNaN(vs.weight) ? vs.weight : undefined,
+        height: vs.height && !isNaN(vs.height) ? vs.height : undefined,
+      };
+      
+      // If all vital signs are undefined, don't send the object
+      if (Object.values(cleanedVitalSigns).every(v => v === undefined)) {
+        cleanedVitalSigns = undefined;
+      }
+    }
 
     // Clean empty optional fields
     const cleanData = {
@@ -75,8 +100,10 @@ export function CreateMedicalRecordModal({
       appointmentId: appointment.id,
       prescription: data.prescription || undefined,
       notes: data.notes || undefined,
-      vitalSigns: showVitalSigns ? data.vitalSigns : undefined,
+      vitalSigns: cleanedVitalSigns,
     };
+
+    console.log("cleaned data to send:", cleanData);
 
     createMedicalRecord(cleanData, {
       onSuccess: () => {

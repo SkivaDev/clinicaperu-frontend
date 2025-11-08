@@ -223,7 +223,7 @@ export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
                   <Award className="w-4 h-4" />
                   CMP
                 </Label>
-                <Input value={doctorProfile.cmp} disabled className="bg-muted" />
+                <Input value={doctorProfile.doctor.cmp} disabled className="bg-muted" />
               </div>
 
               <div className="space-y-2">
@@ -231,7 +231,7 @@ export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
                   <Stethoscope className="w-4 h-4" />
                   Especialidad
                 </Label>
-                <Input value={doctorProfile.specialty} disabled className="bg-muted" />
+                <Input value={doctorProfile.doctor.specialty.name} disabled className="bg-muted" />
               </div>
 
               <div className="space-y-2 md:col-span-2">
@@ -239,7 +239,7 @@ export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
                   <Building2 className="w-4 h-4" />
                   Clínica
                 </Label>
-                <Input value={doctorProfile.clinic} disabled className="bg-muted" />
+                <Input value={doctorProfile.doctor.clinic.name} disabled className="bg-muted" />
               </div>
             </div>
           )}

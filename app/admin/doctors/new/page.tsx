@@ -106,18 +106,18 @@ export default function NewDoctorPage() {
   if (isCreated) {
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
-            <CheckCircle className="w-8 h-8 text-green-600" />
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full mb-6">
+            <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
             ¡Doctor Registrado!
           </h1>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 dark:text-gray-300 mb-6">
             Dr. {firstName} {lastName} ha sido registrado exitosamente.
             Serás redirigido en unos segundos.
           </p>
-          <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-6 h-6 border-2 border-green-600 dark:border-green-400 border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
       </div>
     );
@@ -130,7 +130,7 @@ export default function NewDoctorPage() {
         <div className="flex items-center space-x-4">
           <Link 
             href="/admin/doctors"
-            className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+            className="inline-flex items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
             Volver a Doctores
@@ -138,16 +138,16 @@ export default function NewDoctorPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-lg">
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg">
         {/* Form Header */}
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
-            <div className="p-2 bg-blue-100 rounded-lg mr-4">
-              <UserCheck className="w-6 h-6 text-blue-600" />
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg mr-4">
+              <UserCheck className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-gray-900">Nuevo Doctor</h1>
-              <p className="text-sm text-gray-600">
+              <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Nuevo Doctor</h1>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Completa la información para registrar un nuevo doctor
               </p>
             </div>
@@ -156,9 +156,9 @@ export default function NewDoctorPage() {
 
         {/* Error Alert */}
         {createError && (
-          <div className="mx-6 mt-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center">
-            <AlertCircle className="w-5 h-5 text-red-600 mr-3 flex-shrink-0" />
-            <p className="text-red-700 text-sm font-medium">{createError.message}</p>
+          <div className="mx-6 mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center">
+            <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mr-3 flex-shrink-0" />
+            <p className="text-red-700 dark:text-red-400 text-sm font-medium">{createError.message}</p>
           </div>
         )}
 
@@ -166,18 +166,18 @@ export default function NewDoctorPage() {
         <div className="p-6">
           <div className="space-y-6">
             {/* Personal Information */}
-            <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-600">
-              <h3 className="text-sm font-medium text-gray-900 mb-4">Información Personal</h3>
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-blue-600">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-4">Información Personal</h3>
               
               {/* Profile Image Upload */}
               <div className="flex justify-center mb-6">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700 text-center">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 text-center">
                     Foto de Perfil
                   </label>
                   <div className="flex flex-col items-center">
                     <div className="relative">
-                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400' : 'hover:border-blue-400'}`}>
+                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
                         {imagePreview ? (
                           <img
                             src={imagePreview}
@@ -186,8 +186,8 @@ export default function NewDoctorPage() {
                           />
                         ) : (
                           <div className="text-center">
-                            <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                            <span className="text-sm text-gray-500">Subir foto</span>
+                            <Camera className="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto mb-2" />
+                            <span className="text-sm text-gray-500 dark:text-gray-400">Subir foto</span>
                           </div>
                         )}
                       </div>
@@ -195,7 +195,7 @@ export default function NewDoctorPage() {
                         <button
                           type="button"
                           onClick={removeImage}
-                          className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-lg transition-colors"
+                          className="absolute -top-2 -right-2 bg-red-500 dark:bg-red-600 text-white rounded-full p-1 shadow-lg transition-colors"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -210,12 +210,12 @@ export default function NewDoctorPage() {
                     />
                     <label
                       htmlFor="profileImage"
-                      className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 cursor-pointer transition-colors"
+                      className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer transition-colors"
                     >
                       <Upload className="w-4 h-4 mr-2" />
                       {imagePreview ? 'Cambiar foto' : 'Subir foto'}
                     </label>
-                    <p className="text-xs text-gray-500 text-center mt-1">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">
                       JPG, PNG o GIF. Máximo 2MB
                     </p>
                   </div>
@@ -225,8 +225,8 @@ export default function NewDoctorPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* DNI */}
                 <div className="space-y-2">
-                  <label htmlFor="dni" className="block text-sm font-medium text-gray-700">
-                    DNI <span className="text-red-500">*</span>
+                  <label htmlFor="dni" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    DNI <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -236,28 +236,28 @@ export default function NewDoctorPage() {
                       type="text"
                       id="dni"
                       {...register("dni")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.dni ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.dni ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="12345678"
                       maxLength={8}
                     />
                   </div>
                   {errors.dni && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.dni.message}
                     </p>
                   )}
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     8 dígitos
                   </p>
                 </div>
 
                 {/* First Name */}
                 <div className="space-y-2">
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
-                    Nombres <span className="text-red-500">*</span>
+                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Nombres <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -267,15 +267,15 @@ export default function NewDoctorPage() {
                       type="text"
                       id="firstName"
                       {...register("firstName")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.firstName ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.firstName ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="Ej: Juan Carlos"
                       maxLength={50}
                     />
                   </div>
                   {errors.firstName && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.firstName.message}
                     </p>
@@ -284,21 +284,21 @@ export default function NewDoctorPage() {
 
                 {/* Last Name */}
                 <div className="space-y-2">
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
-                    Apellidos <span className="text-red-500">*</span>
+                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Apellidos <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
                     id="lastName"
                     {...register("lastName")}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.lastName ? "border-red-300 bg-red-50" : "border-gray-300"
+                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.lastName ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                     }`}
                     placeholder="Ej: Pérez García"
                     maxLength={50}
                   />
                   {errors.lastName && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.lastName.message}
                     </p>
@@ -307,8 +307,8 @@ export default function NewDoctorPage() {
 
                 {/* Email */}
                 <div className="space-y-2">
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                    Email <span className="text-red-500">*</span>
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Email <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -318,14 +318,14 @@ export default function NewDoctorPage() {
                       type="email"
                       id="email"
                       {...register("email")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.email ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.email ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="doctor@clinica.com"
                     />
                   </div>
                   {errors.email && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.email.message}
                     </p>
@@ -334,7 +334,7 @@ export default function NewDoctorPage() {
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Teléfono
                   </label>
                   <div className="relative">
@@ -345,14 +345,14 @@ export default function NewDoctorPage() {
                       type="tel"
                       id="phone"
                       {...register("phone")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.phone ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.phone ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="+51 987-654-321"
                     />
                   </div>
                   {errors.phone && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.phone.message}
                     </p>
@@ -361,16 +361,16 @@ export default function NewDoctorPage() {
 
                 {/* Password */}
                 <div className="space-y-2">
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                    Contraseña <span className="text-red-500">*</span>
+                  <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Contraseña <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <input
                       type={showPassword ? "text" : "password"}
                       id="password"
                       {...register("password")}
-                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.password ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.password ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
@@ -387,28 +387,28 @@ export default function NewDoctorPage() {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.password.message}
                     </p>
                   )}
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Mínimo 8 caracteres, incluir mayúscula, minúscula y número
                   </p>
                 </div>
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                    Confirmar Contraseña <span className="text-red-500">*</span>
+                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Confirmar Contraseña <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <input
                       type={showConfirmPassword ? "text" : "password"}
                       id="confirmPassword"
                       {...register("confirmPassword")}
-                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.confirmPassword ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.confirmPassword ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
@@ -425,7 +425,7 @@ export default function NewDoctorPage() {
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.confirmPassword.message}
                     </p>
@@ -434,8 +434,8 @@ export default function NewDoctorPage() {
 
                 {/* Date of Birth */}
                 <div className="space-y-2">
-                  <label htmlFor="dayOfBirth" className="block text-sm font-medium text-gray-700">
-                    Fecha de Nacimiento <span className="text-red-500">*</span>
+                  <label htmlFor="dayOfBirth" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Fecha de Nacimiento <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -445,13 +445,13 @@ export default function NewDoctorPage() {
                       type="date"
                       id="dayOfBirth"
                       {...register("dayOfBirth")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.dayOfBirth ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.dayOfBirth ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                     />
                   </div>
                   {errors.dayOfBirth && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.dayOfBirth.message}
                     </p>
@@ -460,21 +460,21 @@ export default function NewDoctorPage() {
 
                 {/* Gender */}
                 <div className="space-y-2">
-                  <label htmlFor="gender" className="block text-sm font-medium text-gray-700">
-                    Género <span className="text-red-500">*</span>
+                  <label htmlFor="gender" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Género <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <select
                     id="gender"
                     {...register("gender")}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.gender ? "border-red-300 bg-red-50" : "border-gray-300"
+                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.gender ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="MALE">Masculino</option>
                     <option value="FEMALE">Femenino</option>
                   </select>
                   {errors.gender && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.gender.message}
                     </p>
@@ -484,14 +484,14 @@ export default function NewDoctorPage() {
             </div>
 
             {/* Professional Information */}
-            <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-green-600">
-              <h3 className="text-sm font-medium text-gray-900 mb-4">Información Profesional</h3>
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-green-600">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-4">Información Profesional</h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* CMP */}
                 <div className="space-y-2">
-                  <label htmlFor="cmp" className="block text-sm font-medium text-gray-700">
-                    CMP (Colegio Médico) <span className="text-red-500">*</span>
+                  <label htmlFor="cmp" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    CMP (Colegio Médico) <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -501,33 +501,33 @@ export default function NewDoctorPage() {
                       type="number"
                       id="cmp"
                       {...register("cmp", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.cmp ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.cmp ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="123456"
                     />
                   </div>
                   {errors.cmp && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.cmp.message}
                     </p>
                   )}
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
                     Solo números
                   </p>
                 </div>
 
                 {/* Specialty */}
                 <div className="space-y-2">
-                  <label htmlFor="specialty" className="block text-sm font-medium text-gray-700">
-                    Especialidad <span className="text-red-500">*</span>
+                  <label htmlFor="specialty" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Especialidad <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <select
                     id="specialty"
                     {...register("specialtyId")}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.specialtyId ? "border-red-300 bg-red-50" : "border-gray-300"
+                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                      errors.specialtyId ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="">Seleccionar especialidad</option>
@@ -538,7 +538,7 @@ export default function NewDoctorPage() {
                     ))}
                   </select>
                   {errors.specialtyId && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.specialtyId.message}
                     </p>
@@ -547,8 +547,8 @@ export default function NewDoctorPage() {
 
                 {/* Clinic */}
                 <div className="space-y-2">
-                  <label htmlFor="clinic" className="block text-sm font-medium text-gray-700">
-                    Clínica <span className="text-red-500">*</span>
+                  <label htmlFor="clinic" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Clínica <span className="text-red-500 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -557,8 +557,8 @@ export default function NewDoctorPage() {
                     <select
                       id="clinic"
                       {...register("clinicId")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.clinicId ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.clinicId ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                     >
                       <option value="">Seleccionar clínica</option>
@@ -570,7 +570,7 @@ export default function NewDoctorPage() {
                     </select>
                   </div>
                   {errors.clinicId && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.clinicId.message}
                     </p>
@@ -579,7 +579,7 @@ export default function NewDoctorPage() {
 
                 {/* Years of Experience */}
                 <div className="space-y-2">
-                  <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Años de Experiencia
                   </label>
                   <div className="relative">
@@ -590,8 +590,8 @@ export default function NewDoctorPage() {
                       type="number"
                       id="yearsOfExperience"
                       {...register("yearsOfExperience", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.yearsOfExperience ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.yearsOfExperience ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="5"
                       min="0"
@@ -599,7 +599,7 @@ export default function NewDoctorPage() {
                     />
                   </div>
                   {errors.yearsOfExperience && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.yearsOfExperience.message}
                     </p>
@@ -608,7 +608,7 @@ export default function NewDoctorPage() {
 
                 {/* Consultation Price */}
                 <div className="space-y-2">
-                  <label htmlFor="consultationPrice" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="consultationPrice" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                     Precio de Consulta (S/.)
                   </label>
                   <div className="relative">
@@ -619,8 +619,8 @@ export default function NewDoctorPage() {
                       type="number"
                       id="consultationPrice"
                       {...register("consultationPrice", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.consultationPrice ? "border-red-300 bg-red-50" : "border-gray-300"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
+                        errors.consultationPrice ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="150"
                       min="0"
@@ -629,7 +629,7 @@ export default function NewDoctorPage() {
                     />
                   </div>
                   {errors.consultationPrice && (
-                    <p className="text-red-600 text-sm flex items-center">
+                    <p className="text-red-600 dark:text-red-400 text-sm flex items-center">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       {errors.consultationPrice.message}
                     </p>
@@ -640,7 +640,7 @@ export default function NewDoctorPage() {
 
             {/* Status Toggle */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
                 Estado Inicial
               </label>
               <div className="flex items-center space-x-3">
@@ -648,7 +648,7 @@ export default function NewDoctorPage() {
                   type="button"
                   onClick={() => setValue("isActive", !isActive, { shouldDirty: true })}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    isActive ? "bg-blue-600" : "bg-gray-200"
+                    isActive ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-600"
                   }`}
                 >
                   <span
@@ -657,14 +657,14 @@ export default function NewDoctorPage() {
                     }`}
                   />
                 </button>
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-gray-700 dark:text-gray-300">
                   {isActive ? (
-                    <span className="flex items-center text-green-600">
+                    <span className="flex items-center text-green-600 dark:text-green-400">
                       <CheckCircle className="w-4 h-4 mr-1" />
                       Activo (disponible para citas)
                     </span>
                   ) : (
-                    <span className="flex items-center text-gray-500">
+                    <span className="flex items-center text-gray-500 dark:text-gray-400">
                       <AlertCircle className="w-4 h-4 mr-1" />
                       Inactivo (no disponible para citas)
                     </span>
@@ -674,13 +674,13 @@ export default function NewDoctorPage() {
             </div>
 
             {/* Preview Card */}
-            <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-600">
-              <h3 className="text-sm font-medium text-gray-900 mb-2">Vista Previa</h3>
-              <div className="bg-white rounded-lg p-4 shadow-sm">
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-blue-600">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Vista Previa</h3>
+              <div className="bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm">
                 <div className="flex items-start space-x-4">
                   {/* Profile Image Preview */}
                   <div className="flex-shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden">
+                    <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-600 overflow-hidden">
                       {imagePreview ? (
                         <img
                           src={imagePreview}
@@ -698,10 +698,10 @@ export default function NewDoctorPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-lg font-medium text-gray-900 truncate">
+                        <h4 className="text-lg font-medium text-gray-900 dark:text-white truncate">
                           Dr. {firstName || 'Nombre'} {lastName || 'Apellido'}
                         </h4>
-                        <div className="text-sm text-gray-600 mt-1 space-y-1">
+                        <div className="text-sm text-gray-600 dark:text-gray-300 mt-1 space-y-1">
                           {dni && (
                             <div className="flex items-center">
                               <User className="w-4 h-4 text-gray-400 mr-2" />
@@ -715,7 +715,7 @@ export default function NewDoctorPage() {
                             </div>
                           )}
                           {selectedSpecialty && (
-                            <div className="text-sm text-blue-600 font-medium">
+                            <div className="text-sm text-blue-600 dark:text-blue-400 font-medium">
                               {selectedSpecialty.name}
                             </div>
                           )}
@@ -737,7 +737,7 @@ export default function NewDoctorPage() {
                               <span>{phone}</span>
                             </div>
                           )}
-                          <div className="flex items-center space-x-4 text-xs text-gray-500 mt-2">
+                          <div className="flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400 mt-2">
                             {yearsOfExperience && (
                               <span className="flex items-center">
                                 <GraduationCap className="w-3 h-3 mr-1" />
@@ -756,8 +756,8 @@ export default function NewDoctorPage() {
                       <div className="ml-4 flex-shrink-0">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           isActive 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-red-100 text-red-800'
+                            ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400' 
+                            : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400'
                         }`}>
                           {isActive ? 'Activo' : 'Inactivo'}
                         </span>
@@ -771,11 +771,11 @@ export default function NewDoctorPage() {
         </div>
 
         {/* Form Actions */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 rounded-b-lg">
+        <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 rounded-b-lg">
           <div className="flex items-center justify-between">
             <Link
               href="/admin/doctors"
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
             >
               Cancelar
             </Link>
@@ -785,8 +785,8 @@ export default function NewDoctorPage() {
               disabled={!isValid || isCreating}
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
                 isValid && !isCreating
-                  ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
+                  : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
               }`}
             >
               {isCreating ? (
@@ -806,14 +806,14 @@ export default function NewDoctorPage() {
       </form>
 
       {/* Help Card */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
         <div className="flex items-start">
-          <div className="p-2 bg-blue-100 rounded-lg mr-3">
-            <AlertCircle className="w-5 h-5 text-blue-600" />
+          <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg mr-3">
+            <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
           </div>
           <div>
-            <h3 className="text-sm font-medium text-blue-900 mb-1">Consejos para registrar doctores</h3>
-            <ul className="text-sm text-blue-700 space-y-1">
+            <h3 className="text-sm font-medium text-blue-900 dark:text-blue-300 mb-1">Consejos para registrar doctores</h3>
+            <ul className="text-sm text-blue-700 dark:text-blue-400 space-y-1">
               <li>• El DNI debe ser válido y único en el sistema</li>
               <li>• El CMP debe ser válido y único en el sistema</li>
               <li>• Verifica que el email sea correcto para el acceso al sistema</li>

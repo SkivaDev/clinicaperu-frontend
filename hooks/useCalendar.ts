@@ -175,9 +175,31 @@ export function useCalendar(params: UseCalendarParams = {}) {
         return adaptedResponse;
       } else {
         // /calendar/events returns: { events, meta }
+        console.log('📊 Total events from backend:', backendData.events?.length || 0);
+        console.log('📊 Sample event:', backendData.events?.[0]);
+        
         // Filter only slot events with status "FREE" for patient view
         const freeSlots = (backendData.events || [])
-          .filter((event: any) => event.type === 'slot' && event.status === 'FREE')
+          .filter((event: any) => {
+            // Verificar que sea un slot FREE y que tenga todos los datos requeridos
+            const isValid = event.type === 'slot' && 
+                   event.status === 'FREE' &&
+                   event.doctor && 
+                   event.specialty && 
+                   event.clinic;
+            
+            if (!isValid && event.type === 'slot') {
+              console.warn('⚠️ Slot filtered out:', {
+                id: event.id,
+                status: event.status,
+                hasDoctor: !!event.doctor,
+                hasSpecialty: !!event.specialty,
+                hasClinic: !!event.clinic,
+              });
+            }
+            
+            return isValid;
+          })
           .map((event: any) => ({
             id: event.id,
             type: event.type || 'slot',
@@ -193,14 +215,17 @@ export function useCalendar(params: UseCalendarParams = {}) {
               },
             },
             specialty: {
-              id: event.specialty?.id || '',
-              name: event.specialty?.name || '',
+              id: event.specialty.id,
+              name: event.specialty.name,
             },
             clinic: {
               id: event.clinic.id,
               name: event.clinic.name,
             },
           }));
+        
+        console.log('✅ Free slots after filtering:', freeSlots.length);
+        console.log('✅ Sample free slot:', freeSlots[0]);
         
         const adaptedResponse: CalendarResponse = {
           dateRange: {

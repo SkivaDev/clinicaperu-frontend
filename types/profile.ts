@@ -23,11 +23,19 @@ export interface UserProfile {
  */
 export interface DoctorProfile extends UserProfile {
   role: "DOCTOR";
-  specialty: string;
-  clinic: string;
-  cmp: number;
-  yearsOfExperience: number | null;
-  consultationPrice: number | null;
+  doctor: {
+    cmp: number;
+    specialty: {
+      id: string;
+      name: string;
+    };
+    clinic: {
+      id: string;
+      name: string;
+    };
+    yearsOfExperience: number | null;
+    consultationPrice: number | null;
+  };
 }
 
 /**

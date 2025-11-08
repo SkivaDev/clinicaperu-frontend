@@ -102,6 +102,15 @@ export default function PatientAvailabilityPage() {
     specialtyId: urlFilters.specialtyId || undefined,
     search: debouncedSearch || undefined, // Debounce para reducir llamadas
   });
+  
+  // Debug logging
+  console.log('🔍 Availability Debug:', {
+    doctorsCount: doctors.length,
+    specialtiesCount: specialties.length,
+    urlFilters,
+    loadingDoctors,
+    loadingSpecialties,
+  });
 
   const { data: calendarData, isLoading: loadingCalendar, isError, refetch } = useCalendar({
     scope: CalendarScope.PATIENT,
@@ -196,23 +205,66 @@ export default function PatientAvailabilityPage() {
 
   // Agrupar slots por doctor para mostrar "próximo disponible"
   const doctorsWithNextSlot = useMemo(() => {
-    const doctorMap = new Map<string, { doctor: typeof doctors[0], nextSlot: CalendarSlot }>();
+    const doctorMap = new Map<string, { doctor: typeof doctors[0] | null, nextSlot: CalendarSlot }>();
     
     // Ordenar slots por fecha
     const sortedSlots = [...filteredSlots].sort((a, b) => 
       new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
     );
 
+    console.log('👥 Grouping slots by doctor:', {
+      totalSlots: sortedSlots.length,
+      totalDoctors: doctors.length,
+      slotDoctorIds: [...new Set(sortedSlots.map(s => s.doctor.id))],
+      publicDoctorIds: doctors.map(d => d.id),
+    });
+
+    // Primero, agrupar todos los slots por doctor
     sortedSlots.forEach(slot => {
       if (!doctorMap.has(slot.doctor.id)) {
-        const doctor = doctors.find(d => d.id === slot.doctor.id);
-        if (doctor) {
-          doctorMap.set(slot.doctor.id, { doctor, nextSlot: slot });
+        // Buscar el doctor en la lista de doctores públicos
+        const publicDoctor = doctors.find(d => d.id === slot.doctor.id);
+        
+        if (publicDoctor) {
+          // Si encontramos el doctor en la API pública, usarlo
+          doctorMap.set(slot.doctor.id, { doctor: publicDoctor, nextSlot: slot });
+        } else {
+          // Si NO está en la API pública, crear un doctor sintético desde los datos del slot
+          // Esto puede pasar si el doctor está inactivo pero tiene slots creados
+          const syntheticDoctor: typeof doctors[0] = {
+            id: slot.doctor.id,
+            cmp: slot.doctor.cmp,
+            yearsOfExperience: null,
+            consultationPrice: null,
+            attendedPatients: 0,
+            rating: 0,
+            user: {
+              firstName: slot.doctor.user.firstName,
+              lastName: slot.doctor.user.lastName,
+              profileImage: null,
+              gender: 'MALE' as const, // Default, no lo tenemos del slot
+            },
+            specialty: slot.specialty,
+            clinic: {
+              ...slot.clinic,
+              address: '', // No lo tenemos del slot, usamos vacío
+            },
+          };
+          
+          console.warn('⚠️ Creating synthetic doctor from slot (doctor not in public API):', {
+            doctorId: slot.doctor.id,
+            doctorName: `${slot.doctor.user.firstName} ${slot.doctor.user.lastName}`,
+            reason: 'Doctor might be inactive or filtered out',
+          });
+          
+          doctorMap.set(slot.doctor.id, { doctor: syntheticDoctor, nextSlot: slot });
         }
       }
     });
 
-    return Array.from(doctorMap.values());
+    const result = Array.from(doctorMap.values()).filter(item => item.doctor !== null);
+    console.log('👥 Final doctors with slots:', result.length);
+    return result as { doctor: typeof doctors[0]; nextSlot: CalendarSlot }[];
   }, [filteredSlots, doctors]);
 
   // Contar slots por especialidad
@@ -222,24 +274,33 @@ export default function PatientAvailabilityPage() {
     const sortedSlots = [...filteredSlots].sort((a, b) => 
       new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
     );
-    // console.log("sortedSlots", sortedSlots);
+    
+    console.log('📊 Calculating specialty stats:', {
+      totalSlots: sortedSlots.length,
+      totalSpecialties: specialties.length,
+      sampleSlot: sortedSlots[0]?.specialty,
+      sampleSpecialty: specialties[0],
+    });
+    
     sortedSlots.forEach(slot => {
       // Buscar la especialidad por nombre para obtener el ID
-      // console.log("slot", slot);
-      // console.log("slot", slot.doctor.specialty.name);
-      const specialty = specialties.find(s => s.name == slot.specialty.name);
-      // console.log("specialty", specialty);
+      const specialty = specialties.find(s => s.name === slot.specialty.name);
       if (specialty) {
         const specialtyId = specialty.id;
         const current = stats.get(specialtyId) || { count: 0, nextSlot: null };
-        // console.log("current", current);
         stats.set(specialtyId, {
           count: current.count + 1,
           nextSlot: current.nextSlot || slot,
         });
+      } else {
+        console.warn('⚠️ Specialty not found for slot:', {
+          slotSpecialtyName: slot.specialty.name,
+          availableSpecialties: specialties.map(s => s.name),
+        });
       }
     });
 
+    console.log('📊 Specialty stats calculated:', stats.size, 'specialties');
     return stats;
   }, [filteredSlots, specialties]);
 
@@ -264,11 +325,14 @@ export default function PatientAvailabilityPage() {
 
     const uniqueDoctors = new Set(filteredSlots.map(slot => slot.doctor.id));
 
-    return {
+    const result = {
       totalAvailable: filteredSlots.length,
       todayAvailable,
       doctorsAvailable: uniqueDoctors.size,
     };
+    
+    console.log('📈 Stats calculated:', result);
+    return result;
   }, [filteredSlots]);
 
   // Handlers
