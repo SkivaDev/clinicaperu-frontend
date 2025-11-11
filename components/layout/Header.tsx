@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { getCdnUrl } from "@/lib/cdn";
 export default function Header({
   setSidebarOpen,
   title,
@@ -24,6 +25,7 @@ export default function Header({
 }) {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const userImageUrl = getCdnUrl(user?.profileImage ?? '');
 
   const handleLogout = async () => {
     await logout();
@@ -93,7 +95,7 @@ export default function Header({
                 {user?.profileImage ? (
                   <Image
                     className="h-8 w-8 rounded-full object-cover"
-                    src={user.profileImage}
+                    src={userImageUrl}
                     width={32}
                     height={32}
                     alt="Foto de perfil"

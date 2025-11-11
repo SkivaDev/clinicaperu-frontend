@@ -15,6 +15,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { getCdnUrl } from '@/lib/cdn';
 
 interface DoctorCardProps {
   doctor: PublicDoctor;
@@ -22,6 +23,8 @@ interface DoctorCardProps {
 
 export function DoctorCard({ doctor }: DoctorCardProps) {
   const router = useRouter();
+
+  const doctorImageUrl = getCdnUrl(doctor.user.profileImage ?? '');
 
   const handleViewAvailability = () => {
     router.push(`/patient/availability?doctorId=${doctor.id}`);
@@ -67,7 +70,7 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
           <div className="flex-shrink-0">
             {doctor.user.profileImage ? (
               <img
-                src={doctor.user.profileImage}
+                src={doctorImageUrl}
                 alt={`Dr. ${doctor.user.firstName} ${doctor.user.lastName}`}
                 className="w-16 h-16 rounded-full object-cover shadow-lg"
               />

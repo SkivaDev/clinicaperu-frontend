@@ -17,6 +17,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { getCdnUrl } from '@/lib/cdn';
 
 interface MyDoctorCardProps {
   doctor: MyDoctor;
@@ -28,6 +29,8 @@ interface MyDoctorCardProps {
  */
 export function MyDoctorCard({ doctor }: MyDoctorCardProps) {
   const router = useRouter();
+
+  const doctorImageUrl = getCdnUrl(doctor.profileImage ?? '');
 
   const handleViewAvailability = () => {
     router.push(`/patient/availability?doctorId=${doctor.doctorId}`);
@@ -75,7 +78,7 @@ export function MyDoctorCard({ doctor }: MyDoctorCardProps) {
           <div className="flex-shrink-0 relative">
             {doctor.profileImage ? (
               <img
-                src={doctor.profileImage}
+                src={doctorImageUrl}
                 alt={`Dr. ${doctor.fullName}`}
                 className="w-16 h-16 rounded-full object-cover shadow-lg ring-2 ring-success/20"
               />

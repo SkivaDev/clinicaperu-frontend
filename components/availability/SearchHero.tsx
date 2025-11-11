@@ -13,7 +13,7 @@ interface SearchHeroProps {
 
 // Especialidades comunes con iconos
 const commonSpecialties = [
-  { keywords: ['cardiología', 'cardiologia', 'corazón'], icon: Heart, label: 'Cardiología' },
+  { keywords: ['medicina general', 'medicina general', 'corazón'], icon: Heart, label: 'Medicina General' },
   { keywords: ['neurología', 'neurologia', 'cerebro'], icon: Brain, label: 'Neurología' },
   { keywords: ['oftalmología', 'oftalmologia', 'ojos', 'vista'], icon: Eye, label: 'Oftalmología' },
   { keywords: ['pediatría', 'pediatria', 'niños'], icon: Baby, label: 'Pediatría' },

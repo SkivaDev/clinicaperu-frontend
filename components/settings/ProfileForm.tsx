@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, Save, User, Mail, Phone, Calendar, IdCard, Stethoscope, Building2, Award } from 'lucide-react';
+import { getCdnUrl } from '@/lib/cdn';
 
 interface ProfileFormProps {
   profile: UserProfile | DoctorProfile;
@@ -25,7 +26,7 @@ interface ProfileFormProps {
 export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
   const [profileImageKey, setProfileImageKey] = useState<string | null>(null);
   const { updateProfile, isUpdating } = useUpdateProfile();
-  
+  const userImageUrl = getCdnUrl(profile?.profileImage ?? '');
   const isDoctor = profile.role === 'DOCTOR';
   const doctorProfile = isDoctor ? (profile as DoctorProfile) : null;
 
@@ -93,7 +94,7 @@ export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
         </CardHeader>
         <CardContent>
           <ImageUploadPreview
-            defaultValue={profile.profileImage}
+            defaultValue={userImageUrl}
             onChange={setProfileImageKey}
             disabled={isUpdating}
           />

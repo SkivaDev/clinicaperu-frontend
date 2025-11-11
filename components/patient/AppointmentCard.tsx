@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { format, isPast, differenceInHours } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { getCdnUrl } from '@/lib/cdn';
 
 interface AppointmentCardProps {
   appointment: Appointment;
@@ -42,6 +43,9 @@ export function AppointmentCard({
 
   // Solo permitir cancelar/reprogramar si está PENDING o CONFIRMED
   const isModifiable = (appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && canModify && !isAppointmentPast;
+
+  // Generar URL de la imagen del doctor
+  const doctorImageUrl = getCdnUrl(appointment.doctor?.user?.profileImage ?? '');
 
   const getStatusBadge = (status: string) => {
     const statusConfig = {
@@ -75,7 +79,7 @@ export function AppointmentCard({
             <div className="flex-shrink-0">
               {appointment.doctor?.user?.profileImage ? (
                 <img
-                  src={appointment.doctor.user.profileImage}
+                  src={doctorImageUrl}
                   alt={`Dr. ${appointment.doctor.user.firstName} ${appointment.doctor.user.lastName}`}
                   className="w-14 h-14 rounded-full object-cover shadow-lg"
                 />

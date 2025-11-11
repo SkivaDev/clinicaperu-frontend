@@ -8,7 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PaymentCard } from '@/components/payment';
 import { usePaymentHistory } from '@/hooks/usePaymentHistory';
 import { useRequestRefund } from '@/hooks/useRequestRefund';
-import { PaymentStatus } from '@/types/payment';
+import { Payment, PaymentStatus } from '@/types/payment';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { refundRequestSchema, RefundRequestFormData } from '@/lib/validations/payment';
 import { useForm } from 'react-hook-form';
@@ -181,7 +181,7 @@ export default function PaymentsPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {payments.map((payment) => (
+            {payments.map((payment: Payment) => (
               <PaymentCard
                 key={payment.id}
                 payment={payment}
