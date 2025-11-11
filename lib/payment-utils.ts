@@ -27,12 +27,23 @@ export function detectCardBrand(cardNumber: string): string {
 
 /**
  * Formatea monto en moneda peruana
+ * @param amount - El monto a formatear (debe ser un número)
+ * @param currency - Código de moneda (por defecto: "PEN")
  */
 export function formatCurrency(amount: number, currency: string = "PEN"): string {
-  if (currency === "PEN") {
-    return `S/ ${amount.toFixed(2)}`;
+  // Verificar que sea un número válido
+  if (typeof amount !== 'number' || isNaN(amount)) {
+    console.warn('Se esperaba un número en formatCurrency, se recibió:', amount);
+    return currency === "PEN" ? 'S/ 0.00' : `${currency} 0.00`;
   }
-  return `${currency} ${amount.toFixed(2)}`;
+  
+  // Formatear con 2 decimales y separadores de miles
+  const formattedAmount = amount.toLocaleString('es-PE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+  
+  return currency === "PEN" ? `S/ ${formattedAmount}` : `${currency} ${formattedAmount}`;
 }
 
 /**

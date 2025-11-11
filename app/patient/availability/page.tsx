@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { 
   Calendar, 
   Clock, 
@@ -24,29 +24,24 @@ import { SpecialtyCard } from '@/components/availability/SpecialtyCard';
 import { DoctorCard } from '@/components/availability/DoctorCard';
 import { NextAvailableList } from '@/components/availability/NextAvailableList';
 import { FiltersBar, Filters } from '@/components/availability/FiltersBar';
-import { useAuth } from '@/hooks/useAuth';
-import { useCalendar } from '@/hooks/useCalendar';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
-import { usePublicDoctors } from '@/hooks/public/usePublicDoctors';
-import { usePublicSpecialties } from '@/hooks/public/usePublicSpecialties';
-import { useDebounce } from '@/hooks/useDebounce';
+import { usePatientAvailability } from '@/hooks/public/usePatientAvailability';
 import { useAvailabilityFilters } from '@/hooks/useAvailabilityFilters';
 import { useUrlSync } from '@/hooks/useUrlSync';
-import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/types/calendar';
-import { format, parseISO, startOfDay, endOfDay, setHours } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/types/calendar';
+import { CalendarViewMode } from '@/types/availability';
+import { parseISO } from 'date-fns';
 
 type ViewMode = 'specialty' | 'doctor' | 'next-available' | 'calendar';
 
 export default function PatientAvailabilityPage() {
   const router = useRouter();
-  const { user } = useAuth();
   
   // ✅ Single source of truth: Filtros desde URL
   const urlFilters = useAvailabilityFilters();
   const { updateFilters, clearFilters: clearUrlFilters } = useUrlSync('/patient/availability');
   
-  // Estados de UI (no relacionados con filtros)
+  // Estados de UI
   const [viewMode, setViewMode] = useState<ViewMode>(
     urlFilters.doctorId ? 'calendar' : 'specialty'
   );
@@ -62,117 +57,91 @@ export default function PatientAvailabilityPage() {
     currency: string;
     expiresAt: string;
     doctor: { firstName: string; lastName: string; specialty: string };
-    slot?: { startAt: string }; // Hacer slot opcional
+    slot?: { startAt: string };
   } | null>(null);
   
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  const [currentView, setCurrentView] = useState<CalendarViewMode>(CalendarViewMode.WEEK);
   
-  // Adaptar filtros para FiltersBar (componente existente)
-  const filtersForBar: Filters = {
-    specialtyId: urlFilters.specialtyId || '',
-    search: urlFilters.search || '',
-    priceRange: [0, 1000], // No está en URL aún, mantener default
-    timeOfDay: urlFilters.timeOfDay || 'all',
-    date: urlFilters.date || '',
-  };
-
-  // Aplicar debounce al filtro de búsqueda (500ms) - solo para UI
-  const debouncedSearch = useDebounce(urlFilters.search || '', 500);
-  
-  // Sincronizar viewMode cuando cambia doctorId en URL
-  useEffect(() => {
-    if (urlFilters.doctorId && viewMode !== 'calendar') {
-      setViewMode('calendar');
-      // Scroll al calendario cuando viene de otra página
-      setTimeout(() => {
-        document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
-      }, 500);
-    } else if (!urlFilters.doctorId && viewMode === 'calendar' && !urlFilters.specialtyId) {
-      // Si se limpia el doctor y no hay especialidad, volver a vista inicial
-      setViewMode('specialty');
-    }
-  }, [urlFilters.doctorId, urlFilters.specialtyId, viewMode]);
-
-  // ✅ Fetch data con filtros de backend desde URL
-  const { specialties, isLoading: loadingSpecialties } = usePublicSpecialties();
-  
-  const { doctors, isLoading: loadingDoctors } = usePublicDoctors({
-    specialtyId: urlFilters.specialtyId || undefined,
-    search: debouncedSearch || undefined, // Debounce para reducir llamadas
-  });
-  
-  // Debug logging
-  console.log('🔍 Availability Debug:', {
-    doctorsCount: doctors.length,
-    specialtiesCount: specialties.length,
-    urlFilters,
-    loadingDoctors,
-    loadingSpecialties,
+  // ✅ Un solo hook inteligente que maneja ambos modos
+  const { 
+    // Modo dashboard general
+    specialties, 
+    doctors, 
+    stats,
+    // Modo calendario (cuando hay doctorId)
+    doctor: selectedDoctor,
+    slots: calendarSlots,
+    dateRange,
+    // Estados
+    isLoading,
+    isError,
+    refetch
+  } = usePatientAvailability({
+    // Filtros dashboard general
+    specialtyId: urlFilters.specialtyId,
+    clinicId: urlFilters.clinicId,
+    // Filtros modo calendario (solo cuando hay doctorId)
+    ...(urlFilters.doctorId && {
+      doctorId: urlFilters.doctorId,
+      view: currentView,
+      startDate: currentDate.toISOString(),
+    }),
   });
 
-  const { data: calendarData, isLoading: loadingCalendar, isError, refetch } = useCalendar({
-    scope: CalendarScope.PATIENT,
-    view: currentView,
-    start: currentDate,
-    includeUnavailable: false,
-    doctorId: urlFilters.doctorId, // ✅ Filtro desde URL
-  });
+  console.log("mis doctores", doctors)
 
   // Mutations
-  const { bookAppointment, isBooking, cancelAppointment, isCancelling } = useAppointmentMutations();
+  const { bookAppointment, isBooking, cancelAppointment } = useAppointmentMutations();
 
-  // Filtrar solo slots FREE y futuros
-  const freeSlots = useMemo(() => {
-    if (!calendarData?.slots) return [];
+  // ✅ Convertir slots del dashboard a CalendarSlot para el calendario
+  const calendarSlotsFormatted = useMemo(() => {
+    if (!calendarSlots || calendarSlots.length === 0 || !selectedDoctor) return [];
+    
     const now = new Date();
     
-    return calendarData.slots.filter(slot => {
-      // Solo slots FREE
-      if (slot.status !== SlotStatus.FREE) return false;
-      
-      // Solo slots futuros (startAt >= ahora)
-      try {
-        const slotDate = parseISO(slot.startAt);
-        return slotDate >= now;
-      } catch (error) {
-        console.error('Error parsing slot date:', slot.startAt);
-        return false;
-      }
-    });
-  }, [calendarData?.slots]);
+    return calendarSlots
+      .filter(slot => {
+        try {
+          const slotDate = parseISO(slot.startAt);
+          return slotDate >= now;
+        } catch (error) {
+          console.error('Error parsing slot date:', slot.startAt);
+          return false;
+        }
+      })
+      .map(slot => ({
+        id: slot.id,
+        type: 'slot' as const,
+        startAt: slot.startAt,
+        endAt: slot.endAt,
+        status: SlotStatus.FREE,
+        isActive: true,
+        doctor: {
+          id: selectedDoctor.id,
+          cmp: selectedDoctor.cmp,
+          user: selectedDoctor.user,
+        },
+        specialty: selectedDoctor.specialty,
+        clinic: selectedDoctor.clinic,
+        schedule: {
+          id: '',
+          doctorId: selectedDoctor.id,
+          dayOfWeek: 0,
+          startTime: '',
+          endTime: '',
+          slotDuration: 30,
+          isActive: true,
+        },
+      } as CalendarSlot));
+  }, [calendarSlots, selectedDoctor]);
 
-  console.log(calendarData);
-
-  // ✅ Filtrar slots por filtros avanzados
-  // Backend ya filtró por doctorId, aquí solo filtramos UI (timeOfDay, date, search)
+  // ✅ Filtrar slots por filtros UI (timeOfDay, date)
   const filteredSlots = useMemo(() => {
-    let slots = [...freeSlots];
+    let slots = [...calendarSlotsFormatted];
 
-    // Backend ya filtró por doctorId, pero validamos por seguridad
-    if (urlFilters.doctorId) {
-      slots = slots.filter(slot => slot.doctor.id === urlFilters.doctorId);
-    }
-
-    // Filtro por especialidad (puede estar en backend, pero validamos aquí también)
-    if (urlFilters.specialtyId) {
-      const selectedSpecialty = specialties.find(s => s.id === urlFilters.specialtyId);
-      if (selectedSpecialty) {
-        slots = slots.filter(slot => slot.specialty?.name === selectedSpecialty.name);
-      }
-    }
-
-    // ✅ Filtro frontend: Búsqueda de doctor (solo UI, no afecta API)
-    if (debouncedSearch) {
-      const searchLower = debouncedSearch.toLowerCase();
-      slots = slots.filter(slot => {
-        const fullName = `${slot.doctor.user.firstName} ${slot.doctor.user.lastName}`.toLowerCase();
-        return fullName.includes(searchLower);
-      });
-    }
-
-    // ✅ Filtro frontend: Horario del día (solo UI)
+    // Filtro frontend: Horario del día
     if (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') {
       slots = slots.filter(slot => {
         try {
@@ -187,7 +156,7 @@ export default function PatientAvailabilityPage() {
       });
     }
 
-    // ✅ Filtro frontend: Fecha específica (solo UI)
+    // Filtro frontend: Fecha específica
     if (urlFilters.date) {
       slots = slots.filter(slot => {
         try {
@@ -201,139 +170,73 @@ export default function PatientAvailabilityPage() {
     }
 
     return slots;
-  }, [freeSlots, urlFilters.doctorId, urlFilters.specialtyId, urlFilters.timeOfDay, urlFilters.date, debouncedSearch, specialties]);
+  }, [calendarSlotsFormatted, urlFilters.timeOfDay, urlFilters.date]);
 
-  // Agrupar slots por doctor para mostrar "próximo disponible"
-  const doctorsWithNextSlot = useMemo(() => {
-    const doctorMap = new Map<string, { doctor: typeof doctors[0] | null, nextSlot: CalendarSlot }>();
-    
-    // Ordenar slots por fecha
-    const sortedSlots = [...filteredSlots].sort((a, b) => 
-      new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
-    );
-
-    console.log('👥 Grouping slots by doctor:', {
-      totalSlots: sortedSlots.length,
-      totalDoctors: doctors.length,
-      slotDoctorIds: [...new Set(sortedSlots.map(s => s.doctor.id))],
-      publicDoctorIds: doctors.map(d => d.id),
-    });
-
-    // Primero, agrupar todos los slots por doctor
-    sortedSlots.forEach(slot => {
-      if (!doctorMap.has(slot.doctor.id)) {
-        // Buscar el doctor en la lista de doctores públicos
-        const publicDoctor = doctors.find(d => d.id === slot.doctor.id);
-        
-        if (publicDoctor) {
-          // Si encontramos el doctor en la API pública, usarlo
-          doctorMap.set(slot.doctor.id, { doctor: publicDoctor, nextSlot: slot });
-        } else {
-          // Si NO está en la API pública, crear un doctor sintético desde los datos del slot
-          // Esto puede pasar si el doctor está inactivo pero tiene slots creados
-          const syntheticDoctor: typeof doctors[0] = {
-            id: slot.doctor.id,
-            cmp: slot.doctor.cmp,
-            yearsOfExperience: null,
-            consultationPrice: null,
-            attendedPatients: 0,
-            rating: 0,
-            user: {
-              firstName: slot.doctor.user.firstName,
-              lastName: slot.doctor.user.lastName,
-              profileImage: null,
-              gender: 'MALE' as const, // Default, no lo tenemos del slot
-            },
-            specialty: slot.specialty,
-            clinic: {
-              ...slot.clinic,
-              address: '', // No lo tenemos del slot, usamos vacío
-            },
-          };
-          
-          console.warn('⚠️ Creating synthetic doctor from slot (doctor not in public API):', {
-            doctorId: slot.doctor.id,
-            doctorName: `${slot.doctor.user.firstName} ${slot.doctor.user.lastName}`,
-            reason: 'Doctor might be inactive or filtered out',
-          });
-          
-          doctorMap.set(slot.doctor.id, { doctor: syntheticDoctor, nextSlot: slot });
-        }
-      }
-    });
-
-    const result = Array.from(doctorMap.values()).filter(item => item.doctor !== null);
-    console.log('👥 Final doctors with slots:', result.length);
-    return result as { doctor: typeof doctors[0]; nextSlot: CalendarSlot }[];
-  }, [filteredSlots, doctors]);
-
-  // Contar slots por especialidad
-  const specialtyStats = useMemo(() => {
-    const stats = new Map<string, { count: number; nextSlot: CalendarSlot | null }>();
-    
-    const sortedSlots = [...filteredSlots].sort((a, b) => 
-      new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
-    );
-    
-    console.log('📊 Calculating specialty stats:', {
-      totalSlots: sortedSlots.length,
-      totalSpecialties: specialties.length,
-      sampleSlot: sortedSlots[0]?.specialty,
-      sampleSpecialty: specialties[0],
-    });
-    
-    sortedSlots.forEach(slot => {
-      // Buscar la especialidad por nombre para obtener el ID
-      const specialty = specialties.find(s => s.name === slot.specialty.name);
-      if (specialty) {
-        const specialtyId = specialty.id;
-        const current = stats.get(specialtyId) || { count: 0, nextSlot: null };
-        stats.set(specialtyId, {
-          count: current.count + 1,
-          nextSlot: current.nextSlot || slot,
-        });
-      } else {
-        console.warn('⚠️ Specialty not found for slot:', {
-          slotSpecialtyName: slot.specialty.name,
-          availableSpecialties: specialties.map(s => s.name),
-        });
-      }
-    });
-
-    console.log('📊 Specialty stats calculated:', stats.size, 'specialties');
-    return stats;
-  }, [filteredSlots, specialties]);
-
-  // Próximos 10 slots disponibles
+  // ✅ Próximos 10 slots disponibles (para vista "next-available")
   const nextAvailableSlots = useMemo(() => {
-    return [...filteredSlots]
+    // Si estamos en vista de calendario, usar esos slots
+    if (urlFilters.doctorId && filteredSlots.length > 0) {
+      return [...filteredSlots]
+        .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
+        .slice(0, 10);
+    }
+    
+    // Si no, crear slots sintéticos desde los doctores del dashboard
+    const syntheticSlots: CalendarSlot[] = [];
+    doctors.forEach(doctor => {
+      doctor.nextAvailableSlots.forEach(slot => {
+        syntheticSlots.push({
+          id: slot.id,
+          type: 'slot',
+          startAt: slot.startAt,
+          endAt: slot.endAt,
+          status: SlotStatus.FREE,
+          isActive: true,
+          doctor: {
+            id: doctor.id,
+            cmp: doctor.cmp,
+            user: doctor.user,
+          },
+          specialty: doctor.specialty,
+          clinic: doctor.clinic,
+          schedule: {
+            id: '',
+            doctorId: doctor.id,
+            dayOfWeek: 0,
+            startTime: '',
+            endTime: '',
+            slotDuration: 30,
+            isActive: true,
+          },
+        });
+      });
+    });
+    
+    return syntheticSlots
       .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
       .slice(0, 10);
-  }, [filteredSlots]);
+  }, [doctors, filteredSlots, urlFilters.doctorId]);
 
-  // Estadísticas
-  const stats = useMemo(() => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
+  // Sincronizar viewMode cuando cambia doctorId en URL
+  useEffect(() => {
+    if (urlFilters.doctorId && viewMode !== 'calendar') {
+      setViewMode('calendar');
+      setTimeout(() => {
+        document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
+      }, 500);
+    } else if (!urlFilters.doctorId && viewMode === 'calendar' && !urlFilters.specialtyId) {
+      setViewMode('specialty');
+    }
+  }, [urlFilters.doctorId, urlFilters.specialtyId, viewMode]);
 
-    const todayAvailable = filteredSlots.filter(slot => {
-      const slotDate = new Date(slot.startAt);
-      return slotDate >= today && slotDate < tomorrow;
-    }).length;
-
-    const uniqueDoctors = new Set(filteredSlots.map(slot => slot.doctor.id));
-
-    const result = {
-      totalAvailable: filteredSlots.length,
-      todayAvailable,
-      doctorsAvailable: uniqueDoctors.size,
-    };
-    
-    console.log('📈 Stats calculated:', result);
-    return result;
-  }, [filteredSlots]);
+  // Adaptar filtros para FiltersBar
+  const filtersForBar: Filters = {
+    specialtyId: urlFilters.specialtyId || '',
+    search: urlFilters.search || '',
+    priceRange: [0, 1000],
+    timeOfDay: urlFilters.timeOfDay || 'all',
+    date: urlFilters.date || '',
+  };
 
   // Handlers
   const handleSlotClick = (slot: CalendarSlot) => {
@@ -351,20 +254,17 @@ export default function PatientAvailabilityPage() {
       onSuccess: (data: any) => {
         setBookingModalOpen(false);
         
-        // HU-030: Si el pago es con tarjeta, abrir modal de checkout
         if (formData.paymentMethod === 'SIMULATED_CARD' && data.payment.status === 'PENDING') {
-          console.log('Datos de checkout:', data); // Debug
           setCheckoutData({
             paymentId: data.paymentId,
             amount: data.payment.amount,
             currency: data.payment.currency,
             expiresAt: data.payment.expiresAt,
             doctor: data.doctor,
-            slot: data.slot || selectedSlot, // Fallback al slot original
+            slot: data.slot || selectedSlot,
           });
           setCheckoutModalOpen(true);
         } else if (formData.paymentMethod === 'CASH_AT_CLINIC') {
-          // Pago en efectivo: redirigir a citas
           setTimeout(() => {
             router.push('/patient/appointments');
           }, 2000);
@@ -383,7 +283,7 @@ export default function PatientAvailabilityPage() {
   const handleSpecialtySelect = (specialtyId: string) => {
     updateFilters({ 
       specialtyId, 
-      doctorId: null // Limpiar doctor si había uno seleccionado
+      doctorId: null
     });
     setViewMode('doctor');
   };
@@ -391,32 +291,73 @@ export default function PatientAvailabilityPage() {
   const handleDoctorViewSchedule = (doctorId: string) => {
     updateFilters({ 
       doctorId, 
-      specialtyId: null, // Limpiar especialidad
-      search: null // Limpiar búsqueda
+      specialtyId: null,
+      search: null
     });
     setViewMode('calendar');
-    // Scroll al calendario
     setTimeout(() => {
       document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
 
   const handleBookNow = (doctorId: string, slotId: string) => {
-    const slot = filteredSlots.find(s => s.id === slotId);
+    // Buscar el slot en los datos del dashboard o del calendario
+    let slot: CalendarSlot | undefined;
+    
+    if (filteredSlots.length > 0) {
+      slot = filteredSlots.find(s => s.id === slotId);
+    } else {
+      // Crear slot sintético desde los datos del dashboard
+      const doctor = doctors.find(d => d.id === doctorId);
+      const slotData = doctor?.nextAvailableSlots.find(s => s.id === slotId);
+      
+      if (doctor && slotData) {
+        slot = {
+          id: slotData.id,
+          type: 'slot',
+          startAt: slotData.startAt,
+          endAt: slotData.endAt,
+          status: SlotStatus.FREE,
+          isActive: true,
+          doctor: {
+            id: doctor.id,
+            cmp: doctor.cmp,
+            user: doctor.user,
+          },
+          specialty: doctor.specialty,
+          clinic: doctor.clinic,
+          schedule: {
+            id: '',
+            doctorId: doctor.id,
+            dayOfWeek: 0,
+            startTime: '',
+            endTime: '',
+            slotDuration: 30,
+            isActive: true,
+          },
+        };
+      }
+    }
+    
     if (slot) {
       handleSlotClick(slot);
     }
   };
 
-  // Callbacks para cuando cambian la vista o fecha en el calendario
   const handleViewChange = (view: CalendarViewEnum) => {
-    setCurrentView(view);
-    refetch();
+    // Mapear CalendarViewEnum a CalendarViewMode
+    const viewMap: Record<CalendarViewEnum, CalendarViewMode> = {
+      [CalendarViewEnum.DAY]: CalendarViewMode.DAY,
+      [CalendarViewEnum.WEEK]: CalendarViewMode.WEEK,
+      [CalendarViewEnum.MONTH]: CalendarViewMode.MONTH,
+    };
+    setCurrentView(viewMap[view]);
+    // El refetch se hará automáticamente por el cambio en las dependencias del hook
   };
 
   const handleDateChange = (date: Date) => {
     setCurrentDate(date);
-    refetch();
+    // El refetch se hará automáticamente por el cambio en las dependencias del hook
   };
 
   const handleClearFilters = () => {
@@ -424,7 +365,6 @@ export default function PatientAvailabilityPage() {
     setViewMode('specialty');
   };
   
-  // Handler para cambios de filtros desde FiltersBar
   const handleFiltersChange = (newFilters: Filters) => {
     updateFilters({
       specialtyId: newFilters.specialtyId || null,
@@ -435,7 +375,7 @@ export default function PatientAvailabilityPage() {
   };
 
   // Loading
-  if (loadingSpecialties || loadingDoctors || loadingCalendar) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center animate-fade-in">
@@ -463,7 +403,14 @@ export default function PatientAvailabilityPage() {
     <div className="space-y-6 bg-background text-foreground">
       {/* Hero Section */}
       <SearchHero
-        specialties={specialties}
+        specialties={specialties.map(s => ({ 
+          id: s.id, 
+          name: s.name, 
+          description: s.description, 
+          isActive: true, 
+          createdAt: new Date().toISOString(), 
+          updatedAt: new Date().toISOString() 
+        }))}
         onSelectSpecialty={handleSpecialtySelect}
         selectedSpecialtyId={urlFilters.specialtyId}
       />
@@ -475,8 +422,8 @@ export default function PatientAvailabilityPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Slots Disponibles</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">{stats.totalAvailable}</p>
-                <p className="text-xs text-muted-foreground mt-2">Esta semana</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalAvailableSlots || 0}</p>
+                <p className="text-xs text-muted-foreground mt-2">Próximos 7 días</p>
               </div>
               <div className="p-3 bg-success/10 rounded-lg">
                 <CheckCircle className="w-8 h-8 text-success" />
@@ -489,12 +436,12 @@ export default function PatientAvailabilityPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Disponibles Hoy</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">{stats.todayAvailable}</p>
-                <p className="text-xs text-muted-foreground mt-2">Horarios libres</p>
+                <p className="text-sm font-medium text-muted-foreground">Doctores Disponibles</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.availableDoctors || 0}</p>
+                <p className="text-xs text-muted-foreground mt-2">Con horarios libres</p>
               </div>
               <div className="p-3 bg-info/10 rounded-lg">
-                <Clock className="w-8 h-8 text-info" />
+                <Users className="w-8 h-8 text-info" />
               </div>
             </div>
           </CardContent>
@@ -504,12 +451,12 @@ export default function PatientAvailabilityPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Doctores Disponibles</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">{stats.doctorsAvailable}</p>
-                <p className="text-xs text-muted-foreground mt-2">Con horarios libres</p>
+                <p className="text-sm font-medium text-muted-foreground">Especialidades</p>
+                <p className="text-3xl font-bold text-card-foreground mt-2">{specialties.length}</p>
+                <p className="text-xs text-muted-foreground mt-2">Disponibles</p>
               </div>
               <div className="p-3 bg-primary/10 rounded-lg">
-                <Users className="w-8 h-8 text-primary" />
+                <TrendingUp className="w-8 h-8 text-primary" />
               </div>
             </div>
           </CardContent>
@@ -518,7 +465,14 @@ export default function PatientAvailabilityPage() {
 
       {/* Filtros */}
       <FiltersBar
-        specialties={specialties}
+        specialties={specialties.map(s => ({ 
+          id: s.id, 
+          name: s.name, 
+          description: s.description, 
+          isActive: true, 
+          createdAt: new Date().toISOString(), 
+          updatedAt: new Date().toISOString() 
+        }))}
         filters={filtersForBar}
         onFiltersChange={handleFiltersChange}
         onClear={handleClearFilters}
@@ -538,8 +492,10 @@ export default function PatientAvailabilityPage() {
                   <p className="text-sm font-medium text-card-foreground">
                     Viendo horarios de:{' '}
                     <span className="text-primary font-semibold">
-                      Dr. {doctors.find(d => d.id === urlFilters.doctorId)?.user.firstName}{' '}
-                      {doctors.find(d => d.id === urlFilters.doctorId)?.user.lastName}
+                      Dr. {selectedDoctor?.user.firstName}{' '}
+                      {selectedDoctor?.user.lastName}
+                      {/* Dr. {doctors.find(d => d.id === urlFilters.doctorId)?.user.firstName}{' '} */}
+                      {/* {doctors.find(d => d.id === urlFilters.doctorId)?.user.lastName} */}
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -615,25 +571,22 @@ export default function PatientAvailabilityPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {specialties.map((specialty) => {
-                    const stats = specialtyStats.get(specialty.id);
-                    return (
-                      <SpecialtyCard
-                        key={specialty.id}
-                        specialty={specialty}
-                        doctorCount={stats?.count || 0}
-                        nextAvailableSlot={stats?.nextSlot?.startAt}
-                        onSelect={handleSpecialtySelect}
-                      />
-                    );
-                  })}
+                  {specialties.map((specialty) => (
+                    <SpecialtyCard
+                      key={specialty.id}
+                      specialty={{ ...specialty, isActive: true, createdAt: '', updatedAt: '' }}
+                      doctorCount={specialty.availableDoctors}
+                      nextAvailableSlot={undefined}
+                      onSelect={handleSpecialtySelect}
+                    />
+                  ))}
                 </div>
               )}
             </TabsContent>
 
             {/* Vista por Doctor */}
             <TabsContent value="doctor" className="space-y-4">
-              {doctorsWithNextSlot.length === 0 ? (
+              {doctors.length === 0 ? (
                 <div className="text-center py-12">
                   <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-lg font-semibold text-card-foreground">
@@ -647,15 +600,56 @@ export default function PatientAvailabilityPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {doctorsWithNextSlot.map(({ doctor, nextSlot }) => (
-                    <DoctorCard
-                      key={doctor.id}
-                      doctor={doctor}
-                      nextAvailableSlot={nextSlot}
-                      onViewSchedule={handleDoctorViewSchedule}
-                      onBookNow={handleBookNow}
-                    />
-                  ))}
+                  {doctors.map((doctor) => {
+                    const nextSlot = doctor.nextAvailableSlots[0];
+                    const syntheticSlot: CalendarSlot | undefined = nextSlot ? {
+                      id: nextSlot.id,
+                      type: 'slot',
+                      startAt: nextSlot.startAt,
+                      endAt: nextSlot.endAt,
+                      status: SlotStatus.FREE,
+                      isActive: true,
+                      doctor: {
+                        id: doctor.id,
+                        cmp: doctor.cmp,
+                        user: doctor.user,
+                      },
+                      specialty: doctor.specialty,
+                      clinic: doctor.clinic,
+                      schedule: {
+                        id: '',
+                        doctorId: doctor.id,
+                        dayOfWeek: 0,
+                        startTime: '',
+                        endTime: '',
+                        slotDuration: 30,
+                        isActive: true,
+                      },
+                    } : undefined;
+
+                    return (
+                      <DoctorCard
+                        key={doctor.id}
+                        doctor={{
+                          ...doctor,
+                          yearsOfExperience: null,
+                          attendedPatients: 0,
+                          user: {
+                            ...doctor.user,
+                            gender: 'MALE' as const,
+                          },
+                          specialty: doctor.specialty,
+                          clinic: {
+                            ...doctor.clinic,
+                            address: '',
+                          },
+                        }}
+                        nextAvailableSlot={syntheticSlot}
+                        onViewSchedule={handleDoctorViewSchedule}
+                        onBookNow={handleBookNow}
+                      />
+                    );
+                  })}
                 </div>
               )}
             </TabsContent>
@@ -665,7 +659,7 @@ export default function PatientAvailabilityPage() {
               <NextAvailableList
                 slots={nextAvailableSlots}
                 onBookSlot={handleSlotClick}
-                isLoading={loadingCalendar}
+                isLoading={isLoading}
               />
             </TabsContent>
 
@@ -676,7 +670,7 @@ export default function PatientAvailabilityPage() {
                   slots={filteredSlots}
                   onSelectSlot={handleSlotClick}
                   onSelectAppointment={handleAppointmentClick}
-                  isLoading={loadingCalendar}
+                  isLoading={isLoading}
                   showNavigation={true}
                   onViewChange={handleViewChange}
                   onDateChange={handleDateChange}

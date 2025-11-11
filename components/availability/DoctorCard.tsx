@@ -16,6 +16,7 @@ import { PublicDoctor } from "@/types/doctor";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import Image from "next/image";
+import { useState, useMemo } from "react";
 
 interface DoctorCardProps {
   doctor: PublicDoctor;
@@ -36,6 +37,22 @@ export function DoctorCard({
 }: DoctorCardProps) {
   const fullName = `Dr. ${doctor.user.firstName} ${doctor.user.lastName}`;
   const hasAvailableSlot = !!nextAvailableSlot;
+
+  // Construye una URL de imagen válida o retorna null si no es válida
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+  const [imageError, setImageError] = useState(false);
+
+  const imageSrc = useMemo(() => {
+    if (!doctor.user.profileImage) return null;
+    const raw = doctor.user.profileImage.trim();
+    if (!raw) return null;
+    // Ya es absoluta o raíz del sitio
+    if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("/")) {
+      return raw;
+    }
+    // Si es ruta relativa tipo "uploads/..." la normalizamos con la base del backend
+    return `${API_BASE_URL}/${raw.replace(/^\.?\//, "")}`;
+  }, [doctor.user.profileImage, API_BASE_URL]);
 
   const formatNextSlot = () => {
     if (!nextAvailableSlot) return null;
@@ -62,12 +79,14 @@ export function DoctorCard({
         <div className="flex items-start gap-4">
           {/* Avatar */}
           <div className="relative">
-            {doctor.user.profileImage ? (
+            {imageSrc && !imageError ? (
               <Image
-                src={doctor.user.profileImage}
+                src={imageSrc}
                 alt={fullName}
                 width={80}
                 height={80}
+                unoptimized
+                onError={() => setImageError(true)}
                 className="rounded-lg object-cover"
               />
             ) : (

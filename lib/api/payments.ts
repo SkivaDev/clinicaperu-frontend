@@ -1,3 +1,4 @@
+import { ApiResponse } from "@/types/api.types";
 import { apiClient } from "../api";
 import {
   Payment,
@@ -10,12 +11,12 @@ import {
   MarkCashPaidRequest,
 } from "@/types/payment";
 
-// ApiResponse type used by backend
-interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-}
+// // ApiResponse type used by backend
+// interface ApiResponse<T> {
+//   statusCode: number;
+//   message: string;
+//   data: T;
+// }
 
 /**
  * API client para operaciones de pagos (HU-030)
@@ -49,10 +50,10 @@ export const paymentsApi = {
     if (query.dateFrom) params.append("dateFrom", query.dateFrom);
     if (query.dateTo) params.append("dateTo", query.dateTo);
 
-    const response = await apiClient.get<ApiResponse<PaymentHistoryResponse>>(
+    const response = await apiClient.get<ApiResponse<Payment[]>>(
       `/payments/history?${params.toString()}`
     );
-    return response.data.data;
+    return response.data;
   },
 
   /**

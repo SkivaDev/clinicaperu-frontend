@@ -17,7 +17,7 @@ export const usePaymentHistory = (query: PaymentHistoryQuery = {}) => {
 
   return {
     payments: paymentHistoryQuery.data?.data || [],
-    pagination: paymentHistoryQuery.data?.pagination,
+    pagination: paymentHistoryQuery.data?.meta,
     isLoading: paymentHistoryQuery.isLoading,
     isError: paymentHistoryQuery.isError,
     error: paymentHistoryQuery.error,

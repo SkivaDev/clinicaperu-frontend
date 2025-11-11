@@ -30,6 +30,8 @@ export default function PaymentsPage() {
     status: statusFilter,
   });
 
+  console.log("mis pagos", payments)
+
   const { requestRefund, isRequesting } = useRequestRefund();
 
   const {

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 export interface AvailabilityFilters {
   doctorId?: string;
   specialtyId?: string;
+  clinicId?: string;
   search?: string;
   timeOfDay?: 'all' | 'morning' | 'afternoon' | 'evening';
   date?: string;
@@ -20,6 +21,7 @@ export function useAvailabilityFilters(): AvailabilityFilters {
   const filters = useMemo<AvailabilityFilters>(() => ({
     doctorId: searchParams.get('doctorId') || undefined,
     specialtyId: searchParams.get('specialtyId') || undefined,
+    clinicId: searchParams.get('clinicId') || undefined,
     search: searchParams.get('search') || undefined,
     timeOfDay: (searchParams.get('timeOfDay') as AvailabilityFilters['timeOfDay']) || 'all',
     date: searchParams.get('date') || undefined,

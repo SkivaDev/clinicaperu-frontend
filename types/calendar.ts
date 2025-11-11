@@ -31,11 +31,12 @@ export interface AppointmentInfo {
 
 export interface CalendarSlot {
   id: string;
-  type: string;
+  type?: string; // Opcional para slots sintéticos
   startAt: string; // ISO string from API
   endAt: string;   // ISO string from API
   status: SlotStatus;
   holdExpiresAt?: string;
+  isActive?: boolean; // Opcional para slots sintéticos
 
   doctor: {
     id: string;
@@ -52,6 +53,16 @@ export interface CalendarSlot {
   clinic: {
     id: string;
     name: string;
+  };
+
+  schedule?: {
+    id: string;
+    doctorId: string;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    slotDuration: number;
+    isActive: boolean;
   };
 
   appointment?: AppointmentInfo;

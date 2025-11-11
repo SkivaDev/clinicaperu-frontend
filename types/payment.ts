@@ -91,14 +91,14 @@ export interface PaymentHistoryQuery {
   dateTo?: string;
 }
 
-export interface PaymentHistoryResponse {
-  data: Payment[];
-  pagination: {
-    total: number;
-    page: number;
-    totalPages: number;
-  };
-}
+// export interface PaymentHistoryResponse {
+//   data: Payment[];
+//   pagination: {
+//     total: number;
+//     page: number;
+//     totalPages: number;
+//   };
+// }
 
 export interface RefundPaymentRequest {
   reason: string;

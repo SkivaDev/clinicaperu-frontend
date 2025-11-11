@@ -1,6 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
+
+// Dynamically import confetti with no SSR
+const Confetti = dynamic(() => import('canvas-confetti').then((mod) => mod.default), {
+  ssr: false,
+});
 import { useRouter } from 'next/navigation';
 import { X, CheckCircle2, AlertTriangle, Loader2, Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
@@ -106,15 +112,13 @@ export function CheckoutModal({
 
   // Manejar éxito
   useEffect(() => {
-    if (isSuccess && data) {
-      // Animación de confetti (si está disponible)
-      if (confetti) {
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
-        });
-      }
+    if (isSuccess && data && typeof window !== 'undefined') {
+      // Animación de confetti
+      Confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+      });
 
       setTimeout(() => {
         router.push('/patient/appointments');
