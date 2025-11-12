@@ -30,6 +30,8 @@ export function AppointmentDetailModal({
 }: AppointmentDetailModalProps) {
   const { user } = useAuth();
   
+   console.log("holi slot", slot)
+
   // Detectar si el usuario es doctor o admin
   const isDoctor = user?.role === 'DOCTOR' || user?.role === 'ADMIN';
   

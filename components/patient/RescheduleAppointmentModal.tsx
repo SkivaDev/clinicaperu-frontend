@@ -34,11 +34,19 @@ export function RescheduleAppointmentModal({
     scope: CalendarScope.PATIENT,
     view: CalendarViewEnum.WEEK,
     includeUnavailable: false,
+    start: new Date(Date.now()),
+    // end: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     doctorId: appointment?.doctor?.id,
   });
 
-  // Filter only FREE slots
-  const freeSlots = data?.slots?.filter(slot => slot.status === SlotStatus.FREE) || [];
+  console.log("holi data", new Date(Date.now()))
+
+  // Filter only FREE slots that are in the future
+  const now = new Date();
+  const freeSlots = data?.slots?.filter(slot => 
+    slot.status === SlotStatus.FREE && 
+    new Date(slot.startAt) > now
+  ) || [];
 
   const handleSlotSelect = (slot: CalendarSlot) => {
     setSelectedSlot(slot);

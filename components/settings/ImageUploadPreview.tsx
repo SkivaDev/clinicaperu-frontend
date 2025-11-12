@@ -113,7 +113,7 @@ export function ImageUploadPreview({
     <div className="space-y-4">
       {/* Preview de la imagen */}
       <div className="flex items-center gap-4">
-        {previewUrl ? (
+        {previewUrl && previewUrl !== '/default-profile.png' ? (
           <div className="relative">
             <img
               src={previewUrl}
