@@ -29,6 +29,8 @@ export default function PatientMedicalHistoryPage() {
     recordType,
   });
 
+  console.log("holi records", records)
+
   const handleRecordClick = (record: MedicalRecord) => {
     setSelectedRecord(record);
     setDetailModalOpen(true);

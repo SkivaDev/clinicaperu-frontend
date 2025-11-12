@@ -28,7 +28,9 @@ export const useMyMedicalHistory = (params?: MedicalHistoryQueryParams) => {
       const { data } = await apiClient.get("/medical-records/my-history", {
         params,
       });
-      return data.data;
+
+      console.log("holi data", data)
+      return data;
     },
     staleTime: 5 * 60 * 1000, // 5 minutos
   });
