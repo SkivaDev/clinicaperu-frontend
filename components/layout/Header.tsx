@@ -135,7 +135,7 @@ export default function Header({
                 {user?.profileImage ? (
                   <Image
                     className="h-10 w-10 rounded-full object-cover ring-2 ring-primary/20"
-                    src={user.profileImage}
+                    src={userImageUrl}
                     width={40}
                     height={40}
                     alt="Foto de perfil"

@@ -29,7 +29,7 @@ export const registerSchema = z.object({
 export const createSpecialtySchema = z.object({
   name: z
     .string()
-    .min(2, "El nombre debe tener al menos 2 caracteres")
+    .min(3, "El nombre debe tener al menos 3 caracteres")
     .max(50, "El nombre no puede exceder 50 caracteres")
     .regex(/^[a-zA-ZÀ-ÿ\s]+$/, "El nombre solo puede contener letras y espacios"),
   description: z

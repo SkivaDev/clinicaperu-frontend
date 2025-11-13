@@ -324,14 +324,14 @@ export function CalendarView({
           </div>
           
           <div className="flex items-center gap-2">
-            <Button
+            {/*<Button
               variant={currentCalendarView === CalendarViewEnum.DAY ? "default" : "outline"}
               size="sm"
               onClick={() => handleViewChange(CalendarViewEnum.DAY, Views.DAY)}
               className="min-w-[70px]"
             >
               Día
-            </Button>
+            </Button>*/}
             <Button
               variant={currentCalendarView === CalendarViewEnum.WEEK ? "default" : "outline"}
               size="sm"
@@ -340,14 +340,14 @@ export function CalendarView({
             >
               Semana
             </Button>
-            <Button
+            {/* <Button
               variant={currentCalendarView === CalendarViewEnum.MONTH ? "default" : "outline"}
               size="sm"
               onClick={() => handleViewChange(CalendarViewEnum.MONTH, Views.MONTH)}
               className="min-w-[70px]"
             >
               Mes
-            </Button>
+            </Button> */}
           </div>
         </div>
       )}

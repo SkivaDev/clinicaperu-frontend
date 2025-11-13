@@ -1,9 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { useRouter } from "next/navigation";
-import { CreateSpecialtyRequest, Specialty, UpdateSpecialtyRequest } from "@/types/specialty";
+import {
+  CanDeactivateResponse,
+  CreateSpecialtyRequest,
+  Specialty,
+  UpdateSpecialtyRequest,
+} from "@/types/specialty";
+import { toast } from "sonner";
 
+export interface ApiResponse<T> {
+  statusCode: number;
+  message: string;
+  data: T;
+  error?: string;
+  meta?: ApiMeta;
+  timestamp: string;
+}
 
+export interface ApiMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
 
 export const useSpecialties = () => {
   const queryClient = useQueryClient();
@@ -12,9 +34,9 @@ export const useSpecialties = () => {
   // GET ALL SPECIALTIES
   const specialtiesQuery = useQuery({
     queryKey: ["specialties"],
-    queryFn: async (): Promise<Specialty[]> => {
+    queryFn: async (): Promise<ApiResponse<Specialty[]>> => {
       const response = await apiClient.get("/admin/specialties");
-      return response.data.data;
+      return response.data;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -27,7 +49,7 @@ export const useSpecialties = () => {
     }: {
       id: string;
       data: UpdateSpecialtyRequest;
-    }): Promise<Specialty> => {
+    }): Promise<ApiResponse<Specialty>> => {
       const response = await apiClient.patch(`/admin/specialties/${id}`, data);
       return response.data;
     },
@@ -43,7 +65,9 @@ export const useSpecialties = () => {
 
   // CREATE SPECIALTY
   const createSpecialtyMutation = useMutation({
-    mutationFn: async (data: CreateSpecialtyRequest): Promise<Specialty> => {
+    mutationFn: async (
+      data: CreateSpecialtyRequest
+    ): Promise<ApiResponse<Specialty>> => {
       const response = await apiClient.post("/admin/specialties", data);
       return response.data;
     },
@@ -65,9 +89,36 @@ export const useSpecialties = () => {
     },
   });
 
+// DEACTIVATE SPECIALTY
+const deactivateSpecialtyMutation = useMutation({
+  mutationFn: async (
+    id: string | undefined
+  ): Promise<ApiResponse<{ message: string }>> => {
+    const response = await apiClient.patch(
+      `/admin/specialties/${id}/deactivate`
+    );
+    return response.data;
+  },
+
+  onSuccess: (data) => {
+    queryClient.invalidateQueries({ queryKey: ["specialties"] });
+    toast.success(data.message || "Especialidad desactivada exitosamente");
+  },
+
+  onError: (error: any) => {
+    const message =
+      error?.response?.data?.message ||
+      error?.response?.data?.error ||
+      "Error al desactivar la especialidad";
+
+    toast.error(message);
+  },
+});
+
   return {
     // Queries
-    specialties: specialtiesQuery.data ?? [],
+    specialties: specialtiesQuery.data?.data ?? [],
+    meta: specialtiesQuery.data?.meta,
     isLoading: specialtiesQuery.isLoading,
     isError: specialtiesQuery.isError,
     error: specialtiesQuery.error,
@@ -91,18 +142,40 @@ export const useSpecialties = () => {
     createError: createSpecialtyMutation.error,
     updateError: updateSpecialtyMutation.error,
     deleteError: deleteSpecialtyMutation.error,
+
+    deactivateSpecialty: deactivateSpecialtyMutation.mutate,
+    isDeactivating: deactivateSpecialtyMutation.isPending,
+    deactivateError: deactivateSpecialtyMutation.error,
+    deactivateSuccess: deactivateSpecialtyMutation.isSuccess,
   };
 };
 
 // HOOK SEPARADO para obtener una especialidad por ID
 export const useSpecialty = (id: string | undefined) => {
-    return useQuery({
-      queryKey: ['specialties', id],
-      queryFn: async (): Promise<Specialty> => {
-        const response = await apiClient.get(`/admin/specialties/${id}`);
-        return response.data.data;
-      },
-      enabled: !!id, // Solo se ejecuta si hay un ID
-      staleTime: 5 * 60 * 1000,
-    });
-  };
+  return useQuery({
+    queryKey: ["specialties", id],
+    queryFn: async (): Promise<Specialty> => {
+      const response = await apiClient.get(`/admin/specialties/${id}`);
+      return response.data.data;
+    },
+    enabled: !!id, // Solo se ejecuta si hay un ID
+    staleTime: 5 * 60 * 1000,
+  });
+};
+
+// 🆕 NUEVO HOOK para verificar si se puede desactivar
+export const useCanDeactivate = (id: string | undefined) => {
+  return useQuery({
+    queryKey: ["specialties", id, "can-deactivate"],
+    queryFn: async (): Promise<CanDeactivateResponse> => {
+      const response = await apiClient.get(
+        `/admin/specialties/${id}/can-deactivate`
+      );
+
+      console.log("Can deactivate response:", response.data.data);
+      return response.data.data;
+    },
+    enabled: !!id,
+    staleTime: 1 * 60 * 1000, // 1 minuto (más fresco que otros datos)
+  });
+};

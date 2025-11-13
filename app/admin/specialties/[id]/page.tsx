@@ -1,37 +1,52 @@
-'use client';
+"use client";
 
-import React, { use, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { 
-  ArrowLeft, 
-  Save, 
-  AlertCircle, 
-  CheckCircle, 
+import React, { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  Save,
+  AlertCircle,
+  CheckCircle,
   Stethoscope,
   FileText,
   Users,
   Calendar,
-  History
-} from 'lucide-react';
+  History,
+  XCircle,
+  AlertTriangle,
+  Info,
+} from "lucide-react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSpecialty, useSpecialties } from "@/hooks/useSpecialties";
-import { UpdateSpecialtyPayload, updateSpecialtySchema } from "@/lib/validations";
+import {
+  useSpecialty,
+  useSpecialties,
+  useCanDeactivate,
+} from "@/hooks/useSpecialties";
+import {
+  UpdateSpecialtyPayload,
+  updateSpecialtySchema,
+} from "@/lib/validations";
+import { AxiosError } from "axios";
 
 interface EditSpecialtyPageProps {
   params: Promise<{ id: string }>;
 }
 
 export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
-
   const { id } = use<{ id: string }>(params);
-
   const router = useRouter();
-  const { data: specialty, isLoading, error: fetchError } = useSpecialty(id);
-  const { updateSpecialty, isUpdating, updateError, isUpdated } = useSpecialties();
 
-  console.log(specialty);
+  const { data: specialty, isLoading, error: fetchError } = useSpecialty(id);
+  const { data: canDeactivateData, refetch: refetchCanDeactivate } =
+    useCanDeactivate(id);
+  const { updateSpecialty, isUpdating, updateError, isUpdated } =
+    useSpecialties();
+
+  const [showDeactivateWarning, setShowDeactivateWarning] = useState(false);
+  const [deactivationBlocked, setDeactivationBlocked] = useState(false);
+
   const {
     register,
     handleSubmit,
@@ -44,17 +59,16 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
     mode: "onChange",
   });
 
-  // Watch form values for preview and character count
-  const name = watch('name') || '';
-  const description = watch('description') || '';
-  const isActive = watch('isActive') ?? true;
+  const name = watch("name") || "";
+  const description = watch("description") || "";
+  const isActive = watch("isActive") ?? true;
 
   // Reset form when specialty data is loaded
   useEffect(() => {
     if (specialty) {
       reset({
         name: specialty.name,
-        description: specialty.description || '',
+        description: specialty.description || "",
         isActive: specialty.isActive,
       });
     }
@@ -64,21 +78,55 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
   useEffect(() => {
     if (isUpdated) {
       const timer = setTimeout(() => {
-        router.push('/admin/specialties');
+        router.push("/admin/specialties");
       }, 2000);
       return () => clearTimeout(timer);
     }
   }, [isUpdated, router]);
 
-  const onSubmit: SubmitHandler<UpdateSpecialtyPayload> = (data) => {
+  // 🆕 Validar cuando intente desactivar
+  const handleStatusToggle = async () => {
+    const newStatus = !isActive;
+
+    // Si intenta desactivar, verificar primero
+    if (!newStatus && specialty?.isActive) {
+      setShowDeactivateWarning(true);
+
+      // Refetch para obtener datos frescos
+      const { data: validationData } = await refetchCanDeactivate();
+
+      if (validationData && !validationData.canDeactivate) {
+        setDeactivationBlocked(true);
+        return; // No permitir cambiar el toggle
+      }
+    }
+
+    setValue("isActive", newStatus, { shouldDirty: true });
+    setShowDeactivateWarning(false);
+    setDeactivationBlocked(false);
+  };
+
+  const onSubmit: SubmitHandler<UpdateSpecialtyPayload> = async (data) => {
     if (!id) return;
-    
+
+    // 🆕 Validación final antes de enviar
+    if (data.isActive === false && specialty?.isActive) {
+      const { data: validationData } = await refetchCanDeactivate();
+
+      if (validationData && !validationData.canDeactivate) {
+        setDeactivationBlocked(true);
+        return;
+      }
+    }
+
     // Only send changed fields
     const changedData: UpdateSpecialtyPayload = {};
-    
+
     if (data.name !== specialty?.name) changedData.name = data.name;
-    if (data.description !== (specialty?.description || '')) changedData.description = data.description;
-    if (data.isActive !== specialty?.isActive) changedData.isActive = data.isActive;
+    if (data.description !== (specialty?.description || ""))
+      changedData.description = data.description;
+    if (data.isActive !== specialty?.isActive)
+      changedData.isActive = data.isActive;
 
     updateSpecialty({ id, data: changedData });
   };
@@ -87,20 +135,39 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
     if (specialty) {
       reset({
         name: specialty.name,
-        description: specialty.description || '',
+        description: specialty.description || "",
         isActive: specialty.isActive,
       });
+      setShowDeactivateWarning(false);
+      setDeactivationBlocked(false);
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return new Date(dateString).toLocaleDateString("es-ES", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
+  };
+
+  // 🆕 Parsear error del backend
+  const getErrorDetails = (error: any) => {
+    if (error?.response?.data) {
+      return {
+        message: error.response.data.message || "Error desconocido",
+        reasons: error.response.data.reasons || [],
+        warnings: error.response.data.warnings || [],
+        metadata: error.response.data.metadata,
+      };
+    }
+    return {
+      message: error?.message || "Error al actualizar",
+      reasons: [],
+      warnings: [],
+    };
   };
 
   if (isLoading) {
@@ -121,9 +188,11 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-6">
             <AlertCircle className="w-8 h-8 text-red-600" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Error al cargar</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+            Error al cargar
+          </h1>
           <p className="text-gray-600 mb-6">
-            {fetchError?.message || 'No se pudo cargar la especialidad'}
+            {fetchError?.message || "No se pudo cargar la especialidad"}
           </p>
           <Link href="/admin/specialties">
             <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
@@ -146,7 +215,8 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
             ¡Especialidad Actualizada!
           </h1>
           <p className="text-gray-600 mb-6">
-            Los cambios han sido guardados exitosamente. Serás redirigido en unos segundos.
+            Los cambios han sido guardados exitosamente. Serás redirigido en
+            unos segundos.
           </p>
           <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
@@ -154,12 +224,14 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
     );
   }
 
+  const errorDetails = updateError ? getErrorDetails(updateError) : null;
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Link 
+          <Link
             href="/admin/specialties"
             className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
           >
@@ -167,11 +239,13 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
             Volver a Especialidades
           </Link>
         </div>
-        
+
         {isDirty && (
           <div className="flex items-center text-amber-600 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
             <AlertCircle className="w-4 h-4 mr-2" />
-            <span className="text-sm font-medium">Tienes cambios sin guardar</span>
+            <span className="text-sm font-medium">
+              Tienes cambios sin guardar
+            </span>
           </div>
         )}
       </div>
@@ -184,40 +258,75 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
               <Users className="w-6 h-6 text-blue-600" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Doctores Asignados</p>
-              <p className="text-2xl font-bold text-gray-900">{specialty?.doctors?.length ?? 0}</p>
+              <p className="text-sm font-medium text-gray-600">
+                Doctores Totales
+              </p>
+              <p className="text-2xl font-bold text-gray-900">
+                {specialty?.doctorsCount ?? 0}
+              </p>
             </div>
           </div>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Calendar className="w-6 h-6 text-green-600" />
+            <div
+              className={`p-2 rounded-lg ${
+                (specialty?.activeDoctorsCount ?? 0) > 0
+                  ? "bg-green-100"
+                  : "bg-gray-100"
+              }`}
+            >
+              <Users
+                className={`w-6 h-6 ${
+                  (specialty?.activeDoctorsCount ?? 0) > 0
+                    ? "text-green-600"
+                    : "text-gray-400"
+                }`}
+              />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Citas Realizadas</p>
-              <p className="text-2xl font-bold text-gray-900">234</p>
+              <p className="text-sm font-medium text-gray-600">
+                Doctores Activos
+              </p>
+              <p className="text-2xl font-bold text-gray-900">
+                {specialty?.activeDoctorsCount ?? 0}
+              </p>
             </div>
           </div>
         </div>
 
         <div className="bg-white rounded-lg shadow p-6">
           <div className="flex items-center">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <History className="w-6 h-6 text-purple-600" />
+            <div
+              className={`p-2 rounded-lg ${
+                (specialty?.upcomingAppointmentsCount ?? 0) > 0
+                  ? "bg-purple-100"
+                  : "bg-gray-100"
+              }`}
+            >
+              <Calendar
+                className={`w-6 h-6 ${
+                  (specialty?.upcomingAppointmentsCount ?? 0) > 0
+                    ? "text-purple-600"
+                    : "text-gray-400"
+                }`}
+              />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Última Actualización</p>
-              <p className="text-sm font-bold text-gray-900">
-                {formatDate(specialty.updatedAt)}
+              <p className="text-sm font-medium text-gray-600">Citas Futuras</p>
+              <p className="text-2xl font-bold text-gray-900">
+                {specialty?.upcomingAppointmentsCount ?? 0}
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow-lg">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="bg-white rounded-lg shadow-lg"
+      >
         {/* Form Header */}
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex items-center">
@@ -235,21 +344,125 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
           </div>
         </div>
 
-        {/* Error Alert */}
-        {updateError && (
-          <div className="mx-6 mt-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center">
-            <AlertCircle className="w-5 h-5 text-red-600 mr-3 flex-shrink-0" />
-            <p className="text-red-700 text-sm font-medium">{updateError.message}</p>
+        {/* 🆕 Error Alert - Mejorado */}
+        {updateError && errorDetails && (
+          <div className="mx-6 mt-6 space-y-3">
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="flex items-start">
+                <XCircle className="w-5 h-5 text-red-600 mr-3 flex-shrink-0 mt-0.5" />
+                <div className="flex-1">
+                  <h3 className="text-sm font-semibold text-red-800 mb-2">
+                    {errorDetails.message}
+                  </h3>
+
+                  {errorDetails.reasons.length > 0 && (
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-red-700">
+                        Razones:
+                      </p>
+                      <ul className="text-sm text-red-700 space-y-1">
+                        {errorDetails.reasons.map((reason, idx) => (
+                          <li key={idx} className="flex items-start">
+                            <span className="mr-2">•</span>
+                            <span>{reason}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {errorDetails.metadata && (
+                    <div className="mt-3 pt-3 border-t border-red-200">
+                      <p className="text-xs font-medium text-red-700 mb-1">
+                        Detalles:
+                      </p>
+                      <div className="grid grid-cols-3 gap-2 text-xs text-red-600">
+                        <div>
+                          <span className="font-medium">Doctores:</span>{" "}
+                          {errorDetails.metadata.totalDoctors}
+                        </div>
+                        <div>
+                          <span className="font-medium">Activos:</span>{" "}
+                          {errorDetails.metadata.activeDoctors}
+                        </div>
+                        <div>
+                          <span className="font-medium">Citas:</span>{" "}
+                          {errorDetails.metadata.upcomingAppointments}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {errorDetails.warnings.length > 0 && (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="flex items-start">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 mr-3 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs font-medium text-amber-700 mb-1">
+                      Advertencias:
+                    </p>
+                    <ul className="text-sm text-amber-700 space-y-1">
+                      {errorDetails.warnings.map((warning, idx) => (
+                        <li key={idx} className="flex items-start">
+                          <span className="mr-2">•</span>
+                          <span>{warning}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
+
+        {/* 🆕 Blocked Deactivation Warning */}
+        {/* {deactivationBlocked && canDeactivateData && !canDeactivateData.canDeactivate && (
+          <div className="mx-6 mt-6 p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+            <div className="flex items-start">
+              <XCircle className="w-6 h-6 text-red-600 mr-3 flex-shrink-0" />
+              <div className="flex-1">
+                <h3 className="text-sm font-bold text-red-900 mb-2">
+                  No se puede desactivar esta especialidad
+                </h3>
+                <ul className="text-sm text-red-700 space-y-1 mb-3">
+                  {canDeactivateData.reasons.map((reason, idx) => (
+                    <li key={idx} className="flex items-start">
+                      <span className="mr-2">•</span>
+                      <span>{reason}</span>
+                    </li>
+                  ))}
+                </ul>
+                {canDeactivateData.metadata && (
+                  <div className="bg-red-100 rounded p-2 text-xs text-red-800">
+                    <strong>Solución:</strong> Para desactivar esta especialidad, primero debes:
+                    {canDeactivateData.metadata.activeDoctors > 0 && (
+                      <p>1. Desactivar o reasignar los {canDeactivateData.metadata.activeDoctors} doctor(es) activo(s)</p>
+                    )}
+                    {canDeactivateData.metadata.upcomingAppointments > 0 && (
+                      <p>2. Cancelar o completar las {canDeactivateData.metadata.upcomingAppointments} cita(s) programada(s)</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )} */}
 
         {/* Form Fields */}
         <div className="p-6">
           <div className="space-y-6">
             {/* Name Field */}
             <div className="space-y-2">
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                Nombre de la Especialidad <span className="text-red-500">*</span>
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-gray-700"
+              >
+                Nombre de la Especialidad{" "}
+                <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -260,7 +473,7 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
                   id="name"
                   {...register("name")}
                   className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                    errors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.name ? "border-red-300 bg-red-50" : "border-gray-300"
                   }`}
                   placeholder="Ej: Cardiología, Neurología, Pediatría..."
                   maxLength={50}
@@ -279,7 +492,10 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
 
             {/* Description Field */}
             <div className="space-y-2">
-              <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+              <label
+                htmlFor="description"
+                className="block text-sm font-medium text-gray-700"
+              >
                 Descripción <span className="text-red-500">*</span>
               </label>
               <div className="relative">
@@ -291,7 +507,9 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
                   rows={4}
                   {...register("description")}
                   className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none ${
-                    errors.description ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                    errors.description
+                      ? "border-red-300 bg-red-50"
+                      : "border-gray-300"
                   }`}
                   placeholder="Describe brevemente qué trata esta especialidad médica..."
                   maxLength={250}
@@ -308,7 +526,7 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
               </p>
             </div>
 
-            {/* Status Toggle */}
+            {/* 🆕 Status Toggle - Mejorado */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">
                 Estado de la Especialidad
@@ -316,14 +534,15 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  onClick={() => setValue("isActive", !isActive, { shouldDirty: true })}
+                  onClick={handleStatusToggle}
+                  disabled={isUpdating}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    isActive ? 'bg-blue-600' : 'bg-gray-200'
-                  }`}
+                    isActive ? "bg-blue-600" : "bg-gray-200"
+                  } ${isUpdating ? "opacity-50 cursor-not-allowed" : ""}`}
                 >
                   <span
                     className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      isActive ? 'translate-x-6' : 'translate-x-1'
+                      isActive ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
@@ -335,45 +554,151 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
                     </span>
                   ) : (
                     <span className="flex items-center text-gray-500">
-                      <AlertCircle className="w-4 h-4 mr-1" />
+                      <XCircle className="w-4 h-4 mr-1" />
                       Inactiva (no disponible para asignar)
                     </span>
                   )}
                 </span>
               </div>
-              {specialty && !isActive && (
+
+              {/* 🆕 Warning when trying to deactivate */}
+              {showDeactivateWarning && specialty.isActive && !isActive && (
                 <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                   <div className="flex items-center">
-                    <AlertCircle className="w-4 h-4 text-amber-600 mr-2" />
-                    <p className="text-amber-700 text-xs">
-                      Advertencia: Esta especialidad tiene doctores asignados. 
-                      Desactivarla podría afectar la programación de citas.
-                    </p>
+                    <AlertTriangle className="w-5 h-5 text-amber-600 mr-2 flex-shrink-0" />
+                    <div className="flex-1">
+                      <p className="text-amber-800 text-sm font-medium mb-1">
+                        Estás por desactivar esta especialidad
+                      </p>
+                      <p className="text-amber-700 text-xs">
+                        Esto puede afectar la programación de citas si tiene
+                        doctores activos. Asegúrate de cumplir los requisitos
+                        antes de guardar.
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
+
+              {/* 🆕 Info card about current status */}
+              {/* {canDeactivateData && (
+                <div className={`rounded-lg p-3 border ${
+                  canDeactivateData.canDeactivate 
+                    ? 'bg-green-50 border-green-200' 
+                    : 'bg-red-50 border-red-200'
+                }`}>
+                  <div className="flex items-start">
+                    {canDeactivateData.canDeactivate ? (
+                      <>
+                        <CheckCircle className="w-5 h-5 text-green-600 mr-2 flex-shrink-0" />
+                        <div>
+                          <p className="text-green-800 text-sm font-medium">
+                            Esta especialidad puede ser desactivada
+                          </p>
+                          <p className="text-green-700 text-xs mt-1">
+                            No tiene doctores activos ni citas futuras programadas
+                          </p>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <XCircle className="w-5 h-5 text-red-600 mr-2 flex-shrink-0" />
+                        <div className="flex-1">
+                          <p className="text-red-800 text-sm font-medium mb-1">
+                            No se puede desactivar
+                            </p>
+                          <ul className="text-red-700 text-xs space-y-0.5">
+                            {canDeactivateData.reasons.map((reason, idx) => (
+                              <li key={idx}>• {reason}</li>
+                            ))}
+                          </ul>
+                          {canDeactivateData.metadata && (
+                            <div className="mt-2 text-xs text-red-600">
+                              <span className="font-medium">Detalles:</span>{' '}
+                              {canDeactivateData.metadata.activeDoctors} doctor(es) activo(s), {' '}
+                              {canDeactivateData.metadata.upcomingAppointments} cita(s) futura(s)
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )} */}
+              {/* 🆕 Blocked Deactivation Warning */}
+              {deactivationBlocked &&
+                canDeactivateData &&
+                !canDeactivateData.canDeactivate && (
+                  <div className="mx-6 mt-6 p-4 bg-red-50 border-2 border-red-300 rounded-lg">
+                    <div className="flex items-start">
+                      <XCircle className="w-6 h-6 text-red-600 mr-3 flex-shrink-0" />
+                      <div className="flex-1">
+                        <h3 className="text-sm font-bold text-red-900 mb-2">
+                          No se puede desactivar esta especialidad
+                        </h3>
+                        <ul className="text-sm text-red-700 space-y-1 mb-3">
+                          {canDeactivateData.reasons.map((reason, idx) => (
+                            <li key={idx} className="flex items-start">
+                              <span className="mr-2">•</span>
+                              <span>{reason}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        {canDeactivateData.metadata && (
+                          <div className="bg-red-100 rounded p-2 text-xs text-red-800">
+                            <strong>Solución:</strong> Para desactivar esta
+                            especialidad, primero debes:
+                            {canDeactivateData.metadata.activeDoctors > 0 && (
+                              <p>
+                                1. Desactivar o reasignar los{" "}
+                                {canDeactivateData.metadata.activeDoctors}{" "}
+                                doctor(es) activo(s)
+                              </p>
+                            )}
+                            {canDeactivateData.metadata.upcomingAppointments >
+                              0 && (
+                              <p>
+                                2. Cancelar o completar las{" "}
+                                {
+                                  canDeactivateData.metadata
+                                    .upcomingAppointments
+                                }{" "}
+                                cita(s) programada(s)
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
             </div>
 
             {/* Preview Card */}
             <div className="bg-gray-50 rounded-lg p-4 border-l-4 border-blue-600">
-              <h3 className="text-sm font-medium text-gray-900 mb-2">Vista Previa de Cambios</h3>
+              <h3 className="text-sm font-medium text-gray-900 mb-2">
+                Vista Previa de Cambios
+              </h3>
               <div className="bg-white rounded-lg p-4 shadow-sm">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <h4 className="text-lg font-medium text-gray-900">
-                      {name || 'Nombre de la especialidad'}
+                      {name || "Nombre de la especialidad"}
                     </h4>
                     <p className="text-sm text-gray-600 mt-1">
-                      {description || 'Descripción de la especialidad médica...'}
+                      {description ||
+                        "Descripción de la especialidad médica..."}
                     </p>
                   </div>
                   <div className="ml-4">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      isActive 
-                        ? 'bg-green-100 text-green-800' 
-                        : 'bg-red-100 text-red-800'
-                    }`}>
-                      {isActive ? 'Activa' : 'Inactiva'}
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        isActive
+                          ? "bg-green-100 text-green-800"
+                          : "bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {isActive ? "Activa" : "Inactiva"}
                     </span>
                   </div>
                 </div>
@@ -382,15 +707,27 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
 
             {/* Metadata */}
             <div className="bg-gray-50 rounded-lg p-4 border">
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Información del Registro</h3>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">
+                Información del Registro
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-500">ID:</span>
-                  <span className="ml-2 font-mono text-gray-900">{specialty.id}</span>
+                  <span className="ml-2 font-mono text-gray-900 text-xs">
+                    {specialty.id}
+                  </span>
                 </div>
                 <div>
                   <span className="text-gray-500">Creado:</span>
-                  <span className="ml-2 text-gray-900">{formatDate(specialty.createdAt)}</span>
+                  <span className="ml-2 text-gray-900">
+                    {formatDate(specialty.createdAt)}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-500">Última actualización:</span>
+                  <span className="ml-2 text-gray-900">
+                    {formatDate(specialty.updatedAt)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -407,7 +744,7 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
               >
                 Cancelar
               </Link>
-              
+
               {isDirty && (
                 <button
                   type="button"
@@ -418,14 +755,14 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
                 </button>
               )}
             </div>
-            
+
             <button
               type="submit"
               disabled={!isValid || isUpdating || !isDirty}
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
                 isValid && !isUpdating && isDirty
-                  ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
-                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  ? "bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                  : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >
               {isUpdating ? (
@@ -436,7 +773,7 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
               ) : (
                 <>
                   <Save className="w-4 h-4 mr-2" />
-                  {isDirty ? 'Guardar Cambios' : 'Sin Cambios'}
+                  {isDirty ? "Guardar Cambios" : "Sin Cambios"}
                 </>
               )}
             </button>
@@ -448,15 +785,21 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div className="flex items-start">
           <div className="p-2 bg-blue-100 rounded-lg mr-3">
-            <AlertCircle className="w-5 h-5 text-blue-600" />
+            <Info className="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <h3 className="text-sm font-medium text-blue-900 mb-1">Consejos para editar especialidades</h3>
+            <h3 className="text-sm font-medium text-blue-900 mb-1">
+              Requisitos para desactivar
+            </h3>
             <ul className="text-sm text-blue-700 space-y-1">
+              <li>
+                • La especialidad NO debe tener doctores activos asociados
+              </li>
+              <li>• La especialidad NO debe tener citas futuras programadas</li>
+              <li>
+                • Si cumple ambos requisitos, podrás desactivarla sin problemas
+              </li>
               <li>• Los cambios se aplicarán inmediatamente al guardar</li>
-              <li>• Puedes descartar los cambios antes de guardar</li>
-              <li>• Desactivar una especialidad puede afectar a los doctores asignados</li>
-              <li>• Verifica la vista previa antes de guardar</li>
             </ul>
           </div>
         </div>

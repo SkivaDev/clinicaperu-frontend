@@ -9,51 +9,42 @@ import {
   Trash2,
   Users,
   Stethoscope,
-  AlertCircle,
-  CheckCircle,
   Filter,
   SortAsc,
   SortDesc,
+  CheckCircle,
 } from "lucide-react";
 import { useSpecialties } from "@/hooks/useSpecialties";
 import { Specialty } from "@/types/specialty";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { DeactivateSpecialtyModal } from "@/components/admin/specialties/DeactivateSpecialtyModal"; 
 
 export default function SpecialtiesPage() {
   const {
     specialties,
+    meta,
     isLoading,
     error: fetchError,
-    updateSpecialty,
-    deleteSpecialty,
-    isDeleting,
+    deactivateSpecialty,
+    isDeactivating,
   } = useSpecialties();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "active" | "inactive"
-  >("all");
-  const [sortBy, setSortBy] = useState<"name" | "doctorCount" | "createdAt">(
-    "name"
-  );
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
+  const [sortBy, setSortBy] = useState<"name" | "doctorCount" | "createdAt">("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
-  const [selectedSpecialty, setSelectedSpecialty] = useState<Specialty | null>(
-    null
-  );
+  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
+  const [selectedSpecialty, setSelectedSpecialty] = useState<Specialty | null>(null);
 
-  // 🔥 Lógica central en un useMemo
+  // Filtrado y ordenamiento
   const filteredSpecialties = useMemo(() => {
     if (!specialties) return [];
 
-    // Filtrar
     const result = specialties.filter((specialty) => {
       const matchesSearch =
         specialty.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        specialty?.description
-          ?.toLowerCase()
-          ?.includes(searchTerm.toLowerCase());
+        specialty?.description?.toLowerCase()?.includes(searchTerm.toLowerCase());
 
       const matchesStatus =
         statusFilter === "all" ||
@@ -63,7 +54,6 @@ export default function SpecialtiesPage() {
       return matchesSearch && matchesStatus;
     });
 
-    // Ordenar
     const sortedResult = result.sort((a, b) => {
       let aValue: any = a[sortBy];
       let bValue: any = b[sortBy];
@@ -83,21 +73,21 @@ export default function SpecialtiesPage() {
     return sortedResult;
   }, [specialties, searchTerm, statusFilter, sortBy, sortOrder]);
 
-  // 🔥 Manejar el toggle de estado
-  const handleToggleStatus = (specialty: Specialty) => {
-    updateSpecialty({
-      id: specialty.id,
-      data: { isActive: !specialty.isActive },
-    });
+  // Manejar desactivación
+  const handleDeactivateClick = (specialty: Specialty) => {
+    // Solo abrir modal si está activa
+    if (specialty.isActive) {
+      setSelectedSpecialty(specialty);
+      setDeactivateModalOpen(true);
+    }
   };
 
-  // dentro del modal al confirmar:
-  const handleDelete = () => {
+  const handleConfirmDeactivate = () => {
     if (!selectedSpecialty) return;
 
-    deleteSpecialty(selectedSpecialty.id, {
+    deactivateSpecialty(selectedSpecialty.id, {
       onSuccess: () => {
-        setDeleteModalOpen(false);
+        setDeactivateModalOpen(false);
         setSelectedSpecialty(null);
       },
     });
@@ -144,26 +134,25 @@ export default function SpecialtiesPage() {
           style={{ animationDelay: "0.1s" }}
         >
           <div className="flex items-center">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Stethoscope className="w-6 h-6 text-blue-600" />
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+              <Stethoscope className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div className="ml-4">
               <p className="text-sm text-foreground">Total Especialidades</p>
               <p className="text-2xl font-bold text-info mt-1">
-                {specialties?.length ?? 0}
+                {meta?.total ?? 0}
               </p>
             </div>
           </div>
         </div>
 
-        {/* <div className="bg-white rounded-lg shadow p-6"> */}
         <div
           className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in"
-          style={{ animationDelay: "0.1s" }}
+          style={{ animationDelay: "0.2s" }}
         >
           <div className="flex items-center">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-600" />
+            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+              <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
             </div>
             <div className="ml-4">
               <p className="text-sm text-foreground">Activas</p>
@@ -174,22 +163,18 @@ export default function SpecialtiesPage() {
           </div>
         </div>
 
-        {/* <div className="bg-white rounded-lg shadow p-6"> */}
         <div
           className="glass rounded-lg shadow p-4 hover:shadow-lg transition-all duration-300 animate-fade-in"
-          style={{ animationDelay: "0.1s" }}
+          style={{ animationDelay: "0.3s" }}
         >
           <div className="flex items-center">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Users className="w-6 h-6 text-purple-600" />
+            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
+              <Users className="w-6 h-6 text-purple-600 dark:text-purple-400" />
             </div>
             <div className="ml-4">
               <p className="text-sm text-foreground">Total Doctores</p>
-              <p className="text-2xl font-bold text-purple-600 mt-1">
-                {specialties?.reduce(
-                  (total, s) => total + (s.doctors?.length || 0),
-                  0
-                ) ?? 0}
+              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
+                {specialties?.reduce((total, s) => total + (s.doctorsCount || 0), 0) ?? 0}
               </p>
             </div>
           </div>
@@ -207,7 +192,7 @@ export default function SpecialtiesPage() {
               placeholder="Buscar especialidades..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 bg-white dark:bg-[#131619] border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
             />
           </div>
 
@@ -217,12 +202,8 @@ export default function SpecialtiesPage() {
               <Filter className="w-4 h-4 text-gray-400" />
               <select
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(
-                    e.target.value as "all" | "active" | "inactive"
-                  )
-                }
-                className="bg-white dark:bg-[#0D0F10] border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "inactive")}
+                className="bg-white dark:bg-[#131619] border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
               >
                 <option value="all">Todos los estados</option>
                 <option value="active">Activas</option>
@@ -233,25 +214,15 @@ export default function SpecialtiesPage() {
             {/* Sort */}
             <div className="flex items-center space-x-2">
               <button
-                onClick={() =>
-                  setSortOrder(sortOrder === "asc" ? "desc" : "asc")
-                }
-                className="p-2 text-gray-400 hover:text-gray-600"
+                onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
+                className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
               >
-                {sortOrder === "asc" ? (
-                  <SortAsc className="w-4 h-4" />
-                ) : (
-                  <SortDesc className="w-4 h-4" />
-                )}
+                {sortOrder === "asc" ? <SortAsc className="w-4 h-4" /> : <SortDesc className="w-4 h-4" />}
               </button>
               <select
                 value={sortBy}
-                onChange={(e) =>
-                  setSortBy(
-                    e.target.value as "name" | "doctorCount" | "createdAt"
-                  )
-                }
-                className="bg-white dark:bg-[#0D0F10] border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                onChange={(e) => setSortBy(e.target.value as "name" | "doctorCount" | "createdAt")}
+                className="bg-white dark:bg-[#131619] border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 dark:text-gray-100"
               >
                 <option value="name">Nombre</option>
                 <option value="doctorCount">Cantidad de doctores</option>
@@ -272,9 +243,7 @@ export default function SpecialtiesPage() {
                 <th className="px-6 py-4 tracking-wider">Estado</th>
                 <th className="px-6 py-4 tracking-wider">Doctores</th>
                 <th className="px-6 py-4 tracking-wider">Creado</th>
-                <th className="px-6 py-4 text-right tracking-wider">
-                  Acciones
-                </th>
+                <th className="px-6 py-4 text-right tracking-wider">Acciones</th>
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-[#131619] divide-y divide-gray-200 dark:divide-gray-700">
@@ -296,22 +265,21 @@ export default function SpecialtiesPage() {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <button
-                      onClick={() => handleToggleStatus(specialty)}
+                    <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         specialty.isActive
-                          ? "bg-green-100 text-green-800 hover:bg-green-200 dark:bg-green-900 dark:text-green-200 dark:hover:bg-green-800"
-                          : "bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-200 dark:hover:bg-red-800"
-                      } transition-colors`}
+                          ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                          : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
+                      }`}
                     >
                       {specialty.isActive ? "Activa" : "Inactiva"}
-                    </button>
+                    </span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center">
                       <Users className="w-4 h-4 text-gray-400 dark:text-gray-500 mr-1" />
                       <span className="text-sm text-gray-900 dark:text-gray-100">
-                        {specialty.doctors?.length ?? 0}
+                        {specialty.doctorsCount}
                       </span>
                     </div>
                   </td>
@@ -325,15 +293,15 @@ export default function SpecialtiesPage() {
                           <Edit className="w-4 h-4" />
                         </button>
                       </Link>
-                      <button
-                        onClick={() => {
-                          setSelectedSpecialty(specialty);
-                          setDeleteModalOpen(true);
-                        }}
-                        className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {specialty.isActive && (
+                        <button
+                          onClick={() => handleDeactivateClick(specialty)}
+                          className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950 rounded-lg transition-colors"
+                          title="Desactivar especialidad"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -343,7 +311,7 @@ export default function SpecialtiesPage() {
         </div>
 
         {filteredSpecialties.length === 0 && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 bg-white dark:bg-[#131619]">
             <Stethoscope className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
             <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
               No se encontraron especialidades
@@ -357,47 +325,17 @@ export default function SpecialtiesPage() {
         )}
       </div>
 
-      {/* Delete Modal */}
-      {deleteModalOpen && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-            <div className="mt-3">
-              <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full">
-                <AlertCircle className="w-6 h-6 text-red-600" />
-              </div>
-              <div className="mt-4 text-center">
-                <h3 className="text-lg font-medium text-gray-900">
-                  Eliminar Especialidad
-                </h3>
-                <p className="text-sm text-gray-500 mt-2">
-                  ¿Estás seguro de que deseas eliminar la especialidad &quot;
-                  {selectedSpecialty?.name}&quot;? Esta acción no se puede
-                  deshacer.
-                </p>
-                <div className="flex justify-center space-x-4 mt-6">
-                  <button
-                    onClick={() => setDeleteModalOpen(false)}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    onClick={handleDelete}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 flex items-center"
-                  >
-                    {isDeleting && (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    )}
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Deactivate Modal */}
+      <DeactivateSpecialtyModal
+        open={deactivateModalOpen}
+        onClose={() => {
+          setDeactivateModalOpen(false);
+          setSelectedSpecialty(null);
+        }}
+        specialty={selectedSpecialty || null}
+        onConfirm={handleConfirmDeactivate}
+        isLoading={isDeactivating}
+      />
     </div>
   );
 }
