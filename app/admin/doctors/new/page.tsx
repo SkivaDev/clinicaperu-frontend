@@ -124,13 +124,13 @@ export default function NewDoctorPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-6 text-gray-900 dark:text-gray-100">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <Link 
             href="/admin/doctors"
-            className="inline-flex items-center text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+            className="inline-flex items-center text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
             Volver a Doctores
@@ -138,16 +138,16 @@ export default function NewDoctorPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-gray-800 rounded-lg shadow-lg">
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-[#131619] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
         {/* Form Header */}
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1C2023] rounded-t-lg">
           <div className="flex items-center">
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg mr-4">
+            <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg mr-4">
               <UserCheck className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Nuevo Doctor</h1>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Nuevo Doctor</h1>
+              <p className="text-sm text-gray-600 dark:text-gray-300">
                 Completa la información para registrar un nuevo doctor
               </p>
             </div>
@@ -156,9 +156,9 @@ export default function NewDoctorPage() {
 
         {/* Error Alert */}
         {createError && (
-          <div className="mx-6 mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg flex items-center">
+          <div className="mx-6 mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-lg flex items-center">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mr-3 flex-shrink-0" />
-            <p className="text-red-700 dark:text-red-400 text-sm font-medium">{createError.message}</p>
+            <p className="text-red-700 dark:text-red-200 text-sm font-medium">{createError.message}</p>
           </div>
         )}
 
@@ -166,8 +166,8 @@ export default function NewDoctorPage() {
         <div className="p-6">
           <div className="space-y-6">
             {/* Personal Information */}
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-blue-600">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-4">Información Personal</h3>
+            <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg p-4 border-l-4 border-blue-600 dark:border-blue-400">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">Información Personal</h3>
               
               {/* Profile Image Upload */}
               <div className="flex justify-center mb-6">
@@ -177,7 +177,7 @@ export default function NewDoctorPage() {
                   </label>
                   <div className="flex flex-col items-center">
                     <div className="relative">
-                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
+                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#1C2023] flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
                         {imagePreview ? (
                           <img
                             src={imagePreview}
@@ -195,7 +195,7 @@ export default function NewDoctorPage() {
                         <button
                           type="button"
                           onClick={removeImage}
-                          className="absolute -top-2 -right-2 bg-red-500 dark:bg-red-600 text-white rounded-full p-1 shadow-lg transition-colors"
+                          className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 shadow-lg transition-colors"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -210,7 +210,7 @@ export default function NewDoctorPage() {
                     />
                     <label
                       htmlFor="profileImage"
-                      className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/50 cursor-pointer transition-colors"
+                      className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 cursor-pointer transition-colors"
                     >
                       <Upload className="w-4 h-4 mr-2" />
                       {imagePreview ? 'Cambiar foto' : 'Subir foto'}
@@ -236,8 +236,8 @@ export default function NewDoctorPage() {
                       type="text"
                       id="dni"
                       {...register("dni")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.dni ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.dni ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="12345678"
                       maxLength={8}
@@ -267,8 +267,8 @@ export default function NewDoctorPage() {
                       type="text"
                       id="firstName"
                       {...register("firstName")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.firstName ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.firstName ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="Ej: Juan Carlos"
                       maxLength={50}
@@ -291,8 +291,8 @@ export default function NewDoctorPage() {
                     type="text"
                     id="lastName"
                     {...register("lastName")}
-                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.lastName ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                      errors.lastName ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                     }`}
                     placeholder="Ej: Pérez García"
                     maxLength={50}
@@ -318,8 +318,8 @@ export default function NewDoctorPage() {
                       type="email"
                       id="email"
                       {...register("email")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.email ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.email ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="doctor@clinica.com"
                     />
@@ -345,8 +345,8 @@ export default function NewDoctorPage() {
                       type="tel"
                       id="phone"
                       {...register("phone")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.phone ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.phone ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="+51 987-654-321"
                     />
@@ -369,15 +369,15 @@ export default function NewDoctorPage() {
                       type={showPassword ? "text" : "password"}
                       id="password"
                       {...register("password")}
-                      className={`w-full px-4 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.password ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.password ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                     >
                       {showPassword ? (
                         <EyeOff className="h-5 w-5" />
@@ -407,15 +407,15 @@ export default function NewDoctorPage() {
                       type={showConfirmPassword ? "text" : "password"}
                       id="confirmPassword"
                       {...register("confirmPassword")}
-                      className={`w-full px-4 pr-12 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.confirmPassword ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.confirmPassword ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-5 w-5" />
@@ -445,8 +445,8 @@ export default function NewDoctorPage() {
                       type="date"
                       id="dayOfBirth"
                       {...register("dayOfBirth")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.dayOfBirth ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.dayOfBirth ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                     />
                   </div>
@@ -466,8 +466,8 @@ export default function NewDoctorPage() {
                   <select
                     id="gender"
                     {...register("gender")}
-                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.gender ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                      errors.gender ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="MALE">Masculino</option>
@@ -484,8 +484,8 @@ export default function NewDoctorPage() {
             </div>
 
             {/* Professional Information */}
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-green-600">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-4">Información Profesional</h3>
+            <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg p-4 border-l-4 border-green-600 dark:border-green-400">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">Información Profesional</h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* CMP */}
@@ -501,8 +501,8 @@ export default function NewDoctorPage() {
                       type="number"
                       id="cmp"
                       {...register("cmp", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.cmp ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.cmp ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="123456"
                     />
@@ -526,8 +526,8 @@ export default function NewDoctorPage() {
                   <select
                     id="specialty"
                     {...register("specialtyId")}
-                    className={`w-full px-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                      errors.specialtyId ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                      errors.specialtyId ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="">Seleccionar especialidad</option>
@@ -557,8 +557,8 @@ export default function NewDoctorPage() {
                     <select
                       id="clinic"
                       {...register("clinicId")}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.clinicId ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.clinicId ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                     >
                       <option value="">Seleccionar clínica</option>
@@ -590,8 +590,8 @@ export default function NewDoctorPage() {
                       type="number"
                       id="yearsOfExperience"
                       {...register("yearsOfExperience", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.yearsOfExperience ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.yearsOfExperience ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="5"
                       min="0"
@@ -619,8 +619,8 @@ export default function NewDoctorPage() {
                       type="number"
                       id="consultationPrice"
                       {...register("consultationPrice", { valueAsNumber: true })}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
-                        errors.consultationPrice ? "border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20" : "border-gray-300 dark:border-gray-600"
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
+                        errors.consultationPrice ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="150"
                       min="0"
@@ -640,19 +640,19 @@ export default function NewDoctorPage() {
 
             {/* Status Toggle */}
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
                 Estado Inicial
               </label>
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
                   onClick={() => setValue("isActive", !isActive, { shouldDirty: true })}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                    isActive ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-600"
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-[#131619] ${
+                    isActive ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"
                   }`}
                 >
                   <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white dark:bg-gray-200 transition-transform ${
                       isActive ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
@@ -674,13 +674,13 @@ export default function NewDoctorPage() {
             </div>
 
             {/* Preview Card */}
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border-l-4 border-blue-600">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Vista Previa</h3>
-              <div className="bg-white dark:bg-gray-700 rounded-lg p-4 shadow-sm">
+            <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg p-4 border-l-4 border-blue-600 dark:border-blue-400">
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">Vista Previa</h3>
+              <div className="bg-white dark:bg-[#1C2023] rounded-lg p-4 shadow-sm border border-transparent dark:border-gray-700/60">
                 <div className="flex items-start space-x-4">
                   {/* Profile Image Preview */}
                   <div className="flex-shrink-0">
-                    <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-600 overflow-hidden">
+                    <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-[#1C2023] overflow-hidden">
                       {imagePreview ? (
                         <img
                           src={imagePreview}
@@ -698,7 +698,7 @@ export default function NewDoctorPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-lg font-medium text-gray-900 dark:text-white truncate">
+                        <h4 className="text-lg font-medium text-gray-900 dark:text-gray-100 truncate">
                           Dr. {firstName || 'Nombre'} {lastName || 'Apellido'}
                         </h4>
                         <div className="text-sm text-gray-600 dark:text-gray-300 mt-1 space-y-1">
@@ -771,11 +771,11 @@ export default function NewDoctorPage() {
         </div>
 
         {/* Form Actions */}
-        <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 rounded-b-lg">
+        <div className="px-6 py-4 bg-gray-50 dark:bg-[#1C2023] border-t border-gray-200 dark:border-gray-700 rounded-b-lg">
           <div className="flex items-center justify-between">
             <Link
               href="/admin/doctors"
-              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-[#0D0F10] border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-[#1F2326] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-[#131619] transition-colors"
             >
               Cancelar
             </Link>
@@ -786,7 +786,7 @@ export default function NewDoctorPage() {
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
                 isValid && !isCreating
                   ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
-                  : 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                  : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-300 cursor-not-allowed'
               }`}
             >
               {isCreating ? (
