@@ -1,20 +1,77 @@
-import { Clinic, CreateClinicRequest, UpdateClinicRequest } from "@/types/clinic";
+import {
+  CanDeactivateResponse,
+  Clinic,
+  CreateClinicRequest,
+  UpdateClinicRequest,
+} from "@/types/clinics/clinic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { apiClient } from "@/lib/api";
+import { toast } from "sonner";
+
+export interface ApiResponse<T> {
+  statusCode: number;
+  message: string;
+  data: T;
+  stats: ClinicStats;
+  meta?: ApiMeta;
+  error?: string;
+  timestamp: string;
+}
+
+export interface ApiMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface ClinicStats {
+  totalClinics: number;
+  activeClinics: number;
+  inactiveClinics: number;
+  totalDoctors: number;
+  totalRooms: number;
+}
+
+export enum ClinicSortBy {
+  NAME = "name",
+  CREATED_AT = "createdAt",
+  UPDATED_AT = "updatedAt",
+}
+
+export interface ClinicsFilters {
+  search?: string;
+  ubigeoDept?: string;
+  ubigeoProv?: string;
+  ubigeoDist?: string;
+  isActive?: boolean;
+  page?: number;
+  limit?: number;
+  sortBy?: ClinicSortBy;
+  sortOrder?: "asc" | "desc";
+}
+
+const DEFAULT_LIMIT = 10;
 
 const BASE_KEY = "clinics";
 
 export const useClinics = () => {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const queryParams = useSearchParams();
 
   /* ----------- GET ALL ----------- */
   const clinicsQuery = useQuery({
-    queryKey: [BASE_KEY],
-    queryFn: async (): Promise<Clinic[]> => {
-      const { data } = await apiClient.get("/admin/clinics");
-      return data.data; // { statusCode, message, data: Clinic[] }
+    queryKey: [BASE_KEY, Object.fromEntries(queryParams.entries())],
+    queryFn: async (): Promise<ApiResponse<Clinic[]>> => {
+      const url = queryParams.toString()
+        ? `/admin/clinics?${queryParams.toString()}`
+        : "/admin/clinics";
+      const response = await apiClient.get(url);
+      return response.data; // { statusCode, message, data: Clinic[], stats: ClinicStats, meta: ApiMeta }
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -22,12 +79,12 @@ export const useClinics = () => {
   /* ----------- CREATE ------------ */
   const createClinicMutation = useMutation({
     mutationFn: async (payload: CreateClinicRequest): Promise<Clinic> => {
-      const { data } = await apiClient.post('/admin/clinics', payload);
+      const { data } = await apiClient.post("/admin/clinics", payload);
       return data.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
-      setTimeout(() => router.push('/admin/clinics'), 2000);
+      setTimeout(() => router.push("/admin/clinics"), 2000);
     },
   });
 
@@ -46,23 +103,34 @@ export const useClinics = () => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
       queryClient.invalidateQueries({ queryKey: [BASE_KEY, id] });
-      setTimeout(() => router.push('/admin/clinics'), 2000);
+      setTimeout(() => router.push("/admin/clinics"), 2000);
     },
   });
 
-  /* ----------- DELETE ------------ */
-  const deleteClinicMutation = useMutation({
-    mutationFn: async (id: string): Promise<void> => {
-      await apiClient.delete(`/admin/clinics/${id}`);
+  /* ----------- DEACTIVATE ------------ */
+  const deactivateClinicMutation = useMutation({
+    mutationFn: async (id: string): Promise<ApiResponse<{ message: string }>> => {
+      const response = await apiClient.patch(`/admin/clinics/${id}/deactivate`);
+      return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
+      toast.success(data.message || "Clínica desactivada exitosamente");
+    },
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message ||
+        error?.response?.data?.error ||
+        "Error al desactivar la clínica";
+      toast.error(message);
     },
   });
 
   return {
     // Queries
-    clinics: clinicsQuery.data ?? [],
+    clinics: clinicsQuery.data?.data ?? [],
+    stats: clinicsQuery.data?.stats,
+    meta: clinicsQuery.data?.meta,
     isLoading: clinicsQuery.isLoading,
     isError: clinicsQuery.isError,
     error: clinicsQuery.error,
@@ -70,34 +138,60 @@ export const useClinics = () => {
     // Mutations
     createClinic: createClinicMutation.mutate,
     updateClinic: updateClinicMutation.mutate,
-    deleteClinic: deleteClinicMutation.mutate,
+    deactivateClinic: deactivateClinicMutation.mutate,
 
     // Loading states
     isCreating: createClinicMutation.isPending,
     isUpdating: updateClinicMutation.isPending,
-    isDeleting: deleteClinicMutation.isPending,
+    isDeactivating: deactivateClinicMutation.isPending,
 
     // Success states
     isCreated: createClinicMutation.isSuccess,
     isUpdated: updateClinicMutation.isSuccess,
-    isDeleted: deleteClinicMutation.isSuccess,
+    isDeactivated: deactivateClinicMutation.isSuccess,
 
     // Errors
     createError: createClinicMutation.error,
     updateError: updateClinicMutation.error,
-    deleteError: deleteClinicMutation.error,
+    deactivateError: deactivateClinicMutation.error,
+  };
+};
+
+
+export interface ClinicQueryResult {
+  clinic: Clinic;
+  stats: {
+    activeDoctors: number;
+    activeRooms: number;
+    totalActiveAppointments: number;
   };
 };
 
 export const useClinic = (id: string | undefined) => {
-    return useQuery({
-      queryKey: [BASE_KEY, id],
-      queryFn: async (): Promise<Clinic> => {
-        const response = await apiClient.get(`/admin/clinics/${id}`);
-        return response.data.data;
-      },
-      enabled: !!id, // Solo se ejecuta si hay un ID
-      staleTime: 5 * 60 * 1000,
-    });
-  };
+  return useQuery({
+    queryKey: [BASE_KEY, id],
+    queryFn: async (): Promise<ClinicQueryResult> => {
+      const response = await apiClient.get(`/admin/clinics/${id}`);
+      return {
+        clinic: response.data.data,   // la clínica
+        stats: response.data.stats, // estadísticas
+      };
+    },
+    enabled: !!id, // Solo se ejecuta si hay un ID
+    staleTime: 5 * 60 * 1000,
+  });
+};
 
+export const useCanDeactivateClinic = (id: string | undefined) => {
+  return useQuery({
+    queryKey: [BASE_KEY, id, "can-deactivate"],
+    queryFn: async (): Promise<CanDeactivateResponse> => {
+      const response = await apiClient.get(
+        `/admin/clinics/${id}/can-deactivate`
+      );
+      return response.data.data;
+    },
+    enabled: !!id,
+    staleTime: 1 * 60 * 1000,
+  });
+};

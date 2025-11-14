@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
-import { Clinic } from "@/types/clinic";
+import { Clinic } from "@/types/clinics/clinic";
 
 const BASE_KEY = "public-clinics";
 

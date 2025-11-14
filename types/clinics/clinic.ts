@@ -55,3 +55,14 @@ export interface UpdateClinicRequest {
     email?: string;
     isActive?: boolean;
   }
+
+export interface CanDeactivateResponse {
+    canDeactivate: boolean;
+    reasons: string[];
+    warnings: string[];
+    metadata?: {
+      activeDoctors: number;
+      activeRooms: number;
+      futureAppointments: number;
+    };
+}

@@ -1,7 +1,7 @@
 // types/doctor.ts
 
 import { User } from "./auth";
-import { Clinic } from "./clinic";
+import { Clinic } from "./clinics/clinic";
 import { Specialty } from "./specialty";
 
 export interface Doctor {
