@@ -32,7 +32,8 @@ import { Badge } from '@/components/ui/badge';
 
 export default function AdminDashboard() {
   // Fetch data using custom hooks
-  const { doctors, isLoading: loadingDoctors } = useDoctors();
+  const { doctors, isLoading: loadingDoctors } = useDoctors({ syncUrl: false });
+
   const { clinics, isLoading: loadingClinics } = useClinics();
   const { specialties, isLoading: loadingSpecialties } = useSpecialties();
   const { appointments, isLoading: loadingAppointments } = useAppointments();

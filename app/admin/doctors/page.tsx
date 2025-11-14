@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -19,86 +19,105 @@ import {
   SortDesc,
   Phone,
   Mail,
-  MapPin,
   Clock,
   Star,
   Badge,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
-import { useDoctors } from "@/hooks/useDoctors";
+import {
+  useDoctors,
+  useDoctorCanDeactivate,
+  type DoctorsFilters,
+} from "@/hooks/useDoctors";
 import { Doctor } from "@/types/doctor";
 import { Card, CardContent } from "@/components/ui/card";
+import { useDebounce } from "@/hooks/useDebounce";
+import { useSpecialties } from "@/hooks/useSpecialties";
+import { useClinics } from "@/hooks/useClinics";
+import { DeactivateDoctorModal } from "@/components/admin/doctors/DeactivateDoctorModal";
 
 export default function DoctorsPage() {
   const {
     doctors,
+    stats,
+    meta,
     isLoading,
-    error: fetchError,
+    isError,
+    error,
     updateDoctor,
     isUpdating,
-  } = useDoctors();
+    deactivateDoctor,
+    isDeactivating,
+    filters,
+    updateFilters,
+  } = useDoctors({ syncUrl: true });
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [specialtyFilter, setSpecialtyFilter] = useState("all");
-  const [clinicFilter, setClinicFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "active" | "inactive"
-  >("all");
-  const [sortBy, setSortBy] = useState<
-    "name" | "specialty" | "experience" | "rating" | "appointments"
-  >("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const { specialties } = useSpecialties();
+  const { clinics } = useClinics();
+
+  const [searchTerm, setSearchTerm] = useState(filters.search ?? "");
+  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
 
-  // 🔥 Lógica central en un useMemo
-  const filteredDoctors = useMemo(() => {
-    if (!doctors) return [];
+  const debouncedSearch = useDebounce(searchTerm, 400);
 
-    const result = doctors.filter((doctor) => {
-      const matchesSearch =
-        doctor.user?.firstName
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        doctor.user?.lastName
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        doctor.cmp.toString().includes(searchTerm) ||
-        doctor.user?.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doctor.specialty?.name.toLowerCase().includes(searchTerm.toLowerCase());
+  const {
+    data: canDeactivateData,
+    refetch: refetchCanDeactivate,
+    isFetching: isValidatingDeactivate,
+    error: canDeactivateError,
+  } = useDoctorCanDeactivate(selectedDoctor?.id, {
+    enabled: Boolean(deactivateModalOpen && selectedDoctor?.id),
+  });
 
-      const matchesSpecialty =
-        specialtyFilter === "all" || doctor.specialty?.name === specialtyFilter;
-      const matchesClinic =
-        clinicFilter === "all" || doctor.clinic?.name === clinicFilter;
-      const matchesStatus =
-        statusFilter === "all" ||
-        (statusFilter === "active" && doctor.isActive) ||
-        (statusFilter === "inactive" && !doctor.isActive);
+  const validationError = useMemo(() => {
+    if (!canDeactivateError) return null;
+    return canDeactivateError instanceof Error
+      ? canDeactivateError.message
+      : "No se pudo validar la desactivación. Intenta nuevamente.";
+  }, [canDeactivateError]);
 
-      return (
-        matchesSearch && matchesSpecialty && matchesClinic && matchesStatus
-      );
+  useEffect(() => {
+    updateFilters({
+      search: debouncedSearch || undefined,
+      page: 1,
     });
+  }, [debouncedSearch, updateFilters]);
 
-    const sortedResult = result.sort((a, b) => {
-      const aValue = a[sortBy];
-      const bValue = b[sortBy];
+  const handleFilterChange = <Key extends keyof DoctorsFilters>(
+    key: Key,
+    value: DoctorsFilters[Key] | undefined,
+  ) => {
+    const partial = { [key]: value } as Partial<DoctorsFilters>;
 
-      if (aValue < bValue) return sortOrder === "asc" ? -1 : 1;
-      if (aValue > bValue) return sortOrder === "asc" ? 1 : -1;
-      return 0;
-    });
+    if (key !== "page") {
+      partial.page = 1;
+    }
 
-    return sortedResult;
-  }, [
-    doctors,
-    searchTerm,
-    specialtyFilter,
-    clinicFilter,
-    statusFilter,
-    sortBy,
-    sortOrder,
-  ]);
+    // Normalizar valores vacíos a undefined para limpiar filtros
+    if (partial[key] === "" || partial[key] === null) {
+      partial[key] = undefined;
+    }
+
+    updateFilters(partial);
+  };
+
+  const specialtyOptions = useMemo(
+    () =>
+      specialties
+        .map((specialty) => ({ id: specialty.id, name: specialty.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, "es")),
+    [specialties],
+  );
+
+  const clinicOptions = useMemo(
+    () =>
+      clinics
+        .map((clinic) => ({ id: clinic.id, name: clinic.name }))
+        .sort((a, b) => a.name.localeCompare(b.name, "es")),
+    [clinics],
+  );
 
   // const handleDelete = async () => {
   //   if (!selectedDoctor) return;
@@ -110,15 +129,29 @@ export default function DoctorsPage() {
   //     },
   //   });
   // };
-  const handleDisable = async () => {
+  const handleOpenDeactivateModal = (doctor: Doctor) => {
+    setSelectedDoctor(doctor);
+    setDeactivateModalOpen(true);
+  };
+
+  const handleValidateDeactivate = () => {
+    if (!selectedDoctor) return;
+    refetchCanDeactivate();
+  };
+
+  const handleCloseDeactivateModal = () => {
+    setDeactivateModalOpen(false);
+    setSelectedDoctor(null);
+  };
+
+  const handleConfirmDeactivate = () => {
     if (!selectedDoctor) return;
 
-    await updateDoctor({
-      id: selectedDoctor.id,
-      data: { isActive: false },
+    deactivateDoctor(selectedDoctor.id, {
+      onSuccess: () => {
+        handleCloseDeactivateModal();
+      },
     });
-    setDeleteModalOpen(false);
-    setSelectedDoctor(null);
   };
 
   const handleToggleStatus = async (doctor: Doctor) => {
@@ -126,14 +159,6 @@ export default function DoctorsPage() {
       id: doctor.id,
       data: { isActive: !doctor.isActive },
     });
-  };
-
-  const getUniqueSpecialties = () => {
-    return [...new Set(doctors.map((doctor) => doctor.specialty?.name))].sort();
-  };
-
-  const getUniqueClinics = () => {
-    return [...new Set(doctors.map((doctor) => doctor.clinic?.name))].sort();
   };
 
   const formatDate = (dateString: string) => {
@@ -177,6 +202,24 @@ export default function DoctorsPage() {
     );
   }
 
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center animate-fade-in">
+          <AlertCircle className="w-12 h-12 text-error mx-auto mb-4" />
+          <p className="text-error font-semibold">Error al cargar los doctores</p>
+          <p className="text-muted-foreground mt-2">
+            {error instanceof Error ? error.message : "Intenta de nuevo más tarde."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const totalDoctors = meta?.total ?? doctors.length;
+  const currentPage = meta?.page ?? filters.page ?? 1;
+  const totalPages = meta?.totalPages ?? 1;
+
   return (
 <div className="space-y-6 bg-background text-foreground">
   {/* Header */}
@@ -204,7 +247,7 @@ export default function DoctorsPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Total Doctores</p>
-            <p className="text-3xl font-bold text-card-foreground mt-2">{doctors.length}</p>
+            <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalDoctors || 0}</p>
           </div>
           <div className="p-3 bg-info/10 rounded-lg">
             <UserCheck className="w-8 h-8 text-info" />
@@ -218,7 +261,7 @@ export default function DoctorsPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Activos</p>
-            <p className="text-3xl font-bold text-card-foreground mt-2">{doctors.filter((d) => d.isActive).length}</p>
+            <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.activeDoctors || 0}</p>
           </div>
           <div className="p-3 bg-success/10 rounded-lg">
             <CheckCircle className="w-8 h-8 text-success" />
@@ -232,7 +275,7 @@ export default function DoctorsPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Total Pacientes</p>
-            <p className="text-3xl font-bold text-card-foreground mt-2">{doctors.reduce((total, d) => total + d.attendedPatients, 0)}</p>
+            <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalPatients || 0}</p>
           </div>
           <div className="p-3 bg-primary/10 rounded-lg">
             <Users className="w-8 h-8 text-primary" />
@@ -246,7 +289,7 @@ export default function DoctorsPage() {
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-muted-foreground">Total Citas</p>
-            <p className="text-3xl font-bold text-card-foreground mt-2">{doctors.reduce((total, d) => total + d.attendedAppointments, 0)}</p>
+            <p className="text-3xl font-bold text-card-foreground mt-2">{stats?.totalAppointments || 0}</p>
           </div>
           <div className="p-3 bg-warning/10 rounded-lg">
             <Calendar className="w-8 h-8 text-warning" />
@@ -277,14 +320,19 @@ export default function DoctorsPage() {
         <div className="flex items-center space-x-2">
           <Filter className="w-4 h-4 text-gray-400" />
           <select
-            value={specialtyFilter}
-            onChange={(e) => setSpecialtyFilter(e.target.value)}
+            value={filters.specialtyId ?? "all"}
+            onChange={(e) =>
+              handleFilterChange(
+                "specialtyId",
+                e.target.value === "all" ? undefined : e.target.value,
+              )
+            }
             className="bg-white dark:bg-[#0D0F10] dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">Todas las especialidades</option>
-            {getUniqueSpecialties().map((specialty) => (
-              <option key={specialty} value={specialty}>
-                {specialty}
+            {specialtyOptions.map((specialty) => (
+              <option key={specialty.id} value={specialty.id}>
+                {specialty.name}
               </option>
             ))}
           </select>
@@ -293,14 +341,19 @@ export default function DoctorsPage() {
         {/* Clinic Filter */}
         <div>
           <select
-            value={clinicFilter}
-            onChange={(e) => setClinicFilter(e.target.value)}
+            value={filters.clinicId ?? "all"}
+            onChange={(e) =>
+              handleFilterChange(
+                "clinicId",
+                e.target.value === "all" ? undefined : e.target.value,
+              )
+            }
             className="bg-white dark:bg-[#0D0F10] dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">Todas las clínicas</option>
-            {getUniqueClinics().map((clinic) => (
-              <option key={clinic} value={clinic}>
-                {clinic}
+            {clinicOptions.map((clinic) => (
+              <option key={clinic.id} value={clinic.id}>
+                {clinic.name}
               </option>
             ))}
           </select>
@@ -309,12 +362,20 @@ export default function DoctorsPage() {
         {/* Status Filter */}
         <div>
           <select
-            value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(
-                e.target.value as "all" | "active" | "inactive"
-              )
+            value={
+              typeof filters.isActive === "boolean"
+                ? filters.isActive
+                  ? "active"
+                  : "inactive"
+                : "all"
             }
+            onChange={(e) => {
+              if (e.target.value === "all") {
+                handleFilterChange("isActive", undefined);
+              } else {
+                handleFilterChange("isActive", e.target.value === "active");
+              }
+            }}
             className="bg-white dark:bg-[#0D0F10] dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">Todos los estados</option>
@@ -327,35 +388,34 @@ export default function DoctorsPage() {
         <div className="flex items-center space-x-2">
           <button
             onClick={() =>
-              setSortOrder(sortOrder === "asc" ? "desc" : "asc")
+              handleFilterChange(
+                "sortOrder",
+                filters.sortOrder === "asc" ? "desc" : "asc",
+              )
             }
             className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
           >
-            {sortOrder === "asc" ? (
+            {filters.sortOrder === "asc" ? (
               <SortAsc className="w-4 h-4" />
             ) : (
               <SortDesc className="w-4 h-4" />
             )}
           </button>
           <select
-            value={sortBy}
+            value={filters.sortBy ?? "lastName"}
             onChange={(e) =>
-              setSortBy(
-                e.target.value as
-                  | "name"
-                  | "specialty"
-                  | "experience"
-                  | "rating"
-                  | "appointments"
+              handleFilterChange(
+                "sortBy",
+                e.target.value as typeof filters.sortBy,
               )
             }
             className="bg-white dark:bg-[#0D0F10] dark:text-gray-100 border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="name">Nombre</option>
-            <option value="specialty">Especialidad</option>
-            <option value="experience">Experiencia</option>
-            <option value="rating">Calificación</option>
-            <option value="appointments">Citas</option>
+            <option value="firstName">Nombre</option>
+            <option value="lastName">Apellido</option>
+            <option value="cmp">CMP</option>
+            <option value="createdAt">Fecha creación</option>
+            <option value="updatedAt">Última actualización</option>
           </select>
         </div>
       </div>
@@ -392,7 +452,7 @@ export default function DoctorsPage() {
           </tr>
         </thead>
         <tbody className="bg-white dark:bg-[#131619] divide-y divide-gray-200 dark:divide-gray-700">
-          {filteredDoctors.map((doctor, index) => (
+          {doctors.map((doctor, index) => (
             <tr 
               key={doctor.id} 
               className={`hover:bg-gray-50 dark:hover:bg-[#252a2e] transition-colors ${
@@ -515,10 +575,7 @@ export default function DoctorsPage() {
                     </button>
                   </Link>
                   <button
-                    onClick={() => {
-                      setSelectedDoctor(doctor);
-                      setDeleteModalOpen(true);
-                    }}
+                    onClick={() => handleOpenDeactivateModal(doctor)}
                     className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950 rounded-lg transition-colors"
                     title="Eliminar doctor"
                   >
@@ -532,14 +589,14 @@ export default function DoctorsPage() {
       </table>
     </div>
 
-    {filteredDoctors.length === 0 && (
+    {doctors.length === 0 && (
       <div className="text-center py-12">
         <UserCheck className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
         <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100">
           No se encontraron doctores
         </h3>
         <p className="text-sm text-gray-500 dark:text-gray-400">
-          {doctors.length === 0
+          {totalDoctors === 0
             ? "Comienza registrando tu primer doctor"
             : "Intenta ajustar los filtros de búsqueda"}
         </p>
@@ -547,81 +604,59 @@ export default function DoctorsPage() {
     )}
   </div>
 
-  {/* Inhabilitar Modal */}
-  {deleteModalOpen && (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-      <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-[#1C2023] dark:border-gray-700">
-        <div className="mt-3">
-          <div className="flex items-center justify-center w-12 h-12 mx-auto bg-yellow-100 dark:bg-yellow-900/20 rounded-full">
-            <AlertCircle className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-          </div>
-          <div className="mt-4 text-center">
-            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-              Inhabilitar Doctor
-            </h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-              Por motivos de{" "}
-              <strong>auditoría, historial médico y trazabilidad</strong>,
-              no es posible eliminar a un doctor del sistema.
-            </p>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-              En su lugar, puedes <strong>inhabilitar</strong> al Dr.{" "}
-              {selectedDoctor?.user?.firstName}{" "}
-              {selectedDoctor?.user?.lastName}. Esto impedirá que reciba
-              nuevas citas, pero su historial y registros se mantendrán
-              intactos.
-            </p>
-          </div>
-          <div className="flex justify-center space-x-4 mt-8">
-            <button
-              onClick={() => setDeleteModalOpen(false)}
-              disabled={isUpdating}
-              className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 focus:ring-4 focus:ring-gray-200 transition-colors disabled:opacity-50"
-            >
-              Cancelar
-            </button>
-            <button
-              onClick={handleDisable}
-              disabled={isUpdating}
-              className="px-4 py-2 bg-yellow-600 text-white text-sm font-medium rounded-lg hover:bg-yellow-700 focus:ring-4 focus:ring-yellow-300 transition-colors disabled:opacity-50 flex items-center"
-            >
-              {isUpdating ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Inhabilitando...
-                </>
-              ) : (
-                "Inhabilitar Doctor"
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )}
+  <DeactivateDoctorModal
+    open={deactivateModalOpen}
+    onClose={handleCloseDeactivateModal}
+    doctor={selectedDoctor}
+    validation={canDeactivateData ?? null}
+    isValidating={isValidatingDeactivate}
+    error={validationError}
+    onValidate={handleValidateDeactivate}
+    onConfirm={handleConfirmDeactivate}
+    isConfirming={isDeactivating}
+  />
 
   {/* Pagination */}
-  <div className="flex items-center justify-between bg-gray-50 dark:bg-[#0D0F10] px-6 py-3 rounded-lg shadow border border-card-border">
+  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gray-50 dark:bg-[#0D0F10] px-6 py-3 rounded-lg shadow border border-card-border">
     <div className="text-sm text-gray-700 dark:text-gray-300">
-      Mostrando{" "}
-      <span className="font-medium">{filteredDoctors.length}</span> de{" "}
-      <span className="font-medium">{doctors.length}</span> doctores
+      Mostrando <span className="font-medium">{doctors.length}</span> de {" "}
+      <span className="font-medium">{totalDoctors}</span> doctores
     </div>
 
-    {/* Espacio para futura paginación */}
-    <div className="flex space-x-2">
-      <button
-        disabled
-        className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 rounded-lg cursor-not-allowed"
+    <div className="flex items-center gap-2">
+      <select
+        value={filters.limit ?? 10}
+        onChange={(e) => handleFilterChange("limit", Number(e.target.value))}
+        className="px-3 py-1 text-sm bg-white dark:bg-[#131619] border border-gray-200 dark:border-gray-700 rounded-lg"
       >
-        Anterior
-      </button>
-      <button
-        disabled
-        className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 rounded-lg cursor-not-allowed"
-      >
-        Siguiente
-      </button>
+        {[10, 20, 50, 100].map((option) => (
+          <option key={option} value={option}>
+            {option} / página
+          </option>
+        ))}
+      </select>
+
+      <div className="flex items-center space-x-2">
+        <button
+          onClick={() => handleFilterChange("page", Math.max(1, currentPage - 1))}
+          disabled={currentPage <= 1}
+          className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Anterior
+        </button>
+        <span className="text-sm text-gray-600 dark:text-gray-300">
+          Página {currentPage} de {totalPages}
+        </span>
+        <button
+          onClick={() => handleFilterChange("page", Math.min(totalPages, currentPage + 1))}
+          disabled={currentPage >= totalPages}
+          className="px-3 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+        >
+          Siguiente
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   </div>
 </div>

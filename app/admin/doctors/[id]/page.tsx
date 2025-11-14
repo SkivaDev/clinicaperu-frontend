@@ -7,6 +7,7 @@ import {
   ArrowLeft, 
   Save, 
   AlertCircle, 
+  AlertTriangle,
   CheckCircle, 
   UserCheck,
   Stethoscope,
@@ -24,40 +25,34 @@ import {
   EyeOff,
   Loader2,
   History,
-  Users
+  Users,
+  Info,
 } from 'lucide-react';
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { updateDoctorSchema, UpdateDoctorPayload, UpdateDoctorFormData } from "@/lib/validations/doctor";
-import { useDoctors, useDoctor } from '@/hooks/useDoctors';
+import { useDoctors, useDoctor, useDoctorCanDeactivate } from '@/hooks/useDoctors';
 import { useSpecialties } from '@/hooks/useSpecialties';
 import { useClinics } from '@/hooks/useClinics';
-
-// // Mock data para especialidades y clínicas - en producción vendrían de API
-// const specialties = [
-//   { id: '1', name: 'Cardiología' },
-//   { id: '2', name: 'Dermatología' },
-//   { id: '3', name: 'Neurología' },
-//   { id: '4', name: 'Pediatría' },
-//   { id: '5', name: 'Ginecología' },
-// ];
-
-// const clinics = [
-//   { id: '1', name: 'Clínica San Juan' },
-//   { id: '2', name: 'Centro Médico El Sol' },
-//   { id: '3', name: 'Hospital Nacional' },
-// ];
+import type { CanDeactivateDoctorResponse } from '@/types/doctor';
 
 export default function EditDoctorPage() {
   const params = useParams();
   const doctorId = params?.id as string;
   
-  const { updateDoctor, isUpdating, updateError, isUpdated } = useDoctors();
+  const { updateDoctor, isUpdating, updateError, isUpdated } = useDoctors({ syncUrl: false });
   const { data: doctor, isLoading: isDoctorLoading, isError: isDoctorError } = useDoctor(doctorId);
   const { specialties } = useSpecialties();
   const { clinics } = useClinics();
 
-  
+  const { refetch: refetchCanDeactivate, isFetching: isCheckingDeactivate } =
+    useDoctorCanDeactivate(doctorId);
+
+  const [showDeactivateWarning, setShowDeactivateWarning] = React.useState(false);
+  const [deactivationBlocked, setDeactivationBlocked] = React.useState(false);
+  const [deactivationInfo, setDeactivationInfo] = React.useState<CanDeactivateDoctorResponse | null>(null);
+  const [deactivationErrorMessage, setDeactivationErrorMessage] = React.useState<string | null>(null);
+
   const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -143,6 +138,48 @@ export default function EditDoctorPage() {
     setImagePreview(doctor?.user?.profileImage || null);
   };
 
+  const handleStatusToggle = async () => {
+    if (!doctor) return;
+
+    const newStatus = !isActive;
+    setDeactivationErrorMessage(null);
+
+    if (!newStatus && doctor.isActive) {
+      setShowDeactivateWarning(true);
+      setDeactivationBlocked(false);
+      setDeactivationInfo(null);
+
+      const result = await refetchCanDeactivate();
+
+      if (result.error) {
+        setDeactivationErrorMessage(
+          result.error instanceof Error
+            ? result.error.message
+            : "No se pudo validar la desactivación. Intenta nuevamente.",
+        );
+        setDeactivationBlocked(true);
+        return;
+      }
+
+      const validation = result.data ?? null;
+      setDeactivationInfo(validation);
+
+      if (validation && !validation.canDeactivate) {
+        setDeactivationBlocked(true);
+        return;
+      }
+    } else {
+      setShowDeactivateWarning(false);
+      setDeactivationBlocked(false);
+      setDeactivationInfo(null);
+      setDeactivationErrorMessage(null);
+    }
+
+    if (deactivationBlocked) return;
+
+    setValue("isActive", newStatus, { shouldDirty: true });
+  };
+
   const handleReset = () => {
     if (doctor) {
       reset({
@@ -169,6 +206,10 @@ export default function EditDoctorPage() {
         setImagePreview(null);
       }
       setSelectedImage(null);
+      setShowDeactivateWarning(false);
+      setDeactivationBlocked(false);
+      setDeactivationInfo(null);
+      setDeactivationErrorMessage(null);
     }
   };
 
@@ -184,6 +225,32 @@ export default function EditDoctorPage() {
 
   const onSubmit: SubmitHandler<UpdateDoctorPayload> = async (data) => {
     if (!doctor) return;
+
+    setDeactivationErrorMessage(null);
+
+    if (data.isActive === false && doctor.isActive) {
+      const result = await refetchCanDeactivate();
+
+      if (result.error) {
+        setDeactivationErrorMessage(
+          result.error instanceof Error
+            ? result.error.message
+            : "No se pudo validar la desactivación. Intenta nuevamente.",
+        );
+        setShowDeactivateWarning(true);
+        setDeactivationBlocked(true);
+        return;
+      }
+
+      const validation = result.data ?? null;
+      setDeactivationInfo(validation);
+
+      if (validation && !validation.canDeactivate) {
+        setShowDeactivateWarning(true);
+        setDeactivationBlocked(true);
+        return;
+      }
+    }
 
     // Only send changed fields
     const changedData: Partial<UpdateDoctorPayload> = {};
@@ -890,9 +957,8 @@ export default function EditDoctorPage() {
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  onClick={() =>
-                    setValue("isActive", !isActive, { shouldDirty: true })
-                  }
+                  onClick={handleStatusToggle}
+                  disabled={isUpdating || isCheckingDeactivate}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                     isActive ? "bg-blue-600" : "bg-gray-200"
                   }`}
@@ -917,15 +983,114 @@ export default function EditDoctorPage() {
                   )}
                 </span>
               </div>
-              {doctor && !isActive && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <div className="flex items-center">
-                    <AlertCircle className="w-4 h-4 text-amber-600 mr-2" />
-                    <p className="text-amber-700 text-xs">
-                      Advertencia: Desactivar al doctor cancelará todas sus citas pendientes 
-                      y no podrá recibir nuevas citas hasta que sea reactivado.
-                    </p>
-                  </div>
+              {showDeactivateWarning && (
+                <div className="space-y-3 mt-3">
+                  {isCheckingDeactivate && (
+                    <div className="flex items-center text-sm text-blue-600">
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Validando si el doctor puede ser desactivado...
+                    </div>
+                  )}
+
+                  {deactivationErrorMessage && (
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-start gap-2">
+                      <AlertTriangle className="w-4 h-4 mt-0.5" />
+                      <span>{deactivationErrorMessage}</span>
+                    </div>
+                  )}
+
+                  {deactivationInfo && !deactivationInfo.canDeactivate && (
+                    <div className="space-y-3">
+                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div className="flex items-start gap-2">
+                          <AlertTriangle className="w-5 h-5 text-red-600" />
+                          <div>
+                            <p className="text-sm font-semibold text-red-700">
+                              No se puede desactivar al doctor actualmente
+                            </p>
+                            {deactivationInfo.reasons.length > 0 && (
+                              <ul className="mt-2 space-y-1 text-sm text-red-700">
+                                {deactivationInfo.reasons.map((reason, index) => (
+                                  <li key={index} className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span>{reason}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {deactivationInfo.metadata && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div className="p-3 bg-muted/50 rounded-lg text-center">
+                            <p className="text-2xl font-bold text-card-foreground">
+                              {deactivationInfo.metadata.upcomingAppointments}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Citas futuras
+                            </p>
+                          </div>
+                          <div className="p-3 bg-muted/50 rounded-lg text-center">
+                            <p className="text-2xl font-bold text-card-foreground">
+                              {deactivationInfo.metadata.activeSchedules}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Horarios activos
+                            </p>
+                          </div>
+                          <div className="p-3 bg-muted/50 rounded-lg text-center">
+                            <p className="text-2xl font-bold text-card-foreground">
+                              {deactivationInfo.metadata.activePatients}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">
+                              Pacientes en seguimiento
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {deactivationInfo && deactivationInfo.canDeactivate && (
+                    <div className="space-y-3">
+                      <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-start gap-2">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <div>
+                            <p className="text-sm font-semibold text-green-700">
+                              El doctor puede ser desactivado
+                            </p>
+                            <p className="text-sm text-green-700 mt-1">
+                              No se encontraron citas futuras ni horarios activos que bloqueen la desactivación.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {deactivationInfo.warnings.length > 0 && (
+                        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                          <div className="flex items-start gap-2">
+                            <Info className="w-5 h-5 text-blue-600" />
+                            <div>
+                              <p className="text-sm font-semibold text-blue-700">
+                                Consideraciones
+                              </p>
+                              <ul className="mt-2 space-y-1 text-sm text-blue-700">
+                                {deactivationInfo.warnings.map((warning, index) => (
+                                  <li key={index} className="flex items-start">
+                                    <span className="mr-2">•</span>
+                                    <span>{warning}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -23,6 +23,7 @@ import { DeactivateSpecialtyModal } from "@/components/admin/specialties/Deactiv
 export default function SpecialtiesPage() {
   const {
     specialties,
+    stats,
     meta,
     isLoading,
     error: fetchError,
@@ -140,7 +141,7 @@ export default function SpecialtiesPage() {
             <div className="ml-4">
               <p className="text-sm text-foreground">Total Especialidades</p>
               <p className="text-2xl font-bold text-info mt-1">
-                {meta?.total ?? 0}
+                {stats?.totalSpecialties ?? 0}
               </p>
             </div>
           </div>
@@ -157,7 +158,7 @@ export default function SpecialtiesPage() {
             <div className="ml-4">
               <p className="text-sm text-foreground">Activas</p>
               <p className="text-2xl font-bold text-success mt-1">
-                {specialties?.filter((s) => s.isActive).length ?? 0}
+                {stats?.activeSpecialties ?? 0}
               </p>
             </div>
           </div>
@@ -174,7 +175,7 @@ export default function SpecialtiesPage() {
             <div className="ml-4">
               <p className="text-sm text-foreground">Total Doctores</p>
               <p className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-1">
-                {specialties?.reduce((total, s) => total + (s.doctorsCount || 0), 0) ?? 0}
+                {stats?.totalDoctors ?? 0}
               </p>
             </div>
           </div>

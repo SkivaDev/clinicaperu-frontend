@@ -72,6 +72,17 @@ export interface PublicDoctor {
   };
 }
 
+export interface CanDeactivateDoctorResponse {
+  canDeactivate: boolean;
+  reasons: string[];
+  warnings: string[];
+  metadata?: {
+    upcomingAppointments: number;
+    activeSchedules: number;
+    activePatients: number;
+  };
+}
+
 export interface PublicDoctorDetail extends PublicDoctor {
   schedules: Array<{
     dayOfWeek: number;

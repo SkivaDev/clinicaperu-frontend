@@ -13,8 +13,9 @@ export interface ApiResponse<T> {
   statusCode: number;
   message: string;
   data: T;
-  error?: string;
+  stats: SpecialtyStats;
   meta?: ApiMeta;
+  error?: string;
   timestamp: string;
 }
 
@@ -25,6 +26,14 @@ export interface ApiMeta {
   totalPages: number;
   hasNextPage: boolean;
   hasPrevPage: boolean;
+}
+
+export interface SpecialtyStats {
+  totalSpecialties: number;
+  activeSpecialties: number;
+  inactiveSpecialties: number;
+  totalDoctors: number;
+  activeDoctors: number;
 }
 
 export const useSpecialties = () => {
@@ -119,6 +128,7 @@ const deactivateSpecialtyMutation = useMutation({
     // Queries
     specialties: specialtiesQuery.data?.data ?? [],
     meta: specialtiesQuery.data?.meta,
+    stats: specialtiesQuery.data?.stats,
     isLoading: specialtiesQuery.isLoading,
     isError: specialtiesQuery.isError,
     error: specialtiesQuery.error,

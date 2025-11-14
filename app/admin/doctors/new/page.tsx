@@ -30,7 +30,7 @@ import { useClinics } from '@/hooks/useClinics';
 import { useSpecialties } from '@/hooks/useSpecialties';
 
 export default function NewDoctorPage() {
-  const { createDoctor, isCreating, createError, isCreated } = useDoctors();
+  const { createDoctor, isCreating, createError, isCreated } = useDoctors({ syncUrl: false });
   const { clinics } = useClinics();
   const { specialties } = useSpecialties();
   const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
