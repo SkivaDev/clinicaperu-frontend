@@ -5,6 +5,7 @@ import type {
   CreatePatientInput,
   UpdatePatientInput,
   ApiResponse,
+  CanDeactivatePatientResponse,
 } from "@/types/patient";
 
 export const patientsApi = {
@@ -49,6 +50,22 @@ export const patientsApi = {
   delete: async (id: string): Promise<{ message: string }> => {
     const { data } = await apiClient.delete<ApiResponse<{ message: string }>>(
       `/patients/admin/${id}` 
+    );
+    return data.data;
+  },
+
+  // Validar desactivación de paciente
+  canDeactivate: async (id: string): Promise<CanDeactivatePatientResponse> => {
+    const { data } = await apiClient.get<ApiResponse<CanDeactivatePatientResponse>>(
+      `/patients/admin/${id}/can-deactivate`,
+    );
+    return data.data;
+  },
+
+  // Desactivar explícitamente paciente
+  deactivate: async (id: string): Promise<PatientDetail> => {
+    const { data } = await apiClient.patch<ApiResponse<PatientDetail>>(
+      `/patients/admin/${id}/deactivate`,
     );
     return data.data;
   },

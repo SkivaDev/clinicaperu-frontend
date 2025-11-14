@@ -87,6 +87,15 @@ export interface UpdatePatientInput {
   isActive?: boolean;
 }
 
+export interface CanDeactivatePatientResponse {
+  canDeactivate: boolean;
+  reasons: string[];
+  warnings: string[];
+  metadata: {
+    futureAppointments: number;
+  };
+}
+
 export interface ApiResponse<T> {
   statusCode: number;
   message: string;
