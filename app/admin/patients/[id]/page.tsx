@@ -35,10 +35,10 @@ export default function PatientDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-96">
+      <div className="flex items-center justify-center h-96 bg-white dark:bg-[#0D0F10]">
         <div className="text-center animate-fade-in">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Cargando paciente...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary dark:border-primary/70 mx-auto mb-4"></div>
+          <p className="text-muted-foreground dark:text-gray-300">Cargando paciente...</p>
         </div>
       </div>
     );
@@ -46,15 +46,15 @@ export default function PatientDetailPage() {
 
   if (error || !patient) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <p className="text-error text-lg font-semibold">
+      <div className="flex items-center justify-center h-96 bg-white dark:bg-[#0D0F10]">
+        <div className="text-center bg-white dark:bg-[#131619] border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg px-8 py-10">
+          <p className="text-error dark:text-red-400 text-lg font-semibold">
             Error al cargar el paciente
           </p>
-          <p className="text-muted-foreground mt-2">Por favor, intenta nuevamente</p>
+          <p className="text-muted-foreground dark:text-gray-300 mt-2">Por favor, intenta nuevamente</p>
           <button
             onClick={() => router.push("/admin/patients")}
-            className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all duration-300"
+            className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 dark:bg-primary/80 dark:hover:bg-primary/70 transition-all duration-300"
           >
             Volver a la lista
           </button>
@@ -96,15 +96,15 @@ export default function PatientDetailPage() {
       <div className="flex items-center space-x-4 animate-slide-down">
         <button
           onClick={() => router.push("/admin/patients")}
-          className="p-2 hover:bg-muted rounded-lg transition-all duration-300"
+          className="p-2 hover:bg-muted dark:hover:bg-muted/40 rounded-lg transition-all duration-300"
         >
-          <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+          <ArrowLeft className="w-5 h-5 text-muted-foreground dark:text-gray-300" />
         </button>
         <div>
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
             Detalle del Paciente
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground dark:text-gray-300 mt-1">
             Información completa y historial de citas
           </p>
         </div>
@@ -119,97 +119,97 @@ export default function PatientDetailPage() {
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <Card className="border-l-4 border-l-info hover:shadow-xl transition-all duration-300 animate-slide-up">
+        <Card className="border-l-4 border-l-info dark:border-l-info/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Total de Citas</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">Total de Citas</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.totalAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-info/10 rounded-lg">
-                <Calendar className="w-8 h-8 text-info" />
+              <div className="p-3 bg-info/10 dark:bg-info/20 rounded-lg">
+                <Calendar className="w-8 h-8 text-info dark:text-info" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-success hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.1s'}}>
+        <Card className="border-l-4 border-l-success dark:border-l-green-500/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.1s'}}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Atendidas</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">Atendidas</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.attendedAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-success/10 rounded-lg">
-                <CheckCircle className="w-8 h-8 text-success" />
+              <div className="p-3 bg-success/10 dark:bg-green-900/30 rounded-lg">
+                <CheckCircle className="w-8 h-8 text-success dark:text-green-300" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-warning hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.2s'}}>
+        <Card className="border-l-4 border-l-warning dark:border-l-yellow-500/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.2s'}}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Pendientes</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">Pendientes</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.pendingAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-warning/10 rounded-lg">
-                <Clock className="w-8 h-8 text-warning" />
+              <div className="p-3 bg-warning/10 dark:bg-yellow-900/30 rounded-lg">
+                <Clock className="w-8 h-8 text-warning dark:text-yellow-300" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-primary hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.3s'}}>
+        <Card className="border-l-4 border-l-primary dark:border-l-blue-500/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.3s'}}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Confirmadas</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">Confirmadas</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.confirmedAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-primary/10 rounded-lg">
-                <CheckCircle className="w-8 h-8 text-primary" />
+              <div className="p-3 bg-primary/10 dark:bg-blue-900/30 rounded-lg">
+                <CheckCircle className="w-8 h-8 text-primary dark:text-blue-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-error hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.4s'}}>
+        <Card className="border-l-4 border-l-error dark:border-l-red-500/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.4s'}}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">Canceladas</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">Canceladas</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.cancelledAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-error/10 rounded-lg">
-                <XCircle className="w-8 h-8 text-error" />
+              <div className="p-3 bg-error/10 dark:bg-red-900/30 rounded-lg">
+                <XCircle className="w-8 h-8 text-error dark:text-red-400" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-l-4 border-l-muted hover:shadow-xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.5s'}}>
+        <Card className="border-l-4 border-l-muted dark:border-l-gray-500/70 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 animate-slide-up" style={{animationDelay: '0.5s'}}>
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-muted-foreground">No Asistió</p>
-                <p className="text-3xl font-bold text-card-foreground mt-2">
+                <p className="text-sm font-medium text-muted-foreground dark:text-gray-400">No Asistió</p>
+                <p className="text-3xl font-bold text-card-foreground dark:text-gray-100 mt-2">
                   {patient.statistics.noShowAppointments}
                 </p>
               </div>
-              <div className="p-3 bg-muted/10 rounded-lg">
-                <AlertCircle className="w-8 h-8 text-muted-foreground" />
+              <div className="p-3 bg-muted/10 dark:bg-muted/20 rounded-lg">
+                <AlertCircle className="w-8 h-8 text-muted-foreground dark:text-gray-300" />
               </div>
             </div>
           </CardContent>

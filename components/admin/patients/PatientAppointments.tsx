@@ -33,11 +33,11 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
 
   const getStatusBadge = (status: AppointmentStatus) => {
     const badges = {
-      PENDING: "bg-yellow-100 text-yellow-800",
-      CONFIRMED: "bg-blue-100 text-blue-800",
-      ATTENDED: "bg-green-100 text-green-800",
-      CANCELLED: "bg-red-100 text-red-800",
-      NO_SHOW: "bg-gray-100 text-gray-800",
+      PENDING: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
+      CONFIRMED: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
+      ATTENDED: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+      CANCELLED: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+      NO_SHOW: "bg-gray-100 text-gray-800 dark:bg-gray-700/30 dark:text-gray-300",
     };
 
     const labels = {
@@ -59,13 +59,13 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
 
   if (appointments.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+      <div className="bg-white dark:bg-[#131619] border border-gray-200 dark:border-gray-700 rounded-lg shadow p-6">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
           Historial de Citas
         </h3>
         <div className="text-center py-12">
-          <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <p className="text-sm text-gray-500">
+          <Calendar className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             Este paciente no tiene citas registradas
           </p>
         </div>
@@ -74,15 +74,15 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-lg shadow p-6">
+    <div className="bg-white dark:bg-[#131619] border border-gray-200 dark:border-gray-700 rounded-lg shadow p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Historial de Citas
         </h3>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as AppointmentStatus | "all")}
-          className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         >
           <option value="all">Todas</option>
           <option value="PENDING">Pendientes</option>
@@ -99,18 +99,18 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
           return (
             <div
               key={appointment.id}
-              className="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors"
+              className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:bg-gray-50 dark:hover:bg-[#171B1E] transition-colors"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <Calendar className="w-5 h-5 text-blue-600" />
+                  <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                    <Calendar className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       {date} - {time}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
                       Creada el {formatDateTime(appointment.createdAt).date}
                     </p>
                   </div>
@@ -120,30 +120,30 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 ml-14">
                 <div className="flex items-center space-x-2">
-                  <User className="w-4 h-4 text-gray-400" />
+                  <User className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                   <div>
-                    <p className="text-xs text-gray-500">Doctor</p>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Doctor</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       {appointment.doctorName}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-2">
-                  <Stethoscope className="w-4 h-4 text-gray-400" />
+                  <Stethoscope className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                   <div>
-                    <p className="text-xs text-gray-500">Especialidad</p>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Especialidad</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       {appointment.specialty}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-2">
-                  <Building2 className="w-4 h-4 text-gray-400" />
+                  <Building2 className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                   <div>
-                    <p className="text-xs text-gray-500">Clínica</p>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Clínica</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                       {appointment.clinic}
                     </p>
                   </div>
@@ -151,10 +151,10 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
 
                 {appointment.reason && (
                   <div className="flex items-center space-x-2">
-                    <FileText className="w-4 h-4 text-gray-400" />
+                    <FileText className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                     <div>
-                      <p className="text-xs text-gray-500">Motivo</p>
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">Motivo</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {appointment.reason}
                       </p>
                     </div>
@@ -168,7 +168,7 @@ export const PatientAppointments: React.FC<PatientAppointmentsProps> = ({
 
       {filteredAppointments.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             No hay citas con el filtro seleccionado
           </p>
         </div>
