@@ -11,7 +11,6 @@ import {
   MapPin,
   Users,
   Bed,
-  AlertCircle,
   CheckCircle,
   Filter,
   SortAsc,
@@ -20,10 +19,11 @@ import {
   Mail,
   Eye,
 } from "lucide-react";
-import { useClinics } from "@/hooks/useClinics";
+import { useClinics, useCanDeactivateClinic } from "@/hooks/useClinics";
 import { Clinic } from "@/types/clinics/clinic";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { DeactivateClinicModal } from "@/components/admin/clinics/DeactivateClinicModal";
 
 export default function ClinicsPage() {
   const {
@@ -33,6 +33,8 @@ export default function ClinicsPage() {
     isLoading,
     error: fetchError,
     updateClinic,
+    deactivateClinic,
+    isDeactivating,
   } = useClinics();
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -43,8 +45,24 @@ export default function ClinicsPage() {
     "name" | "doctorCount" | "roomCount" | "createdAt"
   >("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
-  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deactivateModalOpen, setDeactivateModalOpen] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
+
+  const {
+    data: canDeactivateData,
+    isFetching: isValidatingDeactivate,
+    error: canDeactivateError,
+    refetch: refetchCanDeactivate,
+  } = useCanDeactivateClinic(selectedClinic?.id, {
+    enabled: Boolean(deactivateModalOpen && selectedClinic?.id),
+  });
+
+  const deactivateValidationError = useMemo(() => {
+    if (!canDeactivateError) return null;
+    if (canDeactivateError instanceof Error) return canDeactivateError.message;
+    // @ts-expect-error unknown error shape from API
+    return canDeactivateError?.response?.data?.message ?? "No se pudo validar la desactivación.";
+  }, [canDeactivateError]);
 
   // 🔥 Lógica central en un useMemo
   const filteredClinics = useMemo(() => {
@@ -65,41 +83,67 @@ export default function ClinicsPage() {
       return matchesSearch && matchesStatus;
     });
 
+    const getSortValue = (clinic: Clinic): number | string => {
+      switch (sortBy) {
+        case "name":
+          return clinic.name.toLowerCase();
+        case "doctorCount":
+          return clinic.doctors?.length ?? 0;
+        case "roomCount":
+          return clinic.rooms?.length ?? 0;
+        case "createdAt":
+          return new Date(clinic.createdAt).getTime();
+        default:
+          return clinic.name.toLowerCase();
+      }
+    };
+
     // Ordenar
     const sortedResult = result.sort((a, b) => {
-      let aValue = a[sortBy];
-      let bValue = b[sortBy];
+      const aValue = getSortValue(a);
+      const bValue = getSortValue(b);
 
-      if (sortBy === "createdAt") {
-        aValue = new Date(a.createdAt).getTime();
-        bValue = new Date(b.createdAt).getTime();
+      if (typeof aValue === "string" && typeof bValue === "string") {
+        const comparison = aValue.localeCompare(bValue);
+        return sortOrder === "asc" ? comparison : -comparison;
       }
+
+      if (aValue === bValue) return 0;
 
       if (sortOrder === "asc") {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
+        return (aValue as number) > (bValue as number) ? 1 : -1;
       }
+
+      return (aValue as number) < (bValue as number) ? 1 : -1;
     });
 
     return sortedResult;
   }, [clinics, searchTerm, statusFilter, sortBy, sortOrder]);
 
-  const handleDelete = async () => {
-    if (!selectedClinic) return;
-
-    deleteClinic(selectedClinic.id, {
-      onSuccess: () => {
-        setDeleteModalOpen(false);
-        setSelectedClinic(null);
-      },
-    });
-  };
-
   const handleToggleStatus = async (clinic: Clinic) => {
     updateClinic({
       id: clinic.id,
       data: { isActive: !clinic.isActive },
+    });
+  };
+
+  const handleOpenDeactivateModal = (clinic: Clinic) => {
+    setSelectedClinic(clinic);
+    setDeactivateModalOpen(true);
+  };
+
+  const handleCloseDeactivateModal = () => {
+    setDeactivateModalOpen(false);
+    setSelectedClinic(null);
+  };
+
+  const handleConfirmDeactivate = () => {
+    if (!selectedClinic) return;
+
+    deactivateClinic(selectedClinic.id, {
+      onSuccess: () => {
+        handleCloseDeactivateModal();
+      },
     });
   };
 
@@ -395,10 +439,7 @@ export default function ClinicsPage() {
                         </button>
                       </Link>
                       <button
-                        onClick={() => {
-                          setSelectedClinic(clinic);
-                          setDeleteModalOpen(true);
-                        }}
+                        onClick={() => handleOpenDeactivateModal(clinic)}
                         className="p-2 text-red-600 hover:text-red-900 hover:bg-red-100 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950 rounded-lg transition-colors"
                         title="Eliminar clínica"
                       >
@@ -427,47 +468,17 @@ export default function ClinicsPage() {
         )}
       </div>
 
-      {/* Delete Modal */}
-      {deleteModalOpen && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-          <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white dark:bg-[#1C2023] dark:border-gray-700">
-            <div className="mt-3">
-              <div className="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 dark:bg-red-900/20 rounded-full">
-                <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
-              </div>
-              <div className="mt-4 text-center">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                  Eliminar Clínica
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                  ¿Estás seguro de que deseas eliminar la clínica &quot;
-                  {selectedClinic?.name}&quot;? Esta acción eliminará también
-                  todas las salas asociadas y no se puede deshacer.
-                </p>
-                <div className="flex justify-center space-x-4 mt-6">
-                  {/* <button
-                    onClick={() => setDeleteModalOpen(false)}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-md hover:bg-gray-400 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    onClick={handleDelete}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 flex items-center"
-                  >
-                    {isDeleting && (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    )}
-                    Eliminar
-                  </button> */}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <DeactivateClinicModal
+        open={deactivateModalOpen}
+        onClose={handleCloseDeactivateModal}
+        clinic={selectedClinic}
+        validation={canDeactivateData ?? null}
+        isValidating={isValidatingDeactivate}
+        error={deactivateValidationError}
+        onValidate={refetchCanDeactivate}
+        onConfirm={handleConfirmDeactivate}
+        isConfirming={isDeactivating}
+      />
     </div>
   );
 }

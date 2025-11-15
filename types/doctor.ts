@@ -38,12 +38,21 @@ export interface CreateDoctorRequest {
 }
 
 export interface UpdateDoctorRequest {
+  dni?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string | null;
+  dayOfBirth?: string;
+  gender?: User["gender"];
   cmp?: number;
   isActive?: boolean;
-  yearsOfExperience?: number;
-  consultationPrice?: number;
+  yearsOfExperience?: number | null;
+  consultationPrice?: number | null;
   specialtyId?: string;
   clinicId?: string;
+  password?: string;
+  profileImage?: string | null;
 }
 
 // Types para datos públicos (sin información sensible)

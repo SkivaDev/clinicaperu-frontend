@@ -558,14 +558,14 @@ export default function DoctorsPage() {
               </td>
               <td className="px-6 py-4 text-right">
                 <div className="flex items-center justify-end space-x-2">
-                  <Link href={`/admin/doctors/${doctor.id}/schedule`}>
+                  {/*TODO: <Link href={`/admin/doctors/${doctor.id}/schedule`}>
                     <button
                       className="p-2 text-purple-600 hover:text-purple-900 hover:bg-purple-100 dark:text-purple-400 dark:hover:text-purple-300 dark:hover:bg-purple-950 rounded-lg transition-colors"
                       title="Gestionar horarios"
                     >
                       <Clock className="w-4 h-4" />
                     </button>
-                  </Link>
+                  </Link> */}
                   <Link href={`/admin/doctors/${doctor.id}`}>
                     <button
                       className="p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-100 dark:text-blue-400 dark:hover:text-blue-300 dark:hover:bg-blue-950 rounded-lg transition-colors"

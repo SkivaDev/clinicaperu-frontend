@@ -48,12 +48,19 @@ export default function NewClinicPage() {
   const email = watch('email') || '';
   const isActive = watch('isActive') ?? true;
 
-  // const [success, setSuccess] = React.useState(false);
-  // const [error, setError] = React.useState<string | null>(null);
-
   const onSubmit: SubmitHandler<CreateClinicPayload> = async (data) => {
-    console.log(data);
-    createClinic(data);
+    const sanitizedPayload: CreateClinicPayload = {
+      ...data,
+      name: data.name.trim(),
+      address: data.address.trim(),
+      ubigeoDist: data.ubigeoDist.trim(),
+      ubigeoProv: data.ubigeoProv.trim(),
+      ubigeoDept: data.ubigeoDept.trim(),
+      phone: data.phone?.trim() ? data.phone.trim() : undefined,
+      email: data.email?.trim() ? data.email.trim().toLowerCase() : undefined,
+    };
+
+    createClinic(sanitizedPayload);
   };
 
   if (isCreated) {

@@ -20,7 +20,8 @@ import {
   BarChart3,
   ArrowUpRight,
   ArrowDownRight,
-  Plus
+  Plus,
+  User
 } from 'lucide-react';
 import { useDoctors } from '@/hooks/useDoctors';
 import { useClinics } from '@/hooks/useClinics';
@@ -346,18 +347,18 @@ export default function AdminDashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Link href="/admin/appointments/new" className="flex items-center justify-between p-3 bg-info/10 hover:bg-info/20 rounded-lg transition-colors group">
+            <Link href="/admin/doctors/new" className="flex items-center justify-between p-3 bg-info/10 hover:bg-info/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <Calendar className="w-5 h-5 text-info mr-3" />
-                <span className="font-medium text-card-foreground">Nueva Cita</span>
+                <UserCog className="w-5 h-5 text-info mr-3" />
+                <span className="font-medium text-card-foreground">Nuevo Doctor</span>
               </div>
               <ArrowUpRight className="w-4 h-4 text-info opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
   
-            <Link href="/admin/doctors/new" className="flex items-center justify-between p-3 bg-success/10 hover:bg-success/20 rounded-lg transition-colors group">
+            <Link href="/admin/patients" className="flex items-center justify-between p-3 bg-success/10 hover:bg-success/20 rounded-lg transition-colors group">
               <div className="flex items-center">
-                <UserCog className="w-5 h-5 text-success mr-3" />
-                <span className="font-medium text-card-foreground">Nuevo Doctor</span>
+                <User className="w-5 h-5 text-success mr-3" />
+                <span className="font-medium text-card-foreground">Nuevo Paciente</span>
               </div>
               <ArrowUpRight className="w-4 h-4 text-success opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
@@ -490,10 +491,10 @@ export default function AdminDashboard() {
               <ClipboardList className="w-5 h-5 mr-2 text-info" />
               Citas Recientes
             </CardTitle>
-            <Link href="/admin/appointments" className="text-sm text-info hover:text-info/80 font-medium flex items-center">
+            {/*TODO: <Link href="/admin/appointments" className="text-sm text-info hover:text-info/80 font-medium flex items-center">
               Ver todas
               <ArrowUpRight className="w-4 h-4 ml-1" />
-            </Link>
+            </Link> */}
           </div>
         </CardHeader>
         <CardContent className="p-0">

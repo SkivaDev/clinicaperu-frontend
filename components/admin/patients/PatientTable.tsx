@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Edit, Trash2, Eye, User, Mail, Phone, Calendar } from "lucide-react";
 import { PatientListItem } from "@/types/patient";
+import { getCdnUrl } from "@/lib/cdn";
 
 interface PatientTableProps {
   patients: PatientListItem[];
@@ -27,6 +28,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
   const getGenderLabel = (gender: "MALE" | "FEMALE") => {
     return gender === "MALE" ? "Masculino" : "Femenino";
   };
+
 
   if (patients.length === 0) {
     return (
@@ -89,7 +91,7 @@ export const PatientTable: React.FC<PatientTableProps> = ({
                 <div className="flex-shrink-0 h-10 w-10">
                   {patient.profileImage ? (
                     <img
-                      src={patient.profileImage}
+                      src={getCdnUrl(patient.profileImage)}
                       alt={patient.fullName}
                       className="h-10 w-10 rounded-full object-cover"
                     />

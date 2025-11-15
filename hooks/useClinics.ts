@@ -182,16 +182,27 @@ export const useClinic = (id: string | undefined) => {
   });
 };
 
-export const useCanDeactivateClinic = (id: string | undefined) => {
+interface UseCanDeactivateClinicOptions {
+  enabled?: boolean;
+}
+
+export const useCanDeactivateClinic = (
+  id: string | undefined,
+  options?: UseCanDeactivateClinicOptions,
+) => {
   return useQuery({
-    queryKey: [BASE_KEY, id, "can-deactivate"],
+    queryKey: [BASE_KEY, id ?? "unknown", "can-deactivate"],
     queryFn: async (): Promise<CanDeactivateResponse> => {
+      if (!id) {
+        throw new Error("No se pudo determinar la clínica para validar la desactivación.");
+      }
       const response = await apiClient.get(
         `/admin/clinics/${id}/can-deactivate`
       );
       return response.data.data;
     },
-    enabled: !!id,
+    enabled: options?.enabled ?? Boolean(id),
     staleTime: 1 * 60 * 1000,
+    retry: false,
   });
 };
