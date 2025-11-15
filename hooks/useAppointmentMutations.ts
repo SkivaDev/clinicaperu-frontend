@@ -7,6 +7,7 @@ interface BookingFormData {
   slotId: string;
   reason: string;
   notes?: string;
+  paymentMethod: 'SIMULATED_CARD' | 'CASH_AT_CLINIC';
 }
 
 interface DoctorBookingFormData extends BookingFormData {
@@ -84,9 +85,10 @@ export function useAppointmentMutations() {
     },
     onSuccess: () => {
       toast.success('¡Cita reservada exitosamente! Recibirás un email de confirmación.');
-      // Invalidate calendar and appointments queries
+      // Invalidate calendar, appointments and availability queries
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
       queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      queryClient.invalidateQueries({ queryKey: ['patient-availability-dashboard'] });
     },
     onError: (error: unknown, _variables, context) => {
       // Revert optimistic update on error

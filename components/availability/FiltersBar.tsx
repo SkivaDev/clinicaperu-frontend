@@ -7,11 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Search, 
   X, 
   Filter, 
   ChevronDown,
-  DollarSign,
   Clock,
   Calendar as CalendarIcon
 } from "lucide-react";
@@ -20,8 +18,6 @@ import { cn } from "@/lib/utils";
 
 export interface Filters {
   specialtyId: string;
-  search: string;
-  priceRange: [number, number];
   timeOfDay: 'all' | 'morning' | 'afternoon' | 'evening';
   date: string;
 }
@@ -53,7 +49,6 @@ export function FiltersBar({
 
   const activeFiltersCount = [
     filters.specialtyId,
-    filters.search,
     filters.timeOfDay !== 'all',
     filters.date,
   ].filter(Boolean).length;
@@ -181,21 +176,6 @@ export function FiltersBar({
             </div>
           </div>
 
-          {/* Búsqueda por nombre */}
-          <div>
-            <Label htmlFor="search">Buscar Doctor</Label>
-            <div className="relative mt-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                id="search"
-                placeholder="Nombre del doctor..."
-                value={filters.search}
-                onChange={(e) => updateFilter('search', e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-
           {/* Horario del día */}
           <div>
             <Label>Horario</Label>
@@ -241,16 +221,6 @@ export function FiltersBar({
                 onClick={() => updateFilter('specialtyId', '')}
               >
                 {selectedSpecialty?.name}
-                <X className="w-3 h-3" />
-              </Badge>
-            )}
-            {filters.search && (
-              <Badge
-                variant="outline"
-                className="gap-1 cursor-pointer hover:bg-destructive/10"
-                onClick={() => updateFilter('search', '')}
-              >
-                Búsqueda: {filters.search}
                 <X className="w-3 h-3" />
               </Badge>
             )}

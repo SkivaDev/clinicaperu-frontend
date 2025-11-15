@@ -15,7 +15,7 @@ export interface AvailabilityDoctor {
   id: string;
   cmp: number;
   consultationPrice: number | null;
-  rating: number;
+  rating: number | null;
   user: {
     firstName: string;
     lastName: string;

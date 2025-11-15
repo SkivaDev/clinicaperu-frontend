@@ -90,8 +90,6 @@ export default function PatientAvailabilityPage() {
     }),
   });
 
-  console.log("mis doctores", doctors)
-
   // Mutations
   const { bookAppointment, isBooking, cancelAppointment } = useAppointmentMutations();
 
@@ -232,8 +230,6 @@ export default function PatientAvailabilityPage() {
   // Adaptar filtros para FiltersBar
   const filtersForBar: Filters = {
     specialtyId: urlFilters.specialtyId || '',
-    search: urlFilters.search || '',
-    priceRange: [0, 1000],
     timeOfDay: urlFilters.timeOfDay || 'all',
     date: urlFilters.date || '',
   };
@@ -368,7 +364,6 @@ export default function PatientAvailabilityPage() {
   const handleFiltersChange = (newFilters: Filters) => {
     updateFilters({
       specialtyId: newFilters.specialtyId || null,
-      search: newFilters.search || null,
       timeOfDay: newFilters.timeOfDay !== 'all' ? newFilters.timeOfDay : null,
       date: newFilters.date || null,
     });

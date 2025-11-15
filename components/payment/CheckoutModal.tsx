@@ -1,12 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
-
-// Dynamically import confetti with no SSR
-const Confetti = dynamic(() => import('canvas-confetti').then((mod) => mod.default), {
-  ssr: false,
-});
 import { useRouter } from 'next/navigation';
 import { X, CheckCircle2, AlertTriangle, Loader2, Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
@@ -20,13 +14,14 @@ import { useProcessPayment } from '@/hooks/useProcessPayment';
 import { SimulatedCardFormData } from '@/lib/validations/payment';
 import { formatCurrency } from '@/lib/payment-utils';
 
-// Intentar importar confetti, pero hacerlo opcional
-let confetti: any = null;
-try {
-  confetti = require('canvas-confetti');
-} catch (e) {
-  // Confetti no instalado, continuar sin él
-  console.log('canvas-confetti no está instalado. Instalar con: npm install canvas-confetti');
+// Importar confetti de forma segura
+let confetti: ((options?: any) => Promise<null> | null) | null = null;
+if (typeof window !== 'undefined') {
+  try {
+    confetti = require('canvas-confetti');
+  } catch (e) {
+    console.warn('canvas-confetti no está instalado. La animación de éxito no estará disponible.');
+  }
 }
 
 interface CheckoutModalProps {
@@ -113,12 +108,14 @@ export function CheckoutModal({
   // Manejar éxito
   useEffect(() => {
     if (isSuccess && data && typeof window !== 'undefined') {
-      // Animación de confetti
-      Confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-      });
+      // Animación de confetti si está disponible
+      if (confetti) {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+        });
+      }
 
       setTimeout(() => {
         router.push('/patient/appointments');

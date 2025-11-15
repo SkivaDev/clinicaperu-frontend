@@ -63,15 +63,16 @@ export function BookingModal({
   const handleFormSubmit = (data: BookingFormData) => {
     if (!slot) return;
     onSubmit({ ...data, slotId: slot.id });
-    reset();
-    onOpenChange(false);
+    // No cerramos el modal aquí - el padre lo cierra en onSuccess
+    // Si hay error, el modal permanece abierto para que el usuario pueda corregir
   };
 
   if (!slot) return null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[550px]">
+      {/* <DialogContent className="sm:max-w-[550px]"> */}
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-6 h-6 text-primary" />

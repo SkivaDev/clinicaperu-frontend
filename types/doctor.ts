@@ -62,7 +62,7 @@ export interface PublicDoctor {
   cmp: number;
   yearsOfExperience: number | null;
   consultationPrice: number | null;
-  rating: number;
+  rating: number | null;
   attendedPatients: number;
   user: {
     firstName: string;
