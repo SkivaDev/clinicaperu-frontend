@@ -112,7 +112,7 @@ const RoomService = {
     };
   },
 
-  async update(clinicId: string, roomId: string, data: any): Promise<Room> {
+  async update(clinicId: string, roomId: string, data: UpdateRoomPayload): Promise<Room> {
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     if (data.roomNumber === '999') {
@@ -128,7 +128,7 @@ const RoomService = {
       floor: data.floor,
       capacity: data.capacity,
       isActive: data.isActive,
-      equipment: data.equipment?.map((eq: any) => eq.name) || [],
+      equipment: data.equipment?.map((eq: { name: string }) => eq.name) || [],
       appointmentCount: 45,
       createdAt: "2024-01-15T10:00:00.000Z",
       updatedAt: new Date().toISOString()
@@ -230,7 +230,8 @@ export default function EditRoomPage({ params }: EditRoomPageProps) {
       
       const updatedRoom = await RoomService.update(params.id, params.roomId, {
         ...data,
-        equipment: data.equipment.map(eq => eq.name).filter(name => name.trim() !== '')
+        // equipment: data.equipment.filter(eq => eq.name.trim() !== '')
+        equipment: data.equipment.map(eq => ({ name: eq.name })).filter(eq => eq.name.trim() !== '')
       });
       
       setRoom(updatedRoom);

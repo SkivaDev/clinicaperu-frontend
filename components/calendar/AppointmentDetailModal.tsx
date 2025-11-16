@@ -46,8 +46,7 @@ export function AppointmentDetailModal({
       isDoctor &&
       (appointment.status === AppointmentStatus.CONFIRMED || 
        appointment.status === AppointmentStatus.NO_SHOW) &&
-      appointmentDate <= today &&
-      appointment.status !== AppointmentStatus.ATTENDED
+      appointmentDate <= today
     );
   };
 

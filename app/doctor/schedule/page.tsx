@@ -27,13 +27,13 @@ export default function DoctorSchedulePage() {
 
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   
   // Estados para carga mensual optimizada
   const [currentMonthStart, setCurrentMonthStart] = useState<Date>(startOfMonth(new Date()));
   const [navDirection, setNavDirection] = useState<'prev' | 'next' | null>(null);                                                                      
 
-  const { data, isLoading, isFetching, isError, refetch } = useCalendar({
+  const { data, isLoading, isFetching, isError } = useCalendar({
     scope: CalendarScope.DOCTOR,
     view: CalendarViewEnum.MONTH, // Siempre cargar mes completo
     start: currentMonthStart, // Usar inicio del mes

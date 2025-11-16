@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
+
 import Link from 'next/link';
 import { 
   ArrowLeft, 
@@ -10,15 +11,14 @@ import {
   Building2,
   MapPin,
   Phone,
-  Mail,
-  FileText
+  Mail
 } from 'lucide-react';
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createClinicSchema, CreateClinicPayload } from "@/lib/validations/clinic";
 import { useClinics } from '@/hooks/useClinics';
 
-export default function NewClinicPage() {
+function NewClinicPageContent() {
 
    const { createClinic, isCreating, createError, isCreated } =
       useClinics();
@@ -469,5 +469,21 @@ export default function NewClinicPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NewClinicPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6">
+            <CheckCircle className="w-8 h-8 text-green-600" />
+          </div>
+        </div>
+      }
+    >
+      <NewClinicPageContent />
+    </Suspense>
   );
 }

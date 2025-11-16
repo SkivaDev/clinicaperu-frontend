@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Edit, Trash2, Eye, User, Mail, Phone, Calendar } from "lucide-react";
 import { PatientListItem } from "@/types/patient";
 import { getCdnUrl } from "@/lib/cdn";
+import Image from "next/image";
 
 interface PatientTableProps {
   patients: PatientListItem[];
@@ -90,9 +91,11 @@ export const PatientTable: React.FC<PatientTableProps> = ({
               <div className="flex items-center">
                 <div className="flex-shrink-0 h-10 w-10">
                   {patient.profileImage ? (
-                    <img
+                    <Image
                       src={getCdnUrl(patient.profileImage)}
                       alt={patient.fullName}
+                      width={48}
+                      height={48}
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : (

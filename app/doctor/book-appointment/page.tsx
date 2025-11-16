@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+// import { useAuth } from '@/hooks/useAuth';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { useCalendar } from '@/hooks/useCalendar';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,14 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { PatientSearch } from '@/components/doctor/PatientSearch';
 import { CalendarView } from '@/components/calendar/CalendarView';
-import { User, Calendar, CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
+import { CheckCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 import { User as UserType } from '@/types/auth';
 import { CalendarSlot, CalendarScope, CalendarView as CalendarViewEnum, SlotStatus } from '@/types/calendar';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export default function DoctorBookAppointmentPage() {
-  const { user } = useAuth();
+  // const { user } = useAuth();
   const [step, setStep] = useState(1);
   const [selectedPatient, setSelectedPatient] = useState<UserType | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<CalendarSlot | null>(null);
@@ -51,6 +51,7 @@ export default function DoctorBookAppointmentPage() {
         patientId: selectedPatient.id,
         reason,
         notes: notes || undefined,
+        paymentMethod: 'CASH_AT_CLINIC',
       },
       {
         onSuccess: () => {

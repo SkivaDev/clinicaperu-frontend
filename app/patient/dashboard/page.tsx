@@ -11,6 +11,8 @@ import { RescheduleAppointmentModal } from '@/components/patient/RescheduleAppoi
 import { Appointment } from '@/types/appointment';
 import { format, isPast, differenceInDays } from 'date-fns';
 import { es } from 'date-fns/locale';
+import Image from 'next/image';
+import { getCdnUrl } from '@/lib/cdn';
 
 const PatientDashboard = () => {
   const router = useRouter();
@@ -335,9 +337,11 @@ const PatientDashboard = () => {
                         <div className="flex items-start gap-4">
                           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                             {appointment.doctor?.user?.profileImage ? (
-                              <img
-                                src={appointment.doctor.user.profileImage}
+                              <Image
+                                src={getCdnUrl(appointment.doctor.user.profileImage)}
                                 alt={`Dr. ${appointment.doctor.user.firstName} ${appointment.doctor.user.lastName}`}
+                                width={48}
+                                height={48}
                                 className="w-full h-full rounded-full object-cover"
                                 onError={(e) => {
                                   console.log('Error loading image:', appointment.doctor?.user?.profileImage);

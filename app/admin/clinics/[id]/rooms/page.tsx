@@ -72,10 +72,9 @@ const ROOM_TYPE_COLORS = {
 
 // Mock API service - Replace with your actual API calls
 const RoomService = {
-  async getByClinicId(clinicId: string): Promise<ApiResponse<{ rooms: Room[]; total: number }>> {
+  async getByClinicId(_clinicId: string): Promise<ApiResponse<{ rooms: Room[]; total: number }>> {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
-    
     const mockRooms: Room[] = [
       {
         id: "1",
@@ -213,7 +212,7 @@ export default function ClinicRoomsPage({ params }: ClinicRoomsPageProps) {
 
   // Filter and sort rooms
   useEffect(() => {
-    let filtered = rooms.filter(room => {
+    const filtered = rooms.filter(room => {
       const matchesSearch = 
         room.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         room.roomNumber.toLowerCase().includes(searchTerm.toLowerCase());
@@ -480,7 +479,7 @@ export default function ClinicRoomsPage({ params }: ClinicRoomsPageProps) {
             <div>
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as any)}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="all">Todos los estados</option>
@@ -515,7 +514,7 @@ export default function ClinicRoomsPage({ params }: ClinicRoomsPageProps) {
               </button>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
+                onChange={(e) => setSortBy(e.target.value as 'roomNumber' | 'name' | 'floor' | 'capacity')}
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="roomNumber">Número</option>

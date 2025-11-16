@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   ArrowLeft,
@@ -71,13 +71,12 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     isError: isErrorSchedules,
     createSchedule,
     updateSchedule: updateScheduleMutation,
-    deleteSchedule,
-    isCreating,
+    // isCreating,
     isUpdating,
-    isDeleting,
-    createError,
+    // isDeleting,
+    // createError,
     updateError,
-    deleteError
+    // deleteError
   } = useAdminDoctorSchedules(doctorId);
 
   // Estados locales para el formulario
@@ -182,7 +181,8 @@ export default function DoctorSchedulePage({ params }: DoctorSchedulePageProps) 
     setSchedules(prev => prev.filter((_, i) => i !== index));
   };
 
-  const updateSchedule = (index: number, field: keyof ScheduleInput, value: any) => {
+  // const updateSchedule = (index: number, field: keyof ScheduleInput, value: any) => {
+  const updateSchedule = (index: number, field: keyof ScheduleInput, value: string | number | boolean) => {
     setSchedules(prev => prev.map((schedule, i) => 
       i === index ? { ...schedule, [field]: value } : schedule
     ));

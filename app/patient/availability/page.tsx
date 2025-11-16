@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Calendar, 
@@ -31,11 +31,12 @@ import { useAvailabilityFilters } from '@/hooks/useAvailabilityFilters';
 import { useUrlSync } from '@/hooks/useUrlSync';
 import { CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/types/calendar';
 import { CalendarViewMode } from '@/types/availability';
+import { Specialty } from '@/types/specialty';
 import { parseISO } from 'date-fns';
 
 type ViewMode = 'specialty' | 'doctor' | 'next-available' | 'calendar';
 
-export default function PatientAvailabilityPage() {
+function PatientAvailabilityPageContent() {
   const router = useRouter();
   
   // ✅ Single source of truth: Filtros desde URL
@@ -95,6 +96,18 @@ export default function PatientAvailabilityPage() {
       startDate: currentMonthStart.toISOString(), // Usar inicio del mes
     }),
   });
+
+  const specialtiesForUi: Specialty[] = specialties.map((s) => ({
+    id: s.id,
+    name: s.name,
+    description: s.description,
+    isActive: true,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    doctorsCount: s.availableDoctors,
+    activeDoctorsCount: s.availableDoctors,
+    upComingAppointmentsCount: s.availableSlots,
+  }));
 
   // Mutations
   const { bookAppointment, isBooking, cancelAppointment } = useAppointmentMutations();
@@ -523,14 +536,7 @@ export default function PatientAvailabilityPage() {
     <div className="space-y-6 bg-background text-foreground">
       {/* Hero Section */}
       <SearchHero
-        specialties={specialties.map(s => ({ 
-          id: s.id, 
-          name: s.name, 
-          description: s.description, 
-          isActive: true, 
-          createdAt: new Date().toISOString(), 
-          updatedAt: new Date().toISOString() 
-        }))}
+        specialties={specialtiesForUi}
         onSelectSpecialty={handleSpecialtySelect}
         selectedSpecialtyId={urlFilters.specialtyId}
       />
@@ -585,14 +591,7 @@ export default function PatientAvailabilityPage() {
 
       {/* Filtros */}
       <FiltersBar
-        specialties={specialties.map(s => ({ 
-          id: s.id, 
-          name: s.name, 
-          description: s.description, 
-          isActive: true, 
-          createdAt: new Date().toISOString(), 
-          updatedAt: new Date().toISOString() 
-        }))}
+        specialties={specialtiesForUi}
         filters={filtersForBar}
         onFiltersChange={handleFiltersChange}
         onClear={handleClearFilters}
@@ -701,7 +700,17 @@ export default function PatientAvailabilityPage() {
                   {specialties.map((specialty) => (
                     <SpecialtyCard
                       key={specialty.id}
-                      specialty={{ ...specialty, isActive: true, createdAt: '', updatedAt: '' }}
+                      specialty={{
+                        id: specialty.id,
+                        name: specialty.name,
+                        description: specialty.description,
+                        isActive: true,
+                        createdAt: '',
+                        updatedAt: '',
+                        doctorsCount: specialty.availableDoctors,
+                        activeDoctorsCount: specialty.availableDoctors,
+                        upComingAppointmentsCount: specialty.availableSlots,
+                      }}
                       doctorCount={specialty.availableDoctors}
                       nextAvailableSlot={undefined}
                       onSelect={handleSpecialtySelect}
@@ -838,7 +847,7 @@ export default function PatientAvailabilityPage() {
           <ol className="list-decimal list-inside space-y-2 text-sm text-muted-foreground">
             <li>Selecciona una especialidad o busca un doctor específico</li>
             <li>Revisa los horarios disponibles en las diferentes vistas</li>
-            <li>Haz clic en "Reservar" o en un slot del calendario</li>
+            <li>Haz clic en &ldquo;Reservar&rdquo; o en un slot del calendario</li>
             <li>Completa el formulario con el motivo de tu consulta</li>
             <li>Elige tu método de pago (tarjeta o efectivo en clínica)</li>
             <li>Si pagas con tarjeta, completa el pago en los próximos 15 minutos</li>
@@ -878,5 +887,22 @@ export default function PatientAvailabilityPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function PatientAvailabilityPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center animate-fade-in">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando disponibilidad...</p>
+          </div>
+        </div>
+      }
+    >
+      <PatientAvailabilityPageContent />
+    </Suspense>
   );
 }

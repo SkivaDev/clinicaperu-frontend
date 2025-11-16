@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { Suspense, useState, useMemo } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -17,7 +17,6 @@ import {
   SortDesc,
   Phone,
   Mail,
-  Eye,
 } from "lucide-react";
 import { useClinics, useCanDeactivateClinic } from "@/hooks/useClinics";
 import { Clinic } from "@/types/clinics/clinic";
@@ -25,13 +24,11 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { DeactivateClinicModal } from "@/components/admin/clinics/DeactivateClinicModal";
 
-export default function ClinicsPage() {
+function ClinicsPageContent() {
   const {
     clinics,
     stats,
-    meta,
     isLoading,
-    error: fetchError,
     updateClinic,
     deactivateClinic,
     isDeactivating,
@@ -480,5 +477,19 @@ export default function ClinicsPage() {
         isConfirming={isDeactivating}
       />
     </div>
+  );
+}
+
+export default function ClinicsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        </div>
+      }
+    >
+      <ClinicsPageContent />
+    </Suspense>
   );
 }

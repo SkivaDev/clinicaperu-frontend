@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useAppointments } from '@/hooks/useAppointments';
 import { CreateMedicalRecordModal } from '@/components/medical-records/CreateMedicalRecordModal';
-import { AttachmentUploader } from '@/components/medical-records/AttachmentUploader';
+// import { AttachmentUploader } from '@/components/medical-records/AttachmentUploader';
 import { Appointment } from '@/types/appointment';
 import { 
   FileText, 
@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import Image from 'next/image';
 
 export default function DoctorMedicalRecordsPage() {
   const { appointments, isLoading } = useAppointments();
@@ -129,9 +130,11 @@ function AppointmentCard({ appointment, onCreateRecord }: AppointmentCardProps) 
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
             {appointment.user?.profileImage ? (
-              <img
+              <Image
                 src={appointment.user.profileImage}
                 alt={`${appointment.user.firstName} ${appointment.user.lastName}`}
+                width={48}
+                height={48}
                 className="w-full h-full rounded-full object-cover"
               />
             ) : (

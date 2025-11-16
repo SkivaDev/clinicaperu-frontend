@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, CheckCircle2, AlertTriangle, Loader2, Calendar, User } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Loader2, Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -14,16 +14,14 @@ import { useProcessPayment } from '@/hooks/useProcessPayment';
 import { SimulatedCardFormData } from '@/lib/validations/payment';
 import { formatCurrency } from '@/lib/payment-utils';
 
-// Importar confetti de forma segura
-let confetti: ((options?: any) => Promise<null> | null) | null = null;
-if (typeof window !== 'undefined') {
-  try {
-    const canvasConfetti = require('canvas-confetti');
-    confetti = canvasConfetti.default || canvasConfetti;
-  } catch (e) {
-    console.warn('canvas-confetti no está instalado. La animación de éxito no estará disponible.');
-  }
-}
+// Tipos para confetti
+type ConfettiOptions = {
+  particleCount?: number;
+  spread?: number;
+  origin?: { x?: number; y?: number };
+};
+
+type ConfettiFunction = (options?: ConfettiOptions) => Promise<null> | null;
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -53,27 +51,6 @@ export function CheckoutModal({
   const { processPayment, isProcessing, isSuccess, isError, error, data } = useProcessPayment();
   const [retryCount, setRetryCount] = useState(0);
   const [localError, setLocalError] = useState<string | null>(null);
-
-  // Debug para identificar el problema
-  console.log('CheckoutModal props:', {
-    paymentId,
-    amount,
-    currency,
-    expiresAt,
-    doctor,
-    slot,
-  });
-
-  // Validar que todos los datos necesarios estén presentes
-  if (!paymentId || !amount || !expiresAt || !doctor) {
-    console.error('Faltan datos necesarios en CheckoutModal:', {
-      paymentId,
-      amount,
-      expiresAt,
-      doctor,
-    });
-    return null;
-  }
 
   // Manejar expiración del tiempo
   const handleExpire = () => {
@@ -109,14 +86,19 @@ export function CheckoutModal({
   // Manejar éxito
   useEffect(() => {
     if (isSuccess && data && typeof window !== 'undefined') {
-      // Animación de confetti si está disponible
-      if (confetti) {
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
+      // Animación de confetti con import dinámico
+      import('canvas-confetti')
+        .then((module) => {
+          const confetti = module.default || module;
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
+        })
+        .catch(() => {
+          console.warn('canvas-confetti no disponible');
         });
-      }
 
       setTimeout(() => {
         router.push('/patient/appointments');
@@ -128,10 +110,16 @@ export function CheckoutModal({
   // Extraer mensaje de error
   useEffect(() => {
     if (isError && error) {
-      const errorMessage = (error as any)?.response?.data?.message || 'Error al procesar el pago';
+      const axiosError = error as { response?: { data?: { message?: string } } };
+      const errorMessage = axiosError?.response?.data?.message || 'Error al procesar el pago';
       setLocalError(errorMessage);
     }
   }, [isError, error]);
+
+  // Validar que todos los datos necesarios estén presentes (después de hooks)
+  if (!paymentId || !amount || !expiresAt || !doctor) {
+    return null;
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>

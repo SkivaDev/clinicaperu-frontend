@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Plus,
@@ -19,7 +19,6 @@ import {
   SortDesc,
   Phone,
   Mail,
-  Clock,
   Star,
   Badge,
   ChevronLeft,
@@ -37,7 +36,7 @@ import { useSpecialties } from "@/hooks/useSpecialties";
 import { useClinics } from "@/hooks/useClinics";
 import { DeactivateDoctorModal } from "@/components/admin/doctors/DeactivateDoctorModal";
 
-export default function DoctorsPage() {
+function DoctorsPageContent() {
   const {
     doctors,
     stats,
@@ -46,7 +45,6 @@ export default function DoctorsPage() {
     isError,
     error,
     updateDoctor,
-    isUpdating,
     deactivateDoctor,
     isDeactivating,
     filters,
@@ -161,13 +159,13 @@ export default function DoctorsPage() {
     });
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("es-ES", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
+  // const formatDate = (dateString: string) => {
+  //   return new Date(dateString).toLocaleDateString("es-ES", {
+  //     year: "numeric",
+  //     month: "short",
+  //     day: "numeric",
+  //   });
+  // };
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("es-PE", {
@@ -221,26 +219,28 @@ export default function DoctorsPage() {
   const totalPages = meta?.totalPages ?? 1;
 
   return (
-<div className="space-y-6 bg-background text-foreground">
-  {/* Header */}
-  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between animate-slide-down">
-    <div>
-      <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">Doctores</h1>
-      <p className="text-muted-foreground mt-1">
-        Gestiona los médicos especialistas del sistema
-      </p>
-    </div>
-    <div className="mt-4 sm:mt-0">
-      <Link href="/admin/doctors/new">
-        <button className="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all duration-300 shadow-lg hover:shadow-xl">
-          <Plus className="w-4 h-4 mr-2" />
-          Nuevo Doctor
-        </button>
-      </Link>
-    </div>
-  </div>
+    <div className="space-y-6 bg-background text-foreground">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between animate-slide-down">
+        <div>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-info bg-clip-text text-transparent">
+            Doctores
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Gestiona los médicos especialistas del sistema
+          </p>
+        </div>
+        <div className="mt-4 sm:mt-0">
+          <Link href="/admin/doctors/new">
+            <button className="inline-flex items-center px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 focus:ring-4 focus:ring-primary/30 transition-all duration-300 shadow-lg hover:shadow-xl">
+              <Plus className="w-4 h-4 mr-2" />
+              Nuevo Doctor
+            </button>
+          </Link>
+        </div>
+      </div>
 
-  {/* Stats Cards */}
+      {/* Stats Cards */}
   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
     <Card className="border-l-4 border-l-info hover:shadow-xl transition-all duration-300 animate-slide-up">
       <CardContent className="p-6">
@@ -660,5 +660,22 @@ export default function DoctorsPage() {
     </div>
   </div>
 </div>
+  );
+}
+
+export default function DoctorsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center animate-fade-in">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando doctores...</p>
+          </div>
+        </div>
+      }
+    >
+      <DoctorsPageContent />
+    </Suspense>
   );
 }

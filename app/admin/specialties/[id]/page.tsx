@@ -12,7 +12,7 @@ import {
   FileText,
   Users,
   Calendar,
-  History,
+  // History,
   XCircle,
   AlertTriangle,
   Info,
@@ -28,7 +28,7 @@ import {
   UpdateSpecialtyPayload,
   updateSpecialtySchema,
 } from "@/lib/validations";
-import { AxiosError } from "axios";
+// import { AxiosError } from "axios";
 
 interface EditSpecialtyPageProps {
   params: Promise<{ id: string }>;
@@ -154,7 +154,8 @@ export default function EditSpecialtyPage({ params }: EditSpecialtyPageProps) {
   };
 
   // 🆕 Parsear error del backend
-  const getErrorDetails = (error: any) => {
+  // const getErrorDetails = (error: any) => {
+  const getErrorDetails = (error: any) => { // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (error?.response?.data) {
       return {
         message: error.response.data.message || "Error desconocido",

@@ -1,6 +1,8 @@
 import React from "react";
 import { User, Mail, Phone, Calendar, MapPin, Edit } from "lucide-react";
 import { PatientDetail } from "@/types/patient";
+import { getCdnUrl } from "@/lib/cdn";
+import Image from "next/image";
 
 interface PatientDetailCardProps {
   patient: PatientDetail;
@@ -31,9 +33,11 @@ export const PatientDetailCard: React.FC<PatientDetailCardProps> = ({
         <div className="flex items-center space-x-4">
           <div className="flex-shrink-0">
             {patient.profileImage ? (
-              <img
-                src={patient.profileImage}
+              <Image
+                src={getCdnUrl(patient.profileImage)}
                 alt={`${patient.firstName} ${patient.lastName}`}
+                width={48}
+                height={48}
                 className="h-20 w-20 rounded-full object-cover"
               />
             ) : (

@@ -37,7 +37,7 @@ export default function EditClinicPage({ params }: EditClinicPageProps) {
   const stats = data?.stats;
   const { updateClinic, isUpdating, updateError, isUpdated } = useClinics();
   const { data: canDeactivateData } = useCanDeactivateClinic(id);
-  const { deactivateClinic, isDeactivating, deactivateError, isDeactivated } = useClinics();
+  const { deactivateClinic, isDeactivating } = useClinics();
 
   const [showDeactivateModal, setShowDeactivateModal] = useState(false);
 
@@ -71,11 +71,11 @@ export default function EditClinicPage({ params }: EditClinicPageProps) {
 
   const name = watch("name") || "";
   const address = watch("address") || "";
-  const ubigeoDist = watch("ubigeoDist") || "";
-  const ubigeoProv = watch("ubigeoProv") || "";
-  const ubigeoDept = watch("ubigeoDept") || "";
-  const phone = watch("phone") || "";
-  const email = watch("email") || "";
+  // const ubigeoDist = watch("ubigeoDist") || "";
+  // const ubigeoProv = watch("ubigeoProv") || "";
+  // const ubigeoDept = watch("ubigeoDept") || "";
+  // const phone = watch("phone") || "";
+  // const email = watch("email") || "";
   const isActive = watch("isActive") ?? true;
 
   const onSubmit: SubmitHandler<UpdateClinicPayload> = async (data) => {

@@ -7,6 +7,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Search, User, Mail, Phone, CheckCircle } from 'lucide-react';
 import { useUserSearch } from '@/hooks/useUserSearch';
 import { User as UserType } from '@/types/auth';
+import Image from 'next/image';
+import { getCdnUrl } from '@/lib/cdn';
 
 interface PatientSearchProps {
   onSelectPatient: (patient: UserType) => void;
@@ -80,9 +82,11 @@ export function PatientSearch({ onSelectPatient, selectedPatient }: PatientSearc
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
                       {user.profileImage ? (
-                        <img
-                          src={user.profileImage}
+                        <Image
+                          src={getCdnUrl(user.profileImage)}
                           alt={`${user.firstName} ${user.lastName}`}
+                          width={48}
+                          height={48}
                           className="w-12 h-12 rounded-full object-cover"
                         />
                       ) : (

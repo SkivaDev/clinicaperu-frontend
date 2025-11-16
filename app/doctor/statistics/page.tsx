@@ -20,10 +20,10 @@ import { DateRangeSelector } from "@/components/doctor/DateRangeSelector";
 import { StatisticsSkeleton } from "@/components/doctor/StatisticsSkeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { useAuth } from "@/hooks/useAuth";
+// import { useAuth } from "@/hooks/useAuth";
 
 export default function DoctorStatisticsPage() {
-  const { user } = useAuth();
+  // const { user } = useAuth();
   const [dateRange, setDateRange] = useState<DateRange>("THIS_MONTH");
   const { statistics, isLoading, isError, error } = useDoctorStatistics({ dateRange });
 

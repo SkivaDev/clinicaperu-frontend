@@ -141,7 +141,7 @@ export function getPaymentStatusLabel(status: PaymentStatus): string {
 export function getPaymentStatusVariant(
   status: PaymentStatus
 ): "default" | "secondary" | "destructive" | "outline" | "success" {
-  const variants: Record<PaymentStatus, any> = {
+  const variants: Record<PaymentStatus, "default" | "secondary" | "destructive" | "outline" | "success"> = {
     [PaymentStatus.PENDING]: "outline",
     [PaymentStatus.PROCESSING]: "secondary",
     [PaymentStatus.COMPLETED]: "success",

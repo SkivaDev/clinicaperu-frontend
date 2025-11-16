@@ -54,14 +54,14 @@ export function ProfileForm({ profile, onSuccess }: ProfileFormProps) {
     });
   }, [profile, reset]);
 
-  const onSubmit = (data: UpdateProfileFormData) => {
+  const onSubmit = async (data: UpdateProfileFormData) => {
     // Preparar payload
-    const payload: any = {};
+    const payload: UpdateProfileFormData = {};
     
     if (data.firstName !== profile.firstName) payload.firstName = data.firstName;
     if (data.lastName !== profile.lastName) payload.lastName = data.lastName;
     if (data.email !== profile.email) payload.email = data.email;
-    if (data.phone !== profile.phone) payload.phone = data.phone || null;
+    if (data.phone !== profile.phone) payload.phone = data.phone || undefined;
     if (profileImageKey) payload.profileImageKey = profileImageKey;
 
     // Solo enviar si hay cambios

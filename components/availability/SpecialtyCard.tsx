@@ -15,6 +15,7 @@ import {
   ChevronRight 
 } from "lucide-react";
 import { Specialty } from "@/types/specialty";
+import { LucideIcon } from "lucide-react";
 
 interface SpecialtyCardProps {
   specialty: Specialty;
@@ -24,7 +25,7 @@ interface SpecialtyCardProps {
 }
 
 // Mapeo de iconos por especialidad (puedes personalizarlo según tus necesidades)
-const specialtyIcons: Record<string, any> = {
+const specialtyIcons: Record<string, LucideIcon> = {
   cardiología: Heart,
   cardiologia: Heart,
   neurología: Brain,

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getCdnUrl } from '@/lib/cdn';
+import Image from 'next/image';
 
 interface DoctorCardProps {
   doctor: PublicDoctor;
@@ -69,9 +70,11 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
           {/* Avatar/Foto */}
           <div className="flex-shrink-0">
             {doctor.user.profileImage ? (
-              <img
+              <Image
                 src={doctorImageUrl}
                 alt={`Dr. ${doctor.user.firstName} ${doctor.user.lastName}`}
+                width={48}
+                height={48}
                 className="w-16 h-16 rounded-full object-cover shadow-lg"
               />
             ) : (
@@ -108,10 +111,10 @@ export function DoctorCard({ doctor }: DoctorCardProps) {
         {/* Rating */}
         <div className="flex items-center gap-2 mb-4 pb-4 border-b border-border">
           <div className="flex items-center gap-1">
-            {renderStars(doctor.rating)}
+            {renderStars(doctor.rating ?? 0)}
           </div>
           <span className="text-sm font-semibold text-card-foreground">
-            {doctor.rating.toFixed(1)}
+            {(doctor.rating ?? 0).toFixed(1)}
           </span>
           <span className="text-xs text-muted-foreground">
             ({doctor.attendedPatients} pacientes)

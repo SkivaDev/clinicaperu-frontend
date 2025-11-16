@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
+
 import Link from 'next/link';
 import {
   Users,
@@ -31,7 +32,8 @@ import { useUsers } from '@/hooks/useUsers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-export default function AdminDashboard() {
+function AdminDashboardContent() {
+
   // Fetch data using custom hooks
   const { doctors, isLoading: loadingDoctors } = useDoctors({ syncUrl: false });
 
@@ -75,12 +77,12 @@ export default function AdminDashboard() {
     tomorrow.setDate(tomorrow.getDate() + 1);
 
     const todayAppointments = Array.isArray(appointments)
-  ? appointments.filter(a => {
-      if (!a?.slot?.startAt) return false;          // ← guarda
-      const appointmentDate = new Date(a.slot.startAt);
-      return appointmentDate >= today && appointmentDate < tomorrow;
-    }).length
-  : 0;
+      ? appointments.filter(a => {
+          if (!a?.slot?.startAt) return false;          // ← guarda
+          const appointmentDate = new Date(a.slot.startAt);
+          return appointmentDate >= today && appointmentDate < tomorrow;
+        }).length
+      : 0;
 
     // Revenue calculation (only attended appointments)
     const totalRevenue = appointments
@@ -156,7 +158,7 @@ export default function AdminDashboard() {
         hour: '2-digit',
         minute: '2-digit'
       }).format(date);
-    } catch (error) {
+    } catch (error) { // eslint-disable-next-line @typescript-eslint/no-unused-vars
       return 'Fecha inválida';
     }
   };
@@ -522,7 +524,7 @@ export default function AdminDashboard() {
             <tbody className="bg-card divide-y divide-border">
               {recentAppointments.length > 0 ? (
                 recentAppointments.map((appointment) => {
-                  const statusBadge = getStatusBadge(appointment.status);
+                  // const statusBadge = getStatusBadge(appointment.status);
                   return (
                     <tr key={appointment.id} className="hover:bg-muted/50">
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -571,5 +573,22 @@ export default function AdminDashboard() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function AdminDashboard() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center animate-fade-in">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando dashboard...</p>
+          </div>
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

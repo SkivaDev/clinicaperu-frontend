@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
+
 import Link from 'next/link';
 import { 
   ArrowLeft, 
@@ -28,8 +29,10 @@ import { createDoctorSchema, CreateDoctorPayload } from "@/lib/validations/docto
 import { useDoctors } from '@/hooks/useDoctors';
 import { useClinics } from '@/hooks/useClinics';
 import { useSpecialties } from '@/hooks/useSpecialties';
+import Image from 'next/image';
 
-export default function NewDoctorPage() {
+function NewDoctorPageContent() {
+
   const { createDoctor, isCreating, createError, isCreated } = useDoctors({ syncUrl: false });
   const { clinics } = useClinics();
   const { specialties } = useSpecialties();
@@ -61,14 +64,14 @@ export default function NewDoctorPage() {
   const cmp = watch('cmp');
   const email = watch('email') || '';
   const phone = watch('phone') || '';
-  const password = watch('password') || '';
-  const confirmPassword = watch('confirmPassword') || '';
+  // const password = watch('password') || '';
+  // const confirmPassword = watch('confirmPassword') || '';
   const yearsOfExperience = watch('yearsOfExperience');
   const consultationPrice = watch('consultationPrice');
   const specialtyId = watch('specialtyId') || '';
   const clinicId = watch('clinicId') || '';
   const isActive = watch('isActive') ?? true;
-  const gender = watch('gender');
+  // const gender = watch('gender');
 
   // Handle image upload
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -96,6 +99,9 @@ export default function NewDoctorPage() {
     // Create a copy of the data excluding the image field for now
     const { profileImage, confirmPassword, ...doctorData } = data;
     
+    const _confirmPassword = confirmPassword; // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const _profileImage = profileImage; // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     console.log('Doctor data to send:', doctorData);
     console.log('Selected image (not sent):', selectedImage?.name);
     
@@ -179,9 +185,11 @@ export default function NewDoctorPage() {
                     <div className="relative">
                       <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#1C2023] flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
                         {imagePreview ? (
-                          <img
+                          <Image
                             src={imagePreview}
                             alt="Preview"
+                            width={128}
+                            height={128}
                             className="w-full h-full object-cover rounded-full"
                           />
                         ) : (
@@ -682,9 +690,11 @@ export default function NewDoctorPage() {
                   <div className="flex-shrink-0">
                     <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-[#1C2023] overflow-hidden">
                       {imagePreview ? (
-                        <img
+                        <Image
                           src={imagePreview}
                           alt="Doctor preview"
+                          width={64}
+                          height={64}
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -826,5 +836,22 @@ export default function NewDoctorPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NewDoctorPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center animate-fade-in">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando formulario de nuevo doctor...</p>
+          </div>
+        </div>
+      }
+    >
+      <NewDoctorPageContent />
+    </Suspense>
   );
 }

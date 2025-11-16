@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Search, 
@@ -24,7 +24,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 
 const ITEMS_PER_PAGE = 10;
 
-export default function SearchDoctorsPage() {
+function SearchDoctorsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   
@@ -226,7 +226,7 @@ export default function SearchDoctorsPage() {
                 <span className="text-sm text-muted-foreground">Filtros activos:</span>
                 {searchText && (
                   <span className="inline-flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-full text-xs">
-                    Búsqueda: "{searchText}"
+                    Búsqueda: &ldquo;{searchText}&rdquo;
                     <button onClick={() => setSearchText('')}>
                       <X className="w-3 h-3" />
                     </button>
@@ -364,5 +364,22 @@ export default function SearchDoctorsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SearchDoctorsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center animate-fade-in">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Cargando doctores...</p>
+          </div>
+        </div>
+      }
+    >
+      <SearchDoctorsPageContent />
+    </Suspense>
   );
 }

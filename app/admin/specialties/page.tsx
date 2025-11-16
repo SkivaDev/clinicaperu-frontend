@@ -24,9 +24,9 @@ export default function SpecialtiesPage() {
   const {
     specialties,
     stats,
-    meta,
+    // meta,
     isLoading,
-    error: fetchError,
+    // error: fetchError,
     deactivateSpecialty,
     isDeactivating,
   } = useSpecialties();
@@ -56,12 +56,18 @@ export default function SpecialtiesPage() {
     });
 
     const sortedResult = result.sort((a, b) => {
-      let aValue: any = a[sortBy];
-      let bValue: any = b[sortBy];
+      let aValue: string | number;
+      let bValue: string | number;
 
       if (sortBy === "createdAt") {
         aValue = new Date(a.createdAt).getTime();
         bValue = new Date(b.createdAt).getTime();
+      } else if (sortBy === "doctorCount") {
+        aValue = a.doctorsCount ?? 0;
+        bValue = b.doctorsCount ?? 0;
+      } else {
+        aValue = a.name.toLowerCase();
+        bValue = b.name.toLowerCase();
       }
 
       if (sortOrder === "asc") {

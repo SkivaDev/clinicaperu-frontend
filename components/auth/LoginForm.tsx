@@ -14,7 +14,7 @@ import 'ldrs/react/Cardio.css'
 
 
 const LoginForm = () => {
-  const { login, isLoginLoading, loginError, isAuthenticated } = useAuth();
+  const { login, isLoginLoading, loginError, isRedirecting } = useAuth();
   const { theme } = useTheme();
   const [hasTypedDni, setHasTypedDni] = useState(false);
   const [hasTypedPassword, setHasTypedPassword] = useState(false);
@@ -78,7 +78,7 @@ const LoginForm = () => {
     }
   };
 
-  //SPINNER SOLO MIENTRAS VERIFICA
+  // SPINNER mientras verifica credenciales
   if (isLoginLoading) {
     return (
       <div className="flex items-center justify-center bg-background min-h-[400px]">
@@ -87,22 +87,16 @@ const LoginForm = () => {
     );
   }
 
-  // SI ESTÁ AUTENTICADO PERO AÚN NO REDIRIGE
-  if (isAuthenticated) {
+  // SPINNER con Cardio después de login exitoso, antes de redirigir
+  if (isRedirecting) {
     return (
       <div className="flex flex-col items-center justify-center bg-background min-h-[400px] gap-6">
-        {/* <Cardio
-          size="80"
-          color={primaryColor}
-          speed="1.5"
-          stroke="4"
-        /> */}
         <Cardio
-  size="80"
-  stroke="4"
-  speed="1.5"
-  color={primaryColor} 
-/>
+          size="80"
+          stroke="4"
+          speed="1.5"
+          color={primaryColor} 
+        />
         <div className="text-center">
           <p className="text-lg font-semibold text-foreground">Redirigiendo...</p>
           <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p>

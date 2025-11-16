@@ -5,14 +5,15 @@ import { useAuthStore } from '@/store/authStore';
 import { apiClient } from '@/lib/api';
 import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DoctorProfile, ProfileResponse, UserProfile } from '@/types/profile';
 import { toast } from 'sonner';
 
 export const useAuth = () => {
-  const { user, token, isAuthenticated, setAuth, setUserProfile, logout, syncWithCookies } = useAuthStore();
+  const { user, isAuthenticated, setAuth, setUserProfile, logout, syncWithCookies } = useAuthStore();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
     syncWithCookies();
@@ -26,17 +27,22 @@ export const useAuth = () => {
       return response.data;
     },
     onSuccess: (data) => {
-      const token = data.data.access_token;
       const user = data.data.user;
 
-      setAuth(user, token);
-      // Para tu middleware
-      document.cookie = `token=${token}; path=/; max-age=${24 * 60 * 60}; secure; samesite=strict`;
+      // El token ya viene en una cookie HttpOnly desde el backend
+      // No necesitamos manejarlo en el frontend
+      setAuth(user);
+      setIsRedirecting(true);
 
       const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'DOCTOR' ? '/doctor/dashboard' : '/patient/dashboard';
-         
-        
-      setTimeout(() => router.push(redirectUrl), 3000);
+      
+      // Mostrar spinner por 2.5 segundos antes de redirigir
+      setTimeout(() => {
+        router.push(redirectUrl);
+      }, 2500);
+    },
+    onError: () => {
+      toast.error("Error al iniciar sesión, por favor intenta de nuevo");
     },
   });
 
@@ -53,19 +59,26 @@ export const useAuth = () => {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      // Llamar al endpoint de logout si existe
-      // try {
-      //   await apiClient.post('/auth/logout');
-      // } catch (error) {
-      //   console.log('Error en logout del backend:', error);
-      // }
-      return Promise.resolve();
+      // Llamar al endpoint de logout para que el backend limpie las cookies HttpOnly
+      try {
+        await apiClient.post('/auth/logout');
+      } catch (error) {
+        console.error('Error en logout del backend:', error);
+        // Continuar con el logout local aunque falle el backend
+      }
     },
     onSuccess: () => {
       // Limpiar TODO consistentemente
-      logout(); // Limpiar Zustand
-      document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;'; // Limpiar cookie
+      logout(); // Limpiar Zustand (esto ya intenta borrar la cookie, pero no puede si es HttpOnly)
       queryClient.clear(); // Limpia cache de React Query
+      console.log("Logout exitoso - Estado limpiado");
+      router.push('/auth/login');
+    },
+    onError: () => {
+      // Aunque falle el backend, limpiamos el estado local y redirigimos
+      logout();
+      queryClient.clear();
+      console.log("Logout con error - Estado limpiado de todas formas");
       router.push('/auth/login');
     },
   });
@@ -76,11 +89,6 @@ export const useAuth = () => {
     const cookies = document.cookie.split(';');
     const hasToken = cookies.some(cookie => cookie.trim().startsWith('token='));
     
-    // Sincronizar Zustand con cookies
-    if (hasToken !== isAuthenticated) {
-      syncWithCookies();
-    }
-    
     return hasToken;
   };
 
@@ -89,10 +97,9 @@ export const useAuth = () => {
       queryKey: ['profile'],
       queryFn: async (): Promise<UserProfile | DoctorProfile> => {
         const { data } = await apiClient.get<ProfileResponse>("/users/profile");
-        console.log("SE ESTA HACIENDO CONSULTAS S3 tener cuidado!!! profileQuery.data", data.data);
         return data.data;
       },
-      enabled: isAuthenticated || !!token, // Solo ejecutar cuando el usuario esté autenticado
+      enabled: isAuthenticated, // Solo ejecutar cuando el usuario esté autenticado
       staleTime: 2 * 60 * 1000, // 2 minutos (la URL prefirmada expira en 5 min)
       retry: 2,
     });
@@ -107,6 +114,7 @@ export const useAuth = () => {
   return {
     user,
     isAuthenticated: checkAuth(),
+    isRedirecting,
     login: loginMutation.mutate,
     register: registerMutation.mutate,
     logout: logoutMutation.mutate,

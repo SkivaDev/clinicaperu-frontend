@@ -18,6 +18,7 @@ import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getCdnUrl } from '@/lib/cdn';
+import Image from 'next/image';
 
 interface MyDoctorCardProps {
   doctor: MyDoctor;
@@ -77,9 +78,11 @@ export function MyDoctorCard({ doctor }: MyDoctorCardProps) {
           {/* Avatar/Foto */}
           <div className="flex-shrink-0 relative">
             {doctor.profileImage ? (
-              <img
+              <Image
                 src={doctorImageUrl}
                 alt={`Dr. ${doctor.fullName}`}
+                width={48}
+                height={48}
                 className="w-16 h-16 rounded-full object-cover shadow-lg ring-2 ring-success/20"
               />
             ) : (

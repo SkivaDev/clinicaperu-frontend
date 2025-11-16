@@ -191,7 +191,7 @@ export default function PaymentsPage() {
           </div>
 
           {/* Paginación */}
-          {pagination && pagination.totalPages > 1 && (
+          {pagination && pagination.pageCount > 1 && (
             <div className="flex justify-center items-center gap-4 mt-8">
               <Button
                 variant="outline"
@@ -202,13 +202,13 @@ export default function PaymentsPage() {
               </Button>
 
               <span className="text-sm text-muted-foreground">
-                Página {page} de {pagination.totalPages}
+                Página {page} de {pagination.pageCount}
               </span>
 
               <Button
                 variant="outline"
-                onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                disabled={page === pagination.totalPages}
+                onClick={() => setPage((p) => Math.min(pagination.pageCount, p + 1))}
+                disabled={page === pagination.pageCount}
               >
                 Siguiente
               </Button>

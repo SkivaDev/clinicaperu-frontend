@@ -11,10 +11,14 @@ export const CalendarScope = {
   PATIENT: "patient",
 } as const;
 
+// Crear enums para zod
+const CalendarViewEnum = z.enum(["day", "week", "month"]);
+const CalendarScopeEnum = z.enum(["doctor", "patient"]);
+
 export const getCalendarQuerySchema = z.object({
   start: z.string().min(1, "Fecha de inicio requerida"),
-  view: z.nativeEnum(CalendarView as unknown as any),
-  scope: z.nativeEnum(CalendarScope as unknown as any).optional(),
+  view: CalendarViewEnum,
+  scope: CalendarScopeEnum.optional(),
   doctorId: z.string().uuid().optional(),
   clinicId: z.string().uuid().optional(),
   includeUnavailable: z.boolean().optional(),

@@ -36,6 +36,7 @@ import { useSpecialties } from '@/hooks/useSpecialties';
 import { useClinics } from '@/hooks/useClinics';
 import type { CanDeactivateDoctorResponse } from '@/types/doctor';
 import { getCdnUrl } from '@/lib/cdn';
+import Image from 'next/image';
 
 export default function EditDoctorPage() {
   const params = useParams();
@@ -106,17 +107,17 @@ export default function EditDoctorPage() {
   const dni = watch('dni') || '';
   const firstName = watch('firstName') || '';
   const lastName = watch('lastName') || '';
-  const cmp = watch('cmp');
-  const email = watch('email') || '';
-  const phone = watch('phone') || '';
-  const password = watch('password') || '';
-  const confirmPassword = watch('confirmPassword') || '';
-  const yearsOfExperience = watch('yearsOfExperience');
+  // const cmp = watch('cmp');
+  // const email = watch('email') || '';
+  // const phone = watch('phone') || '';
+  // const password = watch('password') || '';
+  // const confirmPassword = watch('confirmPassword') || '';
+  // const yearsOfExperience = watch('yearsOfExperience');
   const consultationPrice = watch('consultationPrice');
   const specialtyId = watch('specialtyId') || '';
   const clinicId = watch('clinicId') || '';
   const isActive = watch('isActive') ?? true;
-  const gender = watch('gender');
+  // const gender = watch('gender');
 
   // Get names for preview
   const selectedSpecialty = specialties.find(s => s.id === specialtyId);
@@ -491,9 +492,11 @@ export default function EditDoctorPage() {
                     <div className="relative">
                       <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#1C2023] flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
                         {imagePreview ? (
-                          <img
+                          <Image
                             src={imagePreview}
                             alt="Preview"
+                            width={128}
+                            height={128}
                             className="w-full h-full object-cover rounded-full"
                           />
                         ) : (
@@ -1104,9 +1107,11 @@ export default function EditDoctorPage() {
                 <div className="flex items-center space-x-4">
                   <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center overflow-hidden">
                     {imagePreview ? (
-                      <img
+                      <Image
                         src={imagePreview}
                         alt="Preview"
+                        width={64}
+                        height={64}
                         className="w-full h-full object-cover"
                       />
                     ) : (

@@ -31,7 +31,7 @@ export default function PatientsPage() {
   const filteredPatients = useMemo(() => {
     if (!patients) return [];
 
-    let result = patients.filter((patient) => {
+    const result = patients.filter((patient) => {
       const matchesSearch =
         patient.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         patient.dni.includes(searchTerm) ||
@@ -50,8 +50,8 @@ export default function PatientsPage() {
 
     // Ordenar
     result.sort((a, b) => {
-      let aValue: any;
-      let bValue: any;
+      let aValue: string | number;
+      let bValue: string | number;
 
       switch (sortBy) {
         case "name":

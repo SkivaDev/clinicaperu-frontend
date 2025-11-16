@@ -5,6 +5,7 @@ import { Upload, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGenerateUploadUrl } from '@/hooks/useGenerateUploadUrl';
 import { toast } from 'sonner';
+import Image from 'next/image';
 
 interface ImageUploadPreviewProps {
   defaultValue?: string | null; // URL prefirmada del perfil actual
@@ -115,9 +116,11 @@ export function ImageUploadPreview({
       <div className="flex items-center gap-4">
         {previewUrl && previewUrl !== '/default-profile.png' ? (
           <div className="relative">
-            <img
+            <Image
               src={previewUrl}
               alt="Preview"
+              width={128}
+              height={128}
               className="w-32 h-32 rounded-full object-cover border-4 border-primary/20 shadow-lg"
             />
             {uploadStatus === 'success' && (

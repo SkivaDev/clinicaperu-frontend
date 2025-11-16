@@ -11,7 +11,12 @@ type CalendarEvent = RBCEvent & {
   title: string;
   start: Date;
   end: Date;
-  resource: any;
+  resource: {
+    doctorId?: string;
+    doctorName?: string;
+    clinicId?: string;
+    slotId?: string;
+  };
   isBooked?: boolean;
   status?: string;
 };
@@ -23,7 +28,7 @@ const locales = {
 const localizer = dateFnsLocalizer({
   format,
   parse,
-  startOfWeek: (date) => startOfWeek(date, { weekStartsOn: 1 }),
+  startOfWeek: (date: Date) => startOfWeek(date, { weekStartsOn: 1 }),
   getDay,
   locales,
 });
@@ -36,7 +41,7 @@ export function WeekCalendar(props: WeekCalendarProps) {
   const { events, isLoading } = useCalendar({ ...props });
 
   const components = useMemo(() => ({
-    event: (eventProps: any) => {
+    event: (eventProps: { event: CalendarEvent }) => {
       const event: CalendarEvent = eventProps.event;
       const isBooked = event.isBooked;
       const bg = isBooked ? "bg-red-500/20 border-red-500 text-red-700" : "bg-green-500/10 border-green-500 text-green-700";
@@ -57,7 +62,7 @@ export function WeekCalendar(props: WeekCalendarProps) {
         defaultView={Views.WEEK}
         step={30}
         timeslots={1}
-        onSelectEvent={(event: any) => {
+        onSelectEvent={(event: CalendarEvent) => {
           if (!event.isBooked && props.onSelectFreeSlot) props.onSelectFreeSlot(event);
         }}
         messages={{

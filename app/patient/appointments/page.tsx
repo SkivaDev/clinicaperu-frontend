@@ -8,8 +8,8 @@ import {
   AlertCircle,
   Clock,
   CheckCircle,
-  Ban,
-  User
+  // Ban,
+  // User
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,10 @@ import { RescheduleAppointmentModal } from '@/components/patient/RescheduleAppoi
 import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
-import { Appointment } from '@/types/appointment';
-import { CalendarSlot } from '@/types/calendar';
+import type { Appointment } from '@/types/appointment';
+import { CalendarSlot, SlotStatus, AppointmentStatus } from '@/types/calendar';
 import { isPast, isFuture } from 'date-fns';
+// import { AppointmentStatus } from '@/types/patient';
 
 type StatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'ATTENDED' | 'CANCELLED';
 type DateFilter = 'ALL' | 'UPCOMING' | 'PAST';
@@ -157,7 +158,7 @@ export default function PatientAppointmentsPage() {
       type: 'STANDARD',
       startAt: appointment.slot.startAt.toString(),
       endAt: appointment.slot.endAt.toString(),
-      status: appointment.slot.status as any,
+      status: appointment.slot.status as SlotStatus,
       doctor: {
         id: appointment.doctor.id,
         cmp: appointment.doctor.cmp,
@@ -176,7 +177,7 @@ export default function PatientAppointmentsPage() {
       },
       appointment: {
         id: appointment.id,
-        status: appointment.status as any,
+        status: appointment.status as AppointmentStatus,
         reason: appointment.reason || undefined,
         notes: appointment.notes || undefined,
         patient: {

@@ -18,6 +18,7 @@ import {
 import { format, isPast, differenceInHours } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getCdnUrl } from '@/lib/cdn';
+import Image from 'next/image';
 
 interface AppointmentCardProps {
   appointment: Appointment;
@@ -78,9 +79,11 @@ export function AppointmentCard({
             {/* Avatar del doctor */}
             <div className="flex-shrink-0">
               {appointment.doctor?.user?.profileImage ? (
-                <img
+                <Image
                   src={doctorImageUrl}
                   alt={`Dr. ${appointment.doctor.user.firstName} ${appointment.doctor.user.lastName}`}
+                  width={48}
+                  height={48}
                   className="w-14 h-14 rounded-full object-cover shadow-lg"
                 />
               ) : (

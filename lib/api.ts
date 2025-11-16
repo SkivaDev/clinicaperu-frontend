@@ -22,28 +22,38 @@ apiClient.interceptors.request.use((config) => {
 // Response interceptor para manejar errores
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
-    
-    // Solo manejar errores en el cliente y si no está ya en una página de auth
-    const isAuthPage = currentPath.startsWith('/auth/login') || currentPath.startsWith('/auth/register');
-    
-    if (typeof window !== "undefined" && !isAuthPage) {
-      
-      if (error.response?.status === 401) {
-        console.log("🔐 Sesión expirada o no autorizada");
-        
-        // Limpiar todo
-        localStorage.removeItem('auth-storage');
-        document.cookie = "token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT;";
-        
-        // Redirigir solo si no está ya en una página de auth
-        setTimeout(() => {
+  async (error) => {
+    if (typeof window !== "undefined") {
+      const currentPath = window.location.pathname;
+      const isAuthPage =
+        currentPath.startsWith("/auth/login") ||
+        currentPath.startsWith("/auth/register");
+
+      const originalRequest = error.config as typeof error.config & { _retry?: boolean };
+      const isRefreshRequest = originalRequest?.url?.includes("/auth/refresh");
+      const alreadyRetried = originalRequest?._retry;
+
+      if (!isAuthPage && error.response?.status === 401) {
+        // Evitar bucles: no intentar refresh sobre el propio endpoint /auth/refresh
+        // y solo intentar una vez por request
+        if (!isRefreshRequest && !alreadyRetried) {
+          try {
+            originalRequest._retry = true;
+            // Intentar refrescar token
+            await apiClient.post("/auth/refresh");
+            // Reintentar request original
+            return apiClient.request(originalRequest);
+          } catch {
+            // Si falla el refresh, redirigir a login
+            window.location.href = "/auth/login";
+          }
+        } else {
+          // Si ya se intentó o es /auth/refresh, redirigir directamente
           window.location.href = "/auth/login";
-        }, 100);
+        }
       }
     }
-    
+
     return Promise.reject(error);
   }
 );

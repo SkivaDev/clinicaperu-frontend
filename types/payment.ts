@@ -1,4 +1,5 @@
 import { Appointment } from "./appointment";
+import type { ApiResponse } from "./api.types";
 
 export enum PaymentStatus {
   PENDING = "PENDING",
@@ -99,6 +100,8 @@ export interface PaymentHistoryQuery {
 //     totalPages: number;
 //   };
 // }
+
+export type PaymentHistoryResponse = ApiResponse<Payment[]>;
 
 export interface RefundPaymentRequest {
   reason: string;

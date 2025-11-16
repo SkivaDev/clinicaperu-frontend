@@ -120,7 +120,7 @@ export function DoctorCard({
                 <span>CMP {doctor.cmp}</span>
               </div>
               
-              {doctor.rating > 0 && (
+              {doctor.rating !== null && doctor.rating > 0 && (
                 <div className="flex items-center gap-1 text-warning">
                   <Star className="w-3 h-3 fill-current" />
                   <span className="font-medium">{doctor.rating.toFixed(1)}</span>
