@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { 
   Calendar, 
   Clock, 
@@ -17,7 +17,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useCalendar } from '@/hooks/useCalendar';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import { CalendarScope, CalendarView as CalendarViewEnum, CalendarSlot, AppointmentStatus, SlotStatus } from '@/types/calendar';
-import { format, isToday } from 'date-fns';
+import { format, isToday, startOfMonth, isSameMonth } from 'date-fns';
 import { es } from 'date-fns/locale';
 
 export default function DoctorSchedulePage() {
@@ -27,12 +27,16 @@ export default function DoctorSchedulePage() {
 
   // Estados para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
-  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);                                                                      
+  const [currentView, setCurrentView] = useState<CalendarViewEnum>(CalendarViewEnum.WEEK);
+  
+  // Estados para carga mensual optimizada
+  const [currentMonthStart, setCurrentMonthStart] = useState<Date>(startOfMonth(new Date()));
+  const [navDirection, setNavDirection] = useState<'prev' | 'next' | null>(null);                                                                      
 
-  const { data, isLoading, isError, refetch } = useCalendar({
+  const { data, isLoading, isFetching, isError, refetch } = useCalendar({
     scope: CalendarScope.DOCTOR,
-    view: currentView,
-    start: currentDate,
+    view: CalendarViewEnum.MONTH, // Siempre cargar mes completo
+    start: currentMonthStart, // Usar inicio del mes
     includeUnavailable: true,
   });
 
@@ -50,13 +54,39 @@ export default function DoctorSchedulePage() {
   // Callbacks para cuando cambian la vista o fecha en el calendario
   const handleViewChange = (view: CalendarViewEnum) => {
     setCurrentView(view);
-    refetch(); // Refrescar datos cuando cambia la vista
+    // Ya no es necesario refetch, la vista es solo UI
   };
 
   const handleDateChange = (date: Date) => {
+    // Actualizar fecha visible del calendario
     setCurrentDate(date);
-    refetch(); // Refrescar datos cuando cambia la fecha
+    
+    // Detectar cambio de mes para nuevo fetch
+    const newMonthStart = startOfMonth(date);
+    
+    if (!isSameMonth(newMonthStart, currentMonthStart)) {
+      // Determinar dirección de navegación
+      if (date > currentDate) {
+        setNavDirection('next');
+      } else {
+        setNavDirection('prev');
+      }
+      
+      // Actualizar mes actual (esto dispara nuevo fetch)
+      setCurrentMonthStart(newMonthStart);
+    }
   };
+  
+  // Limpiar dirección de navegación cuando termina el fetch
+  useEffect(() => {
+    if (!isFetching && navDirection) {
+      setNavDirection(null);
+    }
+  }, [isFetching, navDirection]);
+  
+  // Derivar flags de loading por dirección
+  const isPrevLoading = isFetching && navDirection === 'prev';
+  const isNextLoading = isFetching && navDirection === 'next';
 
   // Calcular estadísticas del día
   const todayStats = useMemo(() => {
@@ -302,6 +332,8 @@ export default function DoctorSchedulePage() {
             showNavigation={true}
             onViewChange={handleViewChange}
             onDateChange={handleDateChange}
+            isPrevLoading={isPrevLoading}
+            isNextLoading={isNextLoading}
             minTime={new Date(1970, 1, 1, 8, 0, 0)}
             maxTime={new Date(1970, 1, 1, 20, 0, 0)}
           />

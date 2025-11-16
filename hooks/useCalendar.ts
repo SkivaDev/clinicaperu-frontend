@@ -269,6 +269,7 @@ export function useCalendar(params: UseCalendarParams = {}) {
     data: query.data,
     events,
     isLoading: query.isLoading,
+    isFetching: query.isFetching,
     isError: query.isError,
     error: query.error,
     refetch: query.refetch,

@@ -7,7 +7,7 @@ import { es } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { CalendarSlot, SlotStatus, AppointmentStatus, CalendarView as CalendarViewEnum } from '@/types/calendar';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 
 const locales = {
   es: es,
@@ -42,6 +42,8 @@ interface CalendarViewProps {
   showNavigation?: boolean; // Control para mostrar u ocultar navegación
   onViewChange?: (view: CalendarViewEnum) => void; // Callback cuando cambia la vista
   onDateChange?: (date: Date) => void; // Callback cuando cambia la fecha
+  isPrevLoading?: boolean; // Indica si está cargando al navegar hacia atrás
+  isNextLoading?: boolean; // Indica si está cargando al navegar hacia adelante
 }
 
 export function CalendarView({
@@ -55,6 +57,8 @@ export function CalendarView({
   showNavigation = true,
   onViewChange,
   onDateChange,
+  isPrevLoading = false,
+  isNextLoading = false,
 }: CalendarViewProps) {
   // Estados internos para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -305,17 +309,27 @@ export function CalendarView({
                 variant="ghost"
                 size="icon"
                 onClick={handlePrevious}
+                disabled={isPrevLoading}
                 className="h-8 w-8"
               >
-                <ChevronLeft className="h-4 w-4" />
+                {isPrevLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ChevronLeft className="h-4 w-4" />
+                )}
               </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleNext}
+                disabled={isNextLoading}
                 className="h-8 w-8"
               >
-                <ChevronRight className="h-4 w-4" />
+                {isNextLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
               </Button>
             </div>
             <div className="text-sm font-semibold text-foreground ml-2 capitalize">
@@ -324,14 +338,14 @@ export function CalendarView({
           </div>
           
           <div className="flex items-center gap-2">
-            {/*<Button
+            <Button
               variant={currentCalendarView === CalendarViewEnum.DAY ? "default" : "outline"}
               size="sm"
               onClick={() => handleViewChange(CalendarViewEnum.DAY, Views.DAY)}
               className="min-w-[70px]"
             >
               Día
-            </Button>*/}
+            </Button>
             <Button
               variant={currentCalendarView === CalendarViewEnum.WEEK ? "default" : "outline"}
               size="sm"
@@ -340,14 +354,14 @@ export function CalendarView({
             >
               Semana
             </Button>
-            {/* <Button
+            <Button
               variant={currentCalendarView === CalendarViewEnum.MONTH ? "default" : "outline"}
               size="sm"
               onClick={() => handleViewChange(CalendarViewEnum.MONTH, Views.MONTH)}
               className="min-w-[70px]"
             >
               Mes
-            </Button> */}
+            </Button>
           </div>
         </div>
       )}

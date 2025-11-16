@@ -18,7 +18,8 @@ import { formatCurrency } from '@/lib/payment-utils';
 let confetti: ((options?: any) => Promise<null> | null) | null = null;
 if (typeof window !== 'undefined') {
   try {
-    confetti = require('canvas-confetti');
+    const canvasConfetti = require('canvas-confetti');
+    confetti = canvasConfetti.default || canvasConfetti;
   } catch (e) {
     console.warn('canvas-confetti no está instalado. La animación de éxito no estará disponible.');
   }

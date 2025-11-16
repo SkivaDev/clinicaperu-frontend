@@ -12,6 +12,7 @@ import {
   Sparkles,
   X
 } from 'lucide-react';
+import { startOfMonth, isSameMonth } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -64,6 +65,10 @@ export default function PatientAvailabilityPage() {
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [currentView, setCurrentView] = useState<CalendarViewMode>(CalendarViewMode.WEEK);
   
+  // Estados para carga mensual optimizada
+  const [currentMonthStart, setCurrentMonthStart] = useState<Date>(startOfMonth(new Date()));
+  const [navDirection, setNavDirection] = useState<'prev' | 'next' | null>(null);
+  
   // ✅ Un solo hook inteligente que maneja ambos modos
   const { 
     // Modo dashboard general
@@ -76,6 +81,7 @@ export default function PatientAvailabilityPage() {
     dateRange,
     // Estados
     isLoading,
+    isFetching,
     isError,
     refetch
   } = usePatientAvailability({
@@ -85,13 +91,47 @@ export default function PatientAvailabilityPage() {
     // Filtros modo calendario (solo cuando hay doctorId)
     ...(urlFilters.doctorId && {
       doctorId: urlFilters.doctorId,
-      view: currentView,
-      startDate: currentDate.toISOString(),
+      view: CalendarViewMode.MONTH, // Siempre cargar mes completo
+      startDate: currentMonthStart.toISOString(), // Usar inicio del mes
     }),
   });
 
   // Mutations
   const { bookAppointment, isBooking, cancelAppointment } = useAppointmentMutations();
+
+  // ===== HELPERS DE FILTRADO =====
+  
+  // Helper: Filtrar slots por franja horaria
+  const filterSlotsByTimeOfDay = (slots: CalendarSlot[], timeOfDay?: 'all' | 'morning' | 'afternoon' | 'evening') => {
+    if (!timeOfDay || timeOfDay === 'all') return slots;
+    
+    return slots.filter(slot => {
+      try {
+        const hour = parseISO(slot.startAt).getHours();
+        if (timeOfDay === 'morning') return hour >= 8 && hour < 12;
+        if (timeOfDay === 'afternoon') return hour >= 12 && hour < 18;
+        if (timeOfDay === 'evening') return hour >= 18 && hour <= 20;
+        return true;
+      } catch {
+        return true;
+      }
+    });
+  };
+  
+  // Helper: Filtrar slots por fecha específica
+  const filterSlotsByDate = (slots: CalendarSlot[], date?: string) => {
+    if (!date) return slots;
+    
+    return slots.filter(slot => {
+      try {
+        const slotDate = parseISO(slot.startAt);
+        const filterDate = new Date(date);
+        return slotDate.toDateString() === filterDate.toDateString();
+      } catch {
+        return true;
+      }
+    });
+  };
 
   // ✅ Convertir slots del dashboard a CalendarSlot para el calendario
   const calendarSlotsFormatted = useMemo(() => {
@@ -135,85 +175,70 @@ export default function PatientAvailabilityPage() {
       } as CalendarSlot));
   }, [calendarSlots, selectedDoctor]);
 
-  // ✅ Filtrar slots por filtros UI (timeOfDay, date)
+  // ✅ Filtrar slots del calendario por filtros UI (timeOfDay, date)
   const filteredSlots = useMemo(() => {
     let slots = [...calendarSlotsFormatted];
-
-    // Filtro frontend: Horario del día
-    if (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') {
-      slots = slots.filter(slot => {
-        try {
-          const hour = parseISO(slot.startAt).getHours();
-          if (urlFilters.timeOfDay === 'morning') return hour >= 8 && hour < 12;
-          if (urlFilters.timeOfDay === 'afternoon') return hour >= 12 && hour < 18;
-          if (urlFilters.timeOfDay === 'evening') return hour >= 18 && hour <= 20;
-          return true;
-        } catch {
-          return true;
-        }
-      });
-    }
-
-    // Filtro frontend: Fecha específica
-    if (urlFilters.date) {
-      slots = slots.filter(slot => {
-        try {
-          const slotDate = parseISO(slot.startAt);
-          const filterDate = new Date(urlFilters.date!);
-          return slotDate.toDateString() === filterDate.toDateString();
-        } catch {
-          return true;
-        }
-      });
-    }
+    
+    // Aplicar filtro de horario
+    slots = filterSlotsByTimeOfDay(slots, urlFilters.timeOfDay);
+    
+    // Aplicar filtro de fecha
+    slots = filterSlotsByDate(slots, urlFilters.date);
 
     return slots;
   }, [calendarSlotsFormatted, urlFilters.timeOfDay, urlFilters.date]);
 
   // ✅ Próximos 10 slots disponibles (para vista "next-available")
+  // SIEMPRE aplica filtros de horario y fecha
   const nextAvailableSlots = useMemo(() => {
-    // Si estamos en vista de calendario, usar esos slots
-    if (urlFilters.doctorId && filteredSlots.length > 0) {
-      return [...filteredSlots]
-        .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
-        .slice(0, 10);
-    }
+    let slots: CalendarSlot[] = [];
     
-    // Si no, crear slots sintéticos desde los doctores del dashboard
-    const syntheticSlots: CalendarSlot[] = [];
-    doctors.forEach(doctor => {
-      doctor.nextAvailableSlots.forEach(slot => {
-        syntheticSlots.push({
-          id: slot.id,
-          type: 'slot',
-          startAt: slot.startAt,
-          endAt: slot.endAt,
-          status: SlotStatus.FREE,
-          isActive: true,
-          doctor: {
-            id: doctor.id,
-            cmp: doctor.cmp,
-            user: doctor.user,
-          },
-          specialty: doctor.specialty,
-          clinic: doctor.clinic,
-          schedule: {
-            id: '',
-            doctorId: doctor.id,
-            dayOfWeek: 0,
-            startTime: '',
-            endTime: '',
-            slotDuration: 30,
+    // Si hay doctor seleccionado, usar slots del calendario ya filtrados
+    if (urlFilters.doctorId && filteredSlots.length > 0) {
+      slots = [...filteredSlots];
+    } else {
+      // Si no, crear slots sintéticos desde los doctores del dashboard
+      const syntheticSlots: CalendarSlot[] = [];
+      doctors.forEach(doctor => {
+        doctor.nextAvailableSlots.forEach(slot => {
+          syntheticSlots.push({
+            id: slot.id,
+            type: 'slot',
+            startAt: slot.startAt,
+            endAt: slot.endAt,
+            status: SlotStatus.FREE,
             isActive: true,
-          },
+            doctor: {
+              id: doctor.id,
+              cmp: doctor.cmp,
+              user: doctor.user,
+            },
+            specialty: doctor.specialty,
+            clinic: doctor.clinic,
+            schedule: {
+              id: '',
+              doctorId: doctor.id,
+              dayOfWeek: 0,
+              startTime: '',
+              endTime: '',
+              slotDuration: 30,
+              isActive: true,
+            },
+          });
         });
       });
-    });
+      
+      slots = syntheticSlots;
+      
+      // Aplicar filtros de horario y fecha a slots sintéticos
+      slots = filterSlotsByTimeOfDay(slots, urlFilters.timeOfDay);
+      slots = filterSlotsByDate(slots, urlFilters.date);
+    }
     
-    return syntheticSlots
+    return slots
       .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime())
       .slice(0, 10);
-  }, [doctors, filteredSlots, urlFilters.doctorId]);
+  }, [doctors, filteredSlots, urlFilters.doctorId, urlFilters.timeOfDay, urlFilters.date]);
 
   // Sincronizar viewMode cuando cambia doctorId en URL
   useEffect(() => {
@@ -227,12 +252,86 @@ export default function PatientAvailabilityPage() {
     }
   }, [urlFilters.doctorId, urlFilters.specialtyId, viewMode]);
 
+  // Sincronizar cambio de fecha (FiltersBar) con el calendario
+  useEffect(() => {
+    if (!urlFilters.date) return;
+
+    try {
+      const date = new Date(urlFilters.date);
+      if (isNaN(date.getTime())) return;
+
+      // Actualizar fecha visible del calendario
+      setCurrentDate(date);
+
+      // Asegurar que el mes actual del calendario coincide con la fecha filtrada
+      const newMonthStart = startOfMonth(date);
+      if (!isSameMonth(newMonthStart, currentMonthStart)) {
+        setCurrentMonthStart(newMonthStart);
+      }
+
+      // Si hay doctor seleccionado, asegurarnos de estar en la vista Calendario y hacer scroll
+      if (urlFilters.doctorId) {
+        if (viewMode !== 'calendar') {
+          setViewMode('calendar');
+        }
+        setTimeout(() => {
+          document.getElementById('calendar-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      }
+    } catch {
+      // Ignorar fechas inválidas
+    }
+  }, [urlFilters.date, urlFilters.doctorId, viewMode, currentMonthStart]);
+
   // Adaptar filtros para FiltersBar
   const filtersForBar: Filters = {
     specialtyId: urlFilters.specialtyId || '',
     timeOfDay: urlFilters.timeOfDay || 'all',
     date: urlFilters.date || '',
   };
+
+  const hasTimeOrDateFilter =
+    (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') || !!urlFilters.date;
+
+  // Doctores filtrados por disponibilidad (timeOfDay/date) para la vista "doctor"
+  const filteredDoctorsForList = useMemo(() => {
+    // Si no hay filtros de horario/fecha, usar la lista completa
+    if (!hasTimeOrDateFilter) {
+      return doctors;
+    }
+
+    return doctors.filter((doctor) => {
+      if (!doctor.nextAvailableSlots || doctor.nextAvailableSlots.length === 0) {
+        return false;
+      }
+
+      return doctor.nextAvailableSlots.some((slot) => {
+        try {
+          const slotDate = parseISO(slot.startAt);
+
+          // Filtro de fecha
+          if (urlFilters.date) {
+            const filterDate = new Date(urlFilters.date);
+            if (slotDate.toDateString() !== filterDate.toDateString()) {
+              return false;
+            }
+          }
+
+          // Filtro de franja horaria
+          if (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') {
+            const hour = slotDate.getHours();
+            if (urlFilters.timeOfDay === 'morning' && !(hour >= 8 && hour < 12)) return false;
+            if (urlFilters.timeOfDay === 'afternoon' && !(hour >= 12 && hour < 18)) return false;
+            if (urlFilters.timeOfDay === 'evening' && !(hour >= 18 && hour <= 20)) return false;
+          }
+
+          return true;
+        } catch {
+          return false;
+        }
+      });
+    });
+  }, [doctors, hasTimeOrDateFilter, urlFilters.timeOfDay, urlFilters.date]);
 
   // Handlers
   const handleSlotClick = (slot: CalendarSlot) => {
@@ -348,18 +447,44 @@ export default function PatientAvailabilityPage() {
       [CalendarViewEnum.MONTH]: CalendarViewMode.MONTH,
     };
     setCurrentView(viewMap[view]);
-    // El refetch se hará automáticamente por el cambio en las dependencias del hook
+    // Ya no es necesario refetch, la vista es solo UI
   };
 
   const handleDateChange = (date: Date) => {
+    // Actualizar fecha visible del calendario
     setCurrentDate(date);
-    // El refetch se hará automáticamente por el cambio en las dependencias del hook
+    
+    // Detectar cambio de mes para nuevo fetch
+    const newMonthStart = startOfMonth(date);
+    
+    if (!isSameMonth(newMonthStart, currentMonthStart)) {
+      // Determinar dirección de navegación
+      if (date > currentDate) {
+        setNavDirection('next');
+      } else {
+        setNavDirection('prev');
+      }
+      
+      // Actualizar mes actual (esto dispara nuevo fetch)
+      setCurrentMonthStart(newMonthStart);
+    }
   };
 
   const handleClearFilters = () => {
     clearUrlFilters();
     setViewMode('specialty');
   };
+  
+  // Limpiar dirección de navegación cuando termina el fetch
+  useEffect(() => {
+    if (!isFetching && navDirection) {
+      setNavDirection(null);
+    }
+  }, [isFetching, navDirection]);
+  
+  // Derivar flags de loading por dirección
+  const isPrevLoading = isFetching && navDirection === 'prev';
+  const isNextLoading = isFetching && navDirection === 'next';
   
   const handleFiltersChange = (newFilters: Filters) => {
     updateFilters({
@@ -559,6 +684,13 @@ export default function PatientAvailabilityPage() {
 
             {/* Vista por Especialidad */}
             <TabsContent value="specialty" className="space-y-4">
+              {hasTimeOrDateFilter && (
+                <p className="text-xs text-muted-foreground">
+                  Estás filtrando por horario y/o fecha. Estos filtros se aplican al ver{' '}
+                  <span className="font-medium">Próximos</span> y{' '}
+                  <span className="font-medium">Calendario</span>, pero las especialidades mostradas no se ocultan por disponibilidad puntual.
+                </p>
+              )}
               {specialties.length === 0 ? (
                 <div className="text-center py-12">
                   <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
@@ -581,21 +713,23 @@ export default function PatientAvailabilityPage() {
 
             {/* Vista por Doctor */}
             <TabsContent value="doctor" className="space-y-4">
-              {doctors.length === 0 ? (
+              {filteredDoctorsForList.length === 0 ? (
                 <div className="text-center py-12">
                   <AlertCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-lg font-semibold text-card-foreground">
                     No hay doctores disponibles
                   </p>
                   <p className="text-muted-foreground mt-2">
-                    {urlFilters.specialtyId 
-                      ? 'Intenta con otra especialidad o limpia los filtros'
-                      : 'No hay horarios disponibles en este momento'}
+                    {hasTimeOrDateFilter
+                      ? 'No hay doctores con disponibilidad que coincida con los filtros seleccionados. Prueba cambiando la franja horaria o la fecha.'
+                      : urlFilters.specialtyId
+                        ? 'Intenta con otra especialidad o limpia los filtros'
+                        : 'No hay horarios disponibles en este momento'}
                   </p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {doctors.map((doctor) => {
+                  {filteredDoctorsForList.map((doctor) => {
                     const nextSlot = doctor.nextAvailableSlots[0];
                     const syntheticSlot: CalendarSlot | undefined = nextSlot ? {
                       id: nextSlot.id,
@@ -669,6 +803,8 @@ export default function PatientAvailabilityPage() {
                   showNavigation={true}
                   onViewChange={handleViewChange}
                   onDateChange={handleDateChange}
+                  isPrevLoading={isPrevLoading}
+                  isNextLoading={isNextLoading}
                   minTime={new Date(1970, 1, 1, 8, 0, 0)}
                   maxTime={new Date(1970, 1, 1, 20, 0, 0)}
                 />

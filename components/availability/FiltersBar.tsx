@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { format, parseISO } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,12 @@ import {
 } from "lucide-react";
 import { Specialty } from "@/types/specialty";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export interface Filters {
   specialtyId: string;
@@ -31,10 +38,10 @@ interface FiltersBarProps {
 }
 
 const timeOfDayOptions = [
-  { value: 'all', label: 'Cualquier hora', icon: Clock },
-  { value: 'morning', label: 'Mañana (8-12h)', icon: Clock },
-  { value: 'afternoon', label: 'Tarde (12-18h)', icon: Clock },
-  { value: 'evening', label: 'Noche (18-20h)', icon: Clock },
+  { value: 'all', label: 'Cualquier hora', shortLabel: 'Todos', icon: Clock },
+  { value: 'morning', label: 'Mañana (8-12h)', shortLabel: 'Mañana', icon: Clock },
+  { value: 'afternoon', label: 'Tarde (12-18h)', shortLabel: 'Tarde', icon: Clock },
+  { value: 'evening', label: 'Noche (18-20h)', shortLabel: 'Noche', icon: Clock },
 ];
 
 export function FiltersBar({
@@ -45,15 +52,17 @@ export function FiltersBar({
   isCompact = false,
 }: FiltersBarProps) {
   const [isExpanded, setIsExpanded] = useState(!isCompact);
-  const [showSpecialtyDropdown, setShowSpecialtyDropdown] = useState(false);
 
-  const activeFiltersCount = [
-    filters.specialtyId,
-    filters.timeOfDay !== 'all',
-    filters.date,
-  ].filter(Boolean).length;
+  const activeFiltersCount =
+    (filters.specialtyId ? 1 : 0) +
+    (filters.timeOfDay !== 'all' ? 1 : 0) +
+    (filters.date ? 1 : 0);
 
   const selectedSpecialty = specialties.find(s => s.id === filters.specialtyId);
+
+  const formattedDate = filters.date
+    ? format(parseISO(filters.date), "dd/MM/yyyy")
+    : "";
 
   const updateFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
     onFiltersChange({ ...filters, [key]: value });
@@ -123,56 +132,52 @@ export function FiltersBar({
           <div className="relative">
             <Label htmlFor="specialty">Especialidad</Label>
             <div className="relative mt-1">
-              <button
-                onClick={() => setShowSpecialtyDropdown(!showSpecialtyDropdown)}
-                className={cn(
-                  "w-full flex items-center justify-between px-3 py-2 rounded-md border border-input bg-background text-sm",
-                  "hover:bg-muted/50 transition-colors",
-                  filters.specialtyId && "border-primary bg-primary/5"
-                )}
-              >
-                <span className={cn(
-                  filters.specialtyId ? "text-card-foreground" : "text-muted-foreground"
-                )}>
-                  {selectedSpecialty?.name || "Todas las especialidades"}
-                </span>
-                <ChevronDown className="w-4 h-4 text-muted-foreground" />
-              </button>
-
-              {showSpecialtyDropdown && (
-                <>
-                  <div
-                    className="fixed inset-0 z-10"
-                    onClick={() => setShowSpecialtyDropdown(false)}
-                  />
-                  <div className="absolute z-20 w-full mt-1 max-h-60 overflow-y-auto bg-background border border-border rounded-md shadow-lg">
-                    <button
-                      onClick={() => {
-                        updateFilter('specialtyId', '');
-                        setShowSpecialtyDropdown(false);
-                      }}
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors"
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      "w-full flex items-center justify-between px-3 py-2 rounded-md border border-input bg-background text-sm",
+                      "hover:bg-muted/50 transition-colors",
+                      filters.specialtyId && "border-primary bg-primary/5"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        filters.specialtyId
+                          ? "text-card-foreground"
+                          : "text-muted-foreground"
+                      )}
                     >
-                      Todas las especialidades
-                    </button>
-                    {specialties.map((specialty) => (
-                      <button
-                        key={specialty.id}
-                        onClick={() => {
-                          updateFilter('specialtyId', specialty.id);
-                          setShowSpecialtyDropdown(false);
-                        }}
-                        className={cn(
-                          "w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors",
-                          filters.specialtyId === specialty.id && "bg-primary/10 font-medium"
-                        )}
-                      >
-                        {specialty.name}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
+                      {selectedSpecialty?.name || "Todas las especialidades"}
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-full">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      updateFilter("specialtyId", "");
+                    }}
+                  >
+                    Todas las especialidades
+                  </DropdownMenuItem>
+                  {specialties.map((specialty) => (
+                    <DropdownMenuItem
+                      key={specialty.id}
+                      onClick={() => {
+                        updateFilter("specialtyId", specialty.id);
+                      }}
+                      className={cn(
+                        filters.specialtyId === specialty.id &&
+                          "bg-primary/10 font-medium"
+                      )}
+                    >
+                      {specialty.name}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 
@@ -188,7 +193,7 @@ export function FiltersBar({
                   onClick={() => updateFilter('timeOfDay', option.value as Filters['timeOfDay'])}
                   className="text-xs"
                 >
-                  {option.value === 'all' ? 'Todos' : option.label.split(' ')[0]}
+                  {option.shortLabel}
                 </Button>
               ))}
             </div>
@@ -240,7 +245,7 @@ export function FiltersBar({
                 className="gap-1 cursor-pointer hover:bg-destructive/10"
                 onClick={() => updateFilter('date', '')}
               >
-                Fecha: {filters.date}
+                Fecha: {formattedDate}
                 <X className="w-3 h-3" />
               </Badge>
             )}

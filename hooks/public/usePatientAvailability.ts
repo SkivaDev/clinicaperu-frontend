@@ -63,6 +63,7 @@ export const usePatientAvailability = (filters?: AvailabilityFilters) => {
     
     // Estados
     isLoading: availabilityQuery.isLoading,
+    isFetching: availabilityQuery.isFetching,
     isError: availabilityQuery.isError,
     error: availabilityQuery.error,
     
