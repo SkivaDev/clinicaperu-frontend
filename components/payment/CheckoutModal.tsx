@@ -139,13 +139,13 @@ export function CheckoutModal({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <DialogTitle className="text-2xl font-bold">Completar pago</DialogTitle>
-            <button
+            {/* <button
               onClick={onClose}
               disabled={isProcessing}
               className="rounded-full p-1 hover:bg-muted transition-colors disabled:opacity-50"
             >
               <X className="w-5 h-5" />
-            </button>
+            </button> */}
           </div>
         </DialogHeader>
 
