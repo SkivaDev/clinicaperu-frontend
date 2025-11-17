@@ -1,5 +1,6 @@
 "use client";
 import AppLayout from "@/components/ui/AppLayout";
+import RoleGuard from "@/components/auth/RoleGuard";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function DoctorLayout({
@@ -10,8 +11,10 @@ export default function DoctorLayout({
   const { user } = useAuth();
   const {firstName, lastName, role, profileImage} = user || {};
   return (
-    <AppLayout userType="doctor" title="Doctor Dashboard" userInfo={{ firstName, lastName, role, profileImage }}>
-      {children}
-    </AppLayout>
+    <RoleGuard allowedRole="DOCTOR">
+      <AppLayout userType="doctor" title="Doctor Dashboard" userInfo={{ firstName, lastName, role, profileImage }}>
+        {children}
+      </AppLayout>
+    </RoleGuard>
   );
 }

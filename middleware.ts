@@ -1,33 +1,57 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+/**
+ * Middleware de Next.js para control de acceso básico
+ * 
+ * IMPORTANTE: En producción, las cookies HttpOnly de api.clinicaperu.org
+ * NO son accesibles desde el edge runtime de app.clinicaperu.org.
+ * Por lo tanto, este middleware solo define rutas públicas vs protegidas.
+ * 
+ * La validación de autenticación y roles se hace en:
+ * 1. RoleGuard (client-side) - Verifica rol y redirige
+ * 2. useAuth hook - Sincroniza estado con cookies
+ * 3. Interceptor de axios - Maneja 401 y refresh token
+ * 4. Backend - Validación final con decoradores @Roles()
+ */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Rutas públicas que NO requieren autenticación
+  // ============================================
+  // RUTAS PÚBLICAS (acceso sin autenticación)
+  // ============================================
+  const publicPaths = [
+    '/',                    // Landing page
+    '/auth/login',          // Login
+    '/auth/register',       // Registro
+    '/staff-medico',        // Página pública de staff médico
+  ];
+
+  // Prefijos de rutas públicas
+  const publicPrefixes = [
+    '/api/',                // API routes de Next.js
+    '/_next/',              // Assets de Next.js
+    '/favicon',             // Favicon
+  ];
+
+  // Verificar si la ruta es pública
   const isPublicPath = 
-    pathname === '/' ||
-    pathname.startsWith('/auth/') ||
-    pathname.startsWith('/staff-medico') ||
-    pathname.startsWith('/api/') ||
-    pathname.startsWith('/_next/') ||
-    pathname.startsWith('/favicon');
-  
-  // Permitir acceso a rutas públicas sin validación
+    publicPaths.includes(pathname) ||
+    publicPrefixes.some(prefix => pathname.startsWith(prefix));
+
   if (isPublicPath) {
     return NextResponse.next();
   }
 
-  // Para rutas protegidas, simplemente permitir el acceso
-  // La validación real se hace en el cliente mediante:
-  // 1. El store de Zustand (auth-storage)
-  // 2. Los componentes que llaman a /users/profile
-  // 3. El interceptor de axios que maneja 401
+  // ============================================
+  // RUTAS PROTEGIDAS
+  // ============================================
+  // Las siguientes rutas requieren autenticación:
+  // - /admin/*    -> Solo ADMIN (validado por RoleGuard)
+  // - /doctor/*   -> Solo DOCTOR (validado por RoleGuard)
+  // - /patient/*  -> Solo PATIENT (validado por RoleGuard)
   
-  // El middleware ya no valida tokens porque en producción
-  // las cookies HttpOnly de api.clinicaperu.org no son accesibles
-  // desde el edge runtime de app.clinicaperu.org
-  
+  // Permitir acceso (RoleGuard se encarga de validar rol)
   return NextResponse.next();
 }
 

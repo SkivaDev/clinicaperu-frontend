@@ -1,5 +1,6 @@
 "use client";
 import AppLayout from "@/components/ui/AppLayout";
+import RoleGuard from "@/components/auth/RoleGuard";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AdminLayout({
@@ -11,8 +12,10 @@ export default function AdminLayout({
   const {firstName, lastName, role, profileImage} = user || {};
 
   return (
-    <AppLayout userType="admin" title="Admin Dashboard" userInfo={{ firstName, lastName, role, profileImage }}>
-      {children}
-    </AppLayout>
+    <RoleGuard allowedRole="ADMIN">
+      <AppLayout userType="admin" title="Admin Dashboard" userInfo={{ firstName, lastName, role, profileImage }}>
+        {children}
+      </AppLayout>
+    </RoleGuard>
   );
 }
