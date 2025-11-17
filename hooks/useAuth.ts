@@ -10,17 +10,11 @@ import { DoctorProfile, ProfileResponse, UserProfile } from '@/types/profile';
 import { toast } from 'sonner';
 
 export const useAuth = () => {
-  const { user, isAuthenticated, setAuth, setUserProfile, logout, syncWithCookies } = useAuthStore();
+  const { user, isAuthenticated, setAuth, setUserProfile, logout, _hasHydrated } = useAuthStore();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [isRedirecting, setIsRedirecting] = useState(false);
 
-  useEffect(() => {
-    syncWithCookies();
-  }, [syncWithCookies]);
-
-
-  
   const loginMutation = useMutation({
     mutationFn: async (data: LoginRequest): Promise<AuthResponse> => {
       const response = await apiClient.post('/auth/login', data);
@@ -36,10 +30,12 @@ export const useAuth = () => {
 
       const redirectUrl = user.role === 'ADMIN' ? '/admin/dashboard' : user.role === 'DOCTOR' ? '/doctor/dashboard' : '/patient/dashboard';
       
-      // Mostrar spinner por 2.5 segundos antes de redirigir
+      // Dar tiempo para que Zustand persista en localStorage antes de redirigir
+      // 500ms es suficiente para la persistencia y evita delays innecesarios
       setTimeout(() => {
         router.push(redirectUrl);
-      }, 2500);
+        setIsRedirecting(false);
+      }, 500);
     },
     onError: () => {
       toast.error("Error al iniciar sesión, por favor intenta de nuevo");
@@ -83,16 +79,6 @@ export const useAuth = () => {
     },
   });
 
-  const checkAuth = () => {
-    if (typeof window === 'undefined') return false;
-    
-    const cookies = document.cookie.split(';');
-    const hasToken = cookies.some(cookie => cookie.trim().startsWith('token='));
-    
-    return hasToken;
-  };
-
-
   const profileQuery = useQuery({
       queryKey: ['profile'],
       queryFn: async (): Promise<UserProfile | DoctorProfile> => {
@@ -113,7 +99,8 @@ export const useAuth = () => {
 
   return {
     user,
-    isAuthenticated: checkAuth(),
+    isAuthenticated, // Usar directamente el estado del store (basado en localStorage)
+    hasHydrated: _hasHydrated, // Indicar si Zustand ya se hidrató desde localStorage
     isRedirecting,
     login: loginMutation.mutate,
     register: registerMutation.mutate,
