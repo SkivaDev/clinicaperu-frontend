@@ -109,10 +109,11 @@ export const useDownloadAttachment = (recordId: string, key: string) => {
   const downloadQuery = useQuery({
     queryKey: [BASE_KEY, recordId, "download", key],
     queryFn: async (): Promise<DownloadUrlResponse> => {
+      const encodedKey = encodeURIComponent(key);
       const { data } = await apiClient.get(
-        `/medical-records/${recordId}/attachments/${key}/download-url`
+        `/medical-records/${recordId}/download?key=${encodedKey}`
       );
-      return data.data;
+      return data;
     },
     enabled: false, // Manual trigger only
     staleTime: 0, // Always fresh (presigned URLs expire)

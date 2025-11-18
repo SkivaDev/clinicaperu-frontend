@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { VitalSignsDisplay } from './VitalSignsDisplay';
+import { apiClient } from '@/lib/api';
 import {
   Calendar,
   User,
@@ -212,20 +213,12 @@ function AttachmentItem({ recordId, attachment }: AttachmentItemProps) {
       setIsDownloading(true);
 
       // Call the API to get presigned URL
-      const response = await fetch(
-        `/medical-records/${recordId}/attachments/${attachment.key}/download-url`,
-        {
-          method: 'GET',
-          credentials: 'include',
-        }
+      const encodedKey = encodeURIComponent(attachment.key);
+      const response = await apiClient.get(
+        `/medical-records/${recordId}/download?key=${encodedKey}`
       );
 
-      if (!response.ok) {
-        throw new Error('Error al generar URL de descarga');
-      }
-
-      const data = await response.json();
-      const { downloadUrl } = data.data;
+      const { downloadUrl } = response.data;
 
       // Open download URL in new window
       window.open(downloadUrl, '_blank');
