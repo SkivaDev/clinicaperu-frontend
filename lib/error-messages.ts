@@ -17,6 +17,8 @@ export function getFriendlyErrorMessage(error: any): string {
       'Este horario se superpone con otro horario que ya tienes configurado. Ajusta las horas para evitar conflictos.',
     'No se pueden crear más de': 
       'Has alcanzado el límite de horarios por día. Elimina uno existente o edita los actuales.',
+    'No puedes desactivar este horario porque tienes':
+      'No puedes desactivar este horario porque tienes citas reservadas en las próximas 24 horas. Por favor, espera o reagenda estas citas primero.',
     'La hora de inicio debe ser menor que la hora de fin': 
       'La hora de inicio debe ser anterior a la hora de fin',
     'La duración del slot es mayor que el rango de tiempo disponible': 

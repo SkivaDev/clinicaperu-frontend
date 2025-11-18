@@ -92,16 +92,28 @@ export const useDoctorSchedules = () => {
 
   /* ----------- DELETE/DEACTIVATE SCHEDULE ------------ */
   const deleteScheduleMutation = useMutation({
-    mutationFn: async (scheduleId: string): Promise<any> => {
+    mutationFn: async (scheduleId: string): Promise<{
+      scheduleDeactivated: boolean;
+      slotsDeactivated: number;
+      slotsPreserved: number;
+      futureBookedCount: number;
+      bookedSlotsWithin24h: number;
+      bookedSlotsAfter24h: number;
+      errors: string[];
+      warnings: string[];
+    }> => {
       const { data } = await apiClient.delete(`/doctor/schedules/${scheduleId}`);
-      return data;
+      return data.data;
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data) => {
       toast.success('Horario desactivado exitosamente');
       
-      const warnings = extractWarnings(data);
-      if (warnings.length > 0) {
-        warnings.forEach(warning => toast.warning(warning));
+      if (data.warnings && data.warnings.length > 0) {
+        data.warnings.forEach(warning => toast.warning(warning));
+      }
+      
+      if (data.futureBookedCount > 0) {
+        toast.info(`${data.futureBookedCount} cita(s) futura(s) se mantendrán activas`);
       }
       
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
