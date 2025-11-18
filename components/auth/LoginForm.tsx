@@ -79,16 +79,17 @@ const LoginForm = () => {
   };
 
   // SPINNER mientras verifica credenciales
-  if (isLoginLoading) {
-    return (
-      <div className="flex items-center justify-center bg-background min-h-[400px]">
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
-      </div>
-    );
-  }
+  // if (isLoginLoading) {
+  //   return (
+  //     <div className="flex items-center justify-center bg-background min-h-[400px]">
+  //       <Loader2 className="w-12 h-12 text-primary animate-spin" />
+  //     </div>
+  //   );
+  // }
 
   // SPINNER con Cardio después de login exitoso, antes de redirigir
-  if (isRedirecting) {
+  // if (isRedirecting) {
+  if (isLoginLoading) {
     return (
       <div className="flex flex-col items-center justify-center bg-background min-h-[400px] gap-6">
         <Cardio
@@ -98,8 +99,8 @@ const LoginForm = () => {
           color={primaryColor} 
         />
         <div className="text-center">
-          <p className="text-lg font-semibold text-foreground">Redirigiendo...</p>
-          <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p>
+          <p className="text-lg font-semibold text-foreground">Verificando...</p>
+          {/* <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p> */}
         </div>
       </div>
     );

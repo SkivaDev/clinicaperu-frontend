@@ -10,13 +10,30 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-        } as React.CSSProperties
-      }
+      position="top-right"
+      expand={false}
+      richColors
+      closeButton
+      duration={4500}
+      toastOptions={{
+        classNames: {
+          toast: "sonner-toast",
+          title: "sonner-toast-title",
+          description: "sonner-toast-description",
+          success: "sonner-toast-success",
+          error: "sonner-toast-error",
+          warning: "sonner-toast-warning",
+          info: "sonner-toast-info",
+          closeButton: "sonner-toast-close",
+        },
+        style: {
+          borderRadius: "var(--radius-lg)",
+          padding: "16px",
+          gap: "12px",
+          fontSize: "14px",
+          fontWeight: "500",
+        },
+      }}
       {...props}
     />
   )
