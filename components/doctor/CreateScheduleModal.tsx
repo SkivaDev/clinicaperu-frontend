@@ -1,19 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Calendar, Clock, Save, X } from 'lucide-react';
+import { Calendar, Clock, Save, X, Info, AlertCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { scheduleSchema, ScheduleFormData } from '@/lib/validations/schedule';
+import { useScheduleConfig } from '@/hooks/useScheduleConfig';
+import { addDays, format } from 'date-fns';
+import { es } from 'date-fns/locale';
 
 interface CreateScheduleModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: ScheduleFormData) => void;
   isLoading?: boolean;
+  doctorId?: string;
+  existingSchedules?: { dayOfWeek: number; startTime: string; endTime: string }[];
 }
 
 const DAY_OPTIONS = [
@@ -33,12 +38,21 @@ const SLOT_DURATION_OPTIONS = [
   { value: 60, label: '60 minutos' },
 ];
 
-export function CreateScheduleModal({ open, onOpenChange, onSubmit, isLoading = false }: CreateScheduleModalProps) {
+export function CreateScheduleModal({ 
+  open, 
+  onOpenChange, 
+  onSubmit, 
+  isLoading = false,
+  doctorId,
+  existingSchedules = []
+}: CreateScheduleModalProps) {
+  const { data: config } = useScheduleConfig(doctorId);
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
+    watch,
   } = useForm<ScheduleFormData>({
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
@@ -49,12 +63,73 @@ export function CreateScheduleModal({ open, onOpenChange, onSubmit, isLoading = 
     },
   });
 
+  const watchedValues = watch();
+  const [showPreview, setShowPreview] = useState(false);
+
   const handleFormSubmit = (data: ScheduleFormData) => {
     onSubmit(data);
   };
 
+  // Calcular fecha límite de generación de slots
+  const slotGenerationEndDate = useMemo(() => {
+    if (!config) return null;
+    return addDays(new Date(), config.slotGenerationDays);
+  }, [config]);
+
+  // Generar preview de slots
+  const slotPreview = useMemo(() => {
+    if (!watchedValues.startTime || !watchedValues.endTime || !watchedValues.slotMinutes) {
+      return [];
+    }
+
+    const [startHour, startMin] = watchedValues.startTime.split(':').map(Number);
+    const [endHour, endMin] = watchedValues.endTime.split(':').map(Number);
+    const startMinutes = startHour * 60 + startMin;
+    const endMinutes = endHour * 60 + endMin;
+
+    if (startMinutes >= endMinutes) return [];
+
+    const slots: string[] = [];
+    let current = startMinutes;
+
+    while (current + watchedValues.slotMinutes <= endMinutes) {
+      const hours = Math.floor(current / 60);
+      const mins = current % 60;
+      const slotStart = `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+      
+      const endSlot = current + watchedValues.slotMinutes;
+      const endHours = Math.floor(endSlot / 60);
+      const endMins = endSlot % 60;
+      const slotEnd = `${endHours.toString().padStart(2, '0')}:${endMins.toString().padStart(2, '0')}`;
+      
+      slots.push(`${slotStart} - ${slotEnd}`);
+      current += watchedValues.slotMinutes;
+    }
+
+    return slots;
+  }, [watchedValues.startTime, watchedValues.endTime, watchedValues.slotMinutes]);
+
+  // Detectar posibles conflictos
+  const hasOverlap = useMemo(() => {
+    if (!watchedValues.dayOfWeek || !watchedValues.startTime || !watchedValues.endTime) {
+      return false;
+    }
+
+    return existingSchedules.some((schedule) => {
+      if (schedule.dayOfWeek !== watchedValues.dayOfWeek) return false;
+      
+      const [s1Start] = watchedValues.startTime.split(':').map(Number);
+      const [s1End] = watchedValues.endTime.split(':').map(Number);
+      const [s2Start] = schedule.startTime.split(':').map(Number);
+      const [s2End] = schedule.endTime.split(':').map(Number);
+      
+      return s1Start < s2End && s2Start < s1End;
+    });
+  }, [watchedValues.dayOfWeek, watchedValues.startTime, watchedValues.endTime, existingSchedules]);
+
   const handleClose = () => {
     reset();
+    setShowPreview(false);
     onOpenChange(false);
   };
 
@@ -175,12 +250,68 @@ export function CreateScheduleModal({ open, onOpenChange, onSubmit, isLoading = 
             </div>
           </div>
 
-          {/* Nota informativa */}
-          <div className="p-3 bg-info/10 border border-info/20 rounded-lg">
-            <p className="text-sm text-muted-foreground">
-              <span className="font-semibold text-info">Nota:</span> Los slots se generarán automáticamente según la duración especificada.
-            </p>
-          </div>
+          {/* Alerta de conflicto */}
+          {hasOverlap && (
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg flex items-start gap-2">
+              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-destructive">Conflicto detectado</p>
+                <p className="text-sm text-muted-foreground">
+                  Este horario se solapa con otro horario existente en el mismo día.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Info de generación de slots */}
+          {config && slotGenerationEndDate && (
+            <div className="p-3 bg-info/10 border border-info/20 rounded-lg flex items-start gap-2">
+              <Info className="w-5 h-5 text-info flex-shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-sm text-muted-foreground">
+                  <span className="font-semibold text-info">Generación de slots:</span> Se crearán automáticamente hasta el{' '}
+                  <span className="font-semibold">
+                    {format(slotGenerationEndDate, "d 'de' MMMM 'de' yyyy", { locale: es })}
+                  </span>{' '}
+                  ({config.slotGenerationWeeks} semanas, {config.slotGenerationDays} días).
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Preview de slots */}
+          {slotPreview.length > 0 && (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium">Vista previa de bloques horarios</Label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowPreview(!showPreview)}
+                  className="h-7 text-xs"
+                >
+                  {showPreview ? 'Ocultar' : 'Mostrar'} ({slotPreview.length} bloques)
+                </Button>
+              </div>
+              
+              {showPreview && (
+                <div className="max-h-40 overflow-y-auto p-3 bg-muted/30 border border-border rounded-lg">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {slotPreview.map((slot, index) => (
+                      <div
+                        key={index}
+                        className="text-xs px-2 py-1.5 bg-background border border-border rounded flex items-center gap-1.5"
+                      >
+                        <Clock className="w-3 h-3 text-muted-foreground" />
+                        <span className="font-mono">{slot}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           <DialogFooter className="gap-2">
             <Button
@@ -195,7 +326,7 @@ export function CreateScheduleModal({ open, onOpenChange, onSubmit, isLoading = 
             </Button>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || hasOverlap}
               className="gap-2 text-white"
             >
               {isLoading ? (

@@ -12,7 +12,8 @@ import {
   Sparkles,
   X
 } from 'lucide-react';
-import { startOfMonth, isSameMonth } from 'date-fns';
+import { startOfMonth, isSameMonth, format } from 'date-fns';
+import { es } from 'date-fns/locale';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -33,6 +34,7 @@ import { CalendarView as CalendarViewEnum, CalendarSlot, SlotStatus } from '@/ty
 import { CalendarViewMode } from '@/types/availability';
 import { Specialty } from '@/types/specialty';
 import { parseISO } from 'date-fns';
+import { toast } from 'sonner';
 
 type ViewMode = 'specialty' | 'doctor' | 'next-available' | 'calendar';
 
@@ -150,18 +152,8 @@ function PatientAvailabilityPageContent() {
   const calendarSlotsFormatted = useMemo(() => {
     if (!calendarSlots || calendarSlots.length === 0 || !selectedDoctor) return [];
     
-    const now = new Date();
-    
+    // No filtrar por fecha "futura" - permitir ver slots históricos cuando se navega a meses pasados
     return calendarSlots
-      .filter(slot => {
-        try {
-          const slotDate = parseISO(slot.startAt);
-          return slotDate >= now;
-        } catch (error) {
-          console.error('Error parsing slot date:', slot.startAt);
-          return false;
-        }
-      })
       .map(slot => ({
         id: slot.id,
         type: 'slot' as const,
@@ -348,6 +340,23 @@ function PatientAvailabilityPageContent() {
 
   // Handlers
   const handleSlotClick = (slot: CalendarSlot) => {
+    // Validar que el slot no esté en el pasado
+    try {
+      const slotDate = parseISO(slot.startAt);
+      const now = new Date();
+      
+      if (slotDate < now) {
+        toast.error('No puedes reservar este horario', {
+          description: 'Este horario ya pasó. Por favor selecciona un horario futuro.',
+        });
+        return;
+      }
+    } catch (error) {
+      console.error('Error validating slot date:', error);
+      toast.error('Error al validar el horario');
+      return;
+    }
+    
     setSelectedSlot(slot);
     setBookingModalOpen(true);
   };
@@ -507,6 +516,55 @@ function PatientAvailabilityPageContent() {
     });
   };
 
+  // Helper para generar mensajes contextuales cuando no hay slots
+  const getEmptyMessage = () => {
+    // Si hay filtro de fecha específica
+    if (urlFilters.date) {
+      return {
+        title: 'No hay slots para la fecha seleccionada',
+        description: 'Este día no tiene horarios disponibles. Prueba con otra fecha o limpia el filtro.',
+        action: (
+          <Button
+            onClick={() => updateFilters({ date: null })}
+            variant="outline"
+            size="sm"
+          >
+            Limpiar filtro de fecha
+          </Button>
+        ),
+      };
+    }
+    
+    // Si hay filtro de horario
+    if (urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all') {
+      const timeLabels = {
+        morning: 'mañana',
+        afternoon: 'tarde',
+        evening: 'noche',
+      };
+      return {
+        title: 'No hay slots en este horario',
+        description: `No hay horarios disponibles en la ${timeLabels[urlFilters.timeOfDay]}. Prueba con otro rango horario.`,
+        action: (
+          <Button
+            onClick={() => updateFilters({ timeOfDay: 'all' })}
+            variant="outline"
+            size="sm"
+          >
+            Ver todos los horarios
+          </Button>
+        ),
+      };
+    }
+    
+    // Mensaje por defecto
+    return {
+      title: 'No hay slots en este período',
+      description: 'Usa los controles de navegación arriba para explorar otros períodos o meses.',
+      action: null,
+    };
+  };
+
   // Loading
   if (isLoading) {
     return (
@@ -642,6 +700,51 @@ function PatientAvailabilityPageContent() {
                 >
                   <X className="w-4 h-4" />
                   Ver todos
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Indicador de filtros activos (fecha/horario) */}
+      {hasTimeOrDateFilter && (
+        <Card className="border-l-4 border-l-warning animate-slide-down bg-warning/5">
+          <CardContent className="p-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3 flex-1">
+                <div className="p-2 bg-warning/10 rounded-lg">
+                  <Clock className="w-5 h-5 text-warning" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-card-foreground">
+                    Filtros activos:
+                    {urlFilters.date && (
+                      <span className="ml-2 text-warning font-semibold">
+                        📅 {format(new Date(urlFilters.date), 'PPP', { locale: es })}
+                      </span>
+                    )}
+                    {urlFilters.timeOfDay && urlFilters.timeOfDay !== 'all' && (
+                      <span className="ml-2 text-warning font-semibold">
+                        🕐 {urlFilters.timeOfDay === 'morning' ? 'Mañana' : 
+                            urlFilters.timeOfDay === 'afternoon' ? 'Tarde' : 'Noche'}
+                      </span>
+                    )}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Los resultados mostrados están filtrados. Limpia los filtros para ver todos los horarios.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => updateFilters({ date: null, timeOfDay: 'all' })}
+                  className="gap-2"
+                >
+                  <X className="w-4 h-4" />
+                  Limpiar filtros
                 </Button>
               </div>
             </div>
@@ -803,33 +906,21 @@ function PatientAvailabilityPageContent() {
 
             {/* Vista Calendario */}
             <TabsContent value="calendar" id="calendar-section">
-              {filteredSlots.length > 0 ? (
-                <CalendarView
-                  slots={filteredSlots}
-                  onSelectSlot={handleSlotClick}
-                  onSelectAppointment={handleAppointmentClick}
-                  isLoading={isLoading}
-                  showNavigation={true}
-                  onViewChange={handleViewChange}
-                  onDateChange={handleDateChange}
-                  isPrevLoading={isPrevLoading}
-                  isNextLoading={isNextLoading}
-                  minTime={new Date(1970, 1, 1, 8, 0, 0)}
-                  maxTime={new Date(1970, 1, 1, 20, 0, 0)}
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center h-96 text-center">
-                  <AlertCircle className="w-16 h-16 text-muted-foreground mb-4" />
-                  <p className="text-lg font-semibold text-card-foreground">
-                    No hay slots disponibles
-                  </p>
-                  <p className="text-muted-foreground mt-2">
-                    {urlFilters.specialtyId || urlFilters.search
-                      ? 'Intenta ajustar los filtros para ver más opciones'
-                      : 'No hay horarios disponibles esta semana'}
-                  </p>
-                </div>
-              )}
+              <CalendarView
+                slots={filteredSlots}
+                onSelectSlot={handleSlotClick}
+                onSelectAppointment={handleAppointmentClick}
+                isLoading={isLoading}
+                showNavigation={true}
+                onViewChange={handleViewChange}
+                onDateChange={handleDateChange}
+                isPrevLoading={isPrevLoading}
+                isNextLoading={isNextLoading}
+                minTime={new Date(1970, 1, 1, 8, 0, 0)}
+                maxTime={new Date(1970, 1, 1, 20, 0, 0)}
+                showEmptyMessage={filteredSlots.length === 0 && !isLoading}
+                emptyMessage={getEmptyMessage()}
+              />
             </TabsContent>
           </Tabs>
         </CardContent>

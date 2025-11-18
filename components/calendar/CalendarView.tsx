@@ -7,7 +7,7 @@ import { es } from 'date-fns/locale';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 import { CalendarSlot, SlotStatus, AppointmentStatus, CalendarView as CalendarViewEnum } from '@/types/calendar';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, AlertCircle } from 'lucide-react';
 
 const locales = {
   es: es,
@@ -31,6 +31,12 @@ interface CalendarEvent {
   status: SlotStatus | AppointmentStatus;
 }
 
+interface EmptyMessage {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}
+
 interface CalendarViewProps {
   slots: CalendarSlot[];
   onSelectSlot?: (slot: CalendarSlot) => void;
@@ -44,6 +50,8 @@ interface CalendarViewProps {
   onDateChange?: (date: Date) => void; // Callback cuando cambia la fecha
   isPrevLoading?: boolean; // Indica si está cargando al navegar hacia atrás
   isNextLoading?: boolean; // Indica si está cargando al navegar hacia adelante
+  showEmptyMessage?: boolean; // Mostrar mensaje de estado vacío
+  emptyMessage?: EmptyMessage; // Mensaje personalizado cuando no hay slots
 }
 
 export function CalendarView({
@@ -59,6 +67,8 @@ export function CalendarView({
   onDateChange,
   isPrevLoading = false,
   isNextLoading = false,
+  showEmptyMessage = false,
+  emptyMessage,
 }: CalendarViewProps) {
   // Estados internos para controlar navegación y vista del calendario
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
@@ -87,12 +97,19 @@ export function CalendarView({
   // Event styling based on status
   const eventStyleGetter = (event: CalendarEvent) => {
     let backgroundColor = '#3b82f6'; // default blue
+    let opacity = 0.9;
+    let cursor = 'pointer';
+    
+    // Verificar si el slot está en el pasado
+    const now = new Date();
+    const slotDate = new Date(event.resource.startAt);
+    const isPast = slotDate < now;
     
     if (!event.isBooked) {
       // Slot colors
       switch (event.resource.status) {
         case SlotStatus.FREE:
-          backgroundColor = '#10b981'; // green
+          backgroundColor = isPast ? '#9ca3af' : '#10b981'; // gray si es pasado, green si es futuro
           break;
         case SlotStatus.BOOKED:
           backgroundColor = '#3b82f6'; // blue
@@ -103,6 +120,12 @@ export function CalendarView({
         case SlotStatus.BLOCKED:
           backgroundColor = '#6b7280'; // gray
           break;
+      }
+      
+      // Si es un slot pasado y libre, reducir opacidad y cambiar cursor
+      if (isPast && event.resource.status === SlotStatus.FREE) {
+        opacity = 0.5;
+        cursor = 'not-allowed';
       }
     } else {
       // Appointment colors
@@ -129,12 +152,13 @@ export function CalendarView({
       style: {
         backgroundColor,
         borderRadius: '4px',
-        opacity: 0.9,
+        opacity,
         color: 'white',
         border: '0px',
         display: 'block',
         fontSize: '0.875rem',
         padding: '2px 6px',
+        cursor,
       },
     };
   };
@@ -152,6 +176,11 @@ export function CalendarView({
     const isAppointment = event.isBooked;
     const isFreeSlot = !isAppointment && event.resource.status === SlotStatus.FREE;
     
+    // Verificar si el slot está en el pasado
+    const now = new Date();
+    const slotDate = new Date(event.resource.startAt);
+    const isPast = slotDate < now;
+    
     return (
       <div className="h-full w-full px-1 py-0.5">
         <div className="font-medium text-xs truncate">
@@ -163,7 +192,9 @@ export function CalendarView({
           ) : (
             <>
               <div className="truncate">{event.resource.doctor.user.firstName} {event.resource.doctor.user.lastName}</div>
-              <div className="text-xs opacity-90">{isFreeSlot ? 'Disponible' : event.resource.status}</div>
+              <div className="text-xs opacity-90">
+                {isFreeSlot ? (isPast ? 'No disponible' : 'Disponible') : event.resource.status}
+              </div>
             </>
           )}
         </div>
@@ -367,7 +398,7 @@ export function CalendarView({
       )}
 
       {/* Calendario */}
-      <div className={`${containerHeight} bg-white dark:bg-gray-900 rounded-lg p-4 calendar-container`}>
+      <div className={`${containerHeight} bg-white dark:bg-gray-900 rounded-lg p-4 calendar-container relative`}>
         {isLoading ? (
           <div className="h-full flex items-center justify-center">
             <p className="text-gray-500">Cargando calendario...</p>
@@ -408,6 +439,26 @@ export function CalendarView({
               showMore: (total) => `+ Ver ${total} más`,
             }}
           />
+        )}
+        
+        {/* Overlay cuando no hay slots disponibles */}
+        {showEmptyMessage && !isLoading && emptyMessage && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/95 backdrop-blur-sm rounded-lg">
+            <div className="text-center p-8 max-w-md">
+              <AlertCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-card-foreground mb-2">
+                {emptyMessage.title}
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                {emptyMessage.description}
+              </p>
+              {emptyMessage.action && (
+                <div className="mt-4">
+                  {emptyMessage.action}
+                </div>
+              )}
+            </div>
+          </div>
         )}
       </div>
       

@@ -3,43 +3,9 @@ import { Schedule, CreateScheduleRequest } from "@/types/schedule";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { toast } from 'sonner';
-import { AxiosError } from 'axios';
+import { getFriendlyErrorMessage, extractWarnings } from '@/lib/error-messages';
 
 const BASE_KEY = "admin-schedules";
-
-interface ApiErrorResponse {
-  message: string;
-  statusCode: number;
-  error?: string;
-}
-
-function handleApiError(error: unknown, defaultMessage: string): string {
-  if (error instanceof AxiosError) {
-    const status = error.response?.status;
-    const data = error.response?.data as ApiErrorResponse | undefined;
-    const message = data?.message;
-
-    switch (status) {
-      case 409:
-        if (data?.error === 'SCHEDULE_OVERLAP') {
-          return 'El horario se solapa con uno existente';
-        }
-        if (data?.error === 'SCHEDULE_HAS_SLOTS') {
-          return 'No se puede editar un horario que ya tiene slots generados';
-        }
-        return message || 'Conflicto al procesar el horario';
-      case 400:
-        return message || 'Los datos proporcionados no son válidos';
-      case 403:
-        return 'No tienes permisos para realizar esta acción';
-      case 404:
-        return message || 'El horario no fue encontrado';
-      default:
-        return message || defaultMessage;
-    }
-  }
-  return defaultMessage;
-}
 
 /**
  * Hook para que los administradores gestionen la agenda de cualquier doctor
@@ -84,7 +50,7 @@ export const useAdminDoctorSchedules = (doctorId: string) => {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al crear el horario');
+      const message = getFriendlyErrorMessage(error);
       toast.error(message);
     },
   });
@@ -107,7 +73,7 @@ export const useAdminDoctorSchedules = (doctorId: string) => {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al actualizar el horario');
+      const message = getFriendlyErrorMessage(error);
       toast.error(message);
     },
   });
@@ -123,7 +89,7 @@ export const useAdminDoctorSchedules = (doctorId: string) => {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al desactivar el horario');
+      const message = getFriendlyErrorMessage(error);
       toast.error(message);
     },
   });
@@ -140,7 +106,7 @@ export const useAdminDoctorSchedules = (doctorId: string) => {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al reactivar el horario');
+      const message = getFriendlyErrorMessage(error);
       toast.error(message);
     },
   });
@@ -157,7 +123,7 @@ export const useAdminDoctorSchedules = (doctorId: string) => {
       queryClient.invalidateQueries({ queryKey: ['calendar'] });
     },
     onError: (error: unknown) => {
-      const message = handleApiError(error, 'Error al regenerar los slots');
+      const message = getFriendlyErrorMessage(error);
       toast.error(message);
     },
   });
