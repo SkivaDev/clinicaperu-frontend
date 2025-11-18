@@ -195,6 +195,8 @@ export function CreateScheduleModal({
                   type="time"
                   id="startTime"
                   {...register('startTime')}
+                  min={config?.clinicOpenTime}
+                  max={config?.clinicCloseTime}
                   className="w-full h-10 pl-10 pr-3 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -211,6 +213,8 @@ export function CreateScheduleModal({
                   type="time"
                   id="endTime"
                   {...register('endTime')}
+                  min={config?.clinicOpenTime}
+                  max={config?.clinicCloseTime}
                   className="w-full h-10 pl-10 pr-3 rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -219,6 +223,12 @@ export function CreateScheduleModal({
               )}
             </div>
           </div>
+
+          {config && (
+            <p className="text-xs text-muted-foreground">
+              Horario de atención de la clínica: {config.clinicOpenTime} - {config.clinicCloseTime}
+            </p>
+          )}
 
           {/* Duración de slots */}
           <div className="space-y-2">

@@ -5,4 +5,7 @@ export interface ScheduleConfig {
   minSlotGenerationWeeks: number;
   defaultSlotDurations: number[];
   maxSchedulesPerDay: number;
+  clinicOpenTime: string;
+  clinicCloseTime: string;
+  clinicWorkingDays: number[];
 }
