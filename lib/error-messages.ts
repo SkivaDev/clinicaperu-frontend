@@ -19,6 +19,10 @@ export function getFriendlyErrorMessage(error: any): string {
       'Has alcanzado el límite de horarios por día. Elimina uno existente o edita los actuales.',
     'No puedes desactivar este horario porque tienes':
       'No puedes desactivar este horario porque tienes citas reservadas en las próximas 24 horas. Por favor, espera o reagenda estas citas primero.',
+    'No puedes editar este horario porque tienes':
+      'No puedes editar este horario porque tienes citas reservadas en las próximas 24 horas. Por favor, espera o reagenda estas citas primero.',
+    'Cannot edit an inactive schedule':
+      'No puedes editar un horario inactivo. Reactívalo primero o crea uno nuevo.',
     'La hora de inicio debe ser menor que la hora de fin': 
       'La hora de inicio debe ser anterior a la hora de fin',
     'La duración del slot es mayor que el rango de tiempo disponible': 

@@ -44,7 +44,14 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
 
     // Si no hay usuario, redirigir a login
     if (!isAuthenticated || !user) {
-      console.log("🚫 RoleGuard: No autenticado, redirigiendo a login");
+      console.log(" RoleGuard: No autenticado, redirigiendo a login");
+      router.push("/auth/login");
+      return;
+    }
+
+    // Si el usuario no tiene rol definido, redirigir a login para evitar errores
+    if (!user.role) {
+      console.warn(" RoleGuard: Usuario sin rol definido, redirigiendo a login");
       router.push("/auth/login");
       return;
     }
@@ -53,19 +60,19 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
     if (user.role !== allowedRole) {
       const correctDashboard = `/${user.role.toLowerCase()}/dashboard`;
       console.log(
-        `🔀 RoleGuard: Rol incorrecto. Esperado: ${allowedRole}, Actual: ${user.role}. Redirigiendo a ${correctDashboard}`
+        ` RoleGuard: Rol incorrecto. Esperado: ${allowedRole}, Actual: ${user.role}. Redirigiendo a ${correctDashboard}`
       );
       router.push(correctDashboard);
       return;
     }
 
     // Usuario autenticado con el rol correcto
-    console.log(`✅ RoleGuard: Acceso permitido para rol ${allowedRole}`);
+    console.log(` RoleGuard: Acceso permitido para rol ${allowedRole}`);
     setIsChecking(false);
   }, [hasHydrated, isAuthenticated, user, allowedRole, router]);
 
   // Mostrar loader mientras se hidrata o verifica
-  if (!hasHydrated || isChecking || !user || user.role !== allowedRole) {
+  if (!hasHydrated || isChecking || !user || !user.role || user.role !== allowedRole) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
         <div className="flex flex-col items-center gap-4">

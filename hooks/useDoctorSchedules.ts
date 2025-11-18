@@ -68,17 +68,40 @@ export const useDoctorSchedules = () => {
       payload 
     }: { 
       scheduleId: string; 
-      payload: Partial<Omit<CreateScheduleRequest, 'doctorId'>>
-    }): Promise<Schedule> => {
+      payload: Omit<CreateScheduleRequest, 'doctorId'>
+    }): Promise<{
+      oldScheduleDeactivated: boolean;
+      newScheduleCreated: boolean;
+      oldSchedule: {
+        id: string;
+        dayOfWeek: number;
+        startTime: string;
+        endTime: string;
+      };
+      newSchedule: any;
+      slotsDeactivated: number;
+      slotsGenerated: number;
+      futureBookedCount: number;
+      bookedSlotsWithin24h: number;
+      bookedSlotsAfter24h: number;
+      warnings: string[];
+      errors: string[];
+    }> => {
       const { data } = await apiClient.put(`/doctor/schedules/${scheduleId}`, payload);
       return data.data;
     },
-    onSuccess: (data: any) => {
-      toast.success('Horario actualizado exitosamente');
+    onSuccess: (data) => {
+      toast.success('Horario editado exitosamente');
       
-      const warnings = extractWarnings(data);
-      if (warnings.length > 0) {
-        warnings.forEach(warning => toast.warning(warning));
+      if (data.warnings && data.warnings.length > 0) {
+        data.warnings.forEach(warning => toast.warning(warning));
+      }
+      
+      if (data.futureBookedCount > 0) {
+        toast.info(
+          `${data.futureBookedCount} cita(s) futura(s) permanecen en el horario anterior. ` +
+          `${data.slotsGenerated} nuevos slots fueron generados.`
+        );
       }
       
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });

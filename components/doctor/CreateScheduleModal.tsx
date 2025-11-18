@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Calendar, Clock, Save, X, Info, AlertCircle } from 'lucide-react';
@@ -19,6 +19,9 @@ interface CreateScheduleModalProps {
   isLoading?: boolean;
   doctorId?: string;
   existingSchedules?: { dayOfWeek: number; startTime: string; endTime: string }[];
+  mode?: 'create' | 'edit';
+  initialValues?: ScheduleFormData;
+  scheduleIdToEdit?: string;
 }
 
 const DAY_OPTIONS = [
@@ -44,7 +47,10 @@ export function CreateScheduleModal({
   onSubmit, 
   isLoading = false,
   doctorId,
-  existingSchedules = []
+  existingSchedules = [],
+  mode = 'create',
+  initialValues,
+  scheduleIdToEdit
 }: CreateScheduleModalProps) {
   const { data: config } = useScheduleConfig(doctorId);
   const {
@@ -55,7 +61,7 @@ export function CreateScheduleModal({
     watch,
   } = useForm<ScheduleFormData>({
     resolver: zodResolver(scheduleSchema),
-    defaultValues: {
+    defaultValues: initialValues || {
       dayOfWeek: 1,
       startTime: '09:00',
       endTime: '17:00',
@@ -65,6 +71,12 @@ export function CreateScheduleModal({
 
   const watchedValues = watch();
   const [showPreview, setShowPreview] = useState(false);
+
+  useEffect(() => {
+    if (initialValues && mode === 'edit') {
+      reset(initialValues);
+    }
+  }, [initialValues, mode, reset]);
 
   const handleFormSubmit = (data: ScheduleFormData) => {
     onSubmit(data);
@@ -109,13 +121,18 @@ export function CreateScheduleModal({
     return slots;
   }, [watchedValues.startTime, watchedValues.endTime, watchedValues.slotMinutes]);
 
-  // Detectar posibles conflictos
+  // Detectar posibles conflictos (excluir el propio horario en modo edit)
   const hasOverlap = useMemo(() => {
     if (!watchedValues.dayOfWeek || !watchedValues.startTime || !watchedValues.endTime) {
       return false;
     }
 
-    return existingSchedules.some((schedule) => {
+    return existingSchedules.some((schedule: any) => {
+      // En modo edit, excluir el horario que se está editando
+      if (mode === 'edit' && scheduleIdToEdit && schedule.id === scheduleIdToEdit) {
+        return false;
+      }
+
       if (schedule.dayOfWeek !== watchedValues.dayOfWeek) return false;
       
       const [s1Start] = watchedValues.startTime.split(':').map(Number);
@@ -125,7 +142,7 @@ export function CreateScheduleModal({
       
       return s1Start < s2End && s2Start < s1End;
     });
-  }, [watchedValues.dayOfWeek, watchedValues.startTime, watchedValues.endTime, existingSchedules]);
+  }, [watchedValues.dayOfWeek, watchedValues.startTime, watchedValues.endTime, existingSchedules, mode, scheduleIdToEdit]);
 
   const handleClose = () => {
     reset();
@@ -139,8 +156,13 @@ export function CreateScheduleModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-6 h-6 text-primary" />
-            Crear Nuevo Horario
+            {mode === 'edit' ? 'Editar Horario' : 'Crear Nuevo Horario'}
           </DialogTitle>
+          <DialogDescription>
+            {mode === 'edit' 
+              ? 'Modifica el horario (se creará un nuevo horario y se desactivará el anterior)' 
+              : 'Define los días y horarios en los que atenderás pacientes'}
+          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4 py-4">
