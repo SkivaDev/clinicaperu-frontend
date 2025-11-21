@@ -39,6 +39,9 @@ export const mockDoctorProfile: Doctor = {
     isActive: true,
     createdAt: "2023-01-01T00:00:00Z",
     updatedAt: "2023-01-01T00:00:00Z",
+    doctorsCount: 5,
+    activeDoctorsCount: 4,
+    upComingAppointmentsCount: 12,
   },
   clinic: {
     id: "clinic-1",
@@ -47,6 +50,8 @@ export const mockDoctorProfile: Doctor = {
     ubigeoDept: "15",
     ubigeoProv: "01",
     ubigeoDist: "31",
+    phone: "+51-1-2345678",
+    email: "contacto@clinicaperu.com",
     isActive: true,
     createdAt: "2023-01-01T00:00:00Z",
     updatedAt: "2023-01-01T00:00:00Z",
@@ -120,7 +125,7 @@ export const mockAppointments: Appointment[] = [
       startAt: new Date(today.getTime() + 9 * 3600000), // 09:00 AM
       endAt: new Date(today.getTime() + 9.5 * 3600000), // 09:30 AM
       status: "BOOKED" as any,
-      isActive: true,
+      holdExpiresAt: null,
       createdAt: new Date(today.getTime() - 86400000 * 5),
       scheduleId: "sched-1",
     },
@@ -141,7 +146,7 @@ export const mockAppointments: Appointment[] = [
       startAt: new Date(today.getTime() + 10 * 3600000), // 10:00 AM
       endAt: new Date(today.getTime() + 10.5 * 3600000), // 10:30 AM
       status: "BOOKED" as any,
-      isActive: true,
+      holdExpiresAt: null,
       createdAt: new Date(today.getTime() - 86400000 * 5),
       scheduleId: "sched-1",
     },
@@ -160,7 +165,7 @@ export const mockAppointments: Appointment[] = [
       startAt: new Date(today.getTime() + 11 * 3600000), // 11:00 AM
       endAt: new Date(today.getTime() + 11.5 * 3600000), // 11:30 AM
       status: "BOOKED" as any,
-      isActive: true,
+      holdExpiresAt: null,
       createdAt: new Date(today.getTime() - 86400000 * 5),
       scheduleId: "sched-1",
     },
@@ -180,7 +185,7 @@ export const mockAppointments: Appointment[] = [
       startAt: new Date(today.getTime() + 12 * 3600000), // 12:00 PM
       endAt: new Date(today.getTime() + 12.5 * 3600000), // 12:30 PM
       status: "FREE" as any, // Slot freed
-      isActive: true,
+      holdExpiresAt: null,
       createdAt: new Date(today.getTime() - 86400000 * 5),
       scheduleId: "sched-1",
     },

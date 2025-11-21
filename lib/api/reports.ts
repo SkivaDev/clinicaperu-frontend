@@ -31,12 +31,14 @@ export interface KPIResponse {
 export interface RevenueChartData {
   name: string;
   total: number;
+  [key: string]: string | number;
 }
 
 export interface AppointmentStatsData {
   name: string;
   value: number;
   color: string;
+  [key: string]: string | number; // Index signature for Recharts compatibility
 }
 
 export interface TopDoctor {
@@ -66,17 +68,20 @@ export interface HeatmapData {
   thu: number;
   fri: number;
   sat: number;
+  [key: string]: string | number;
 }
 
 export interface FunnelData {
   stage: string;
   count: number;
   fill: string;
+  [key: string]: string | number;
 }
 
 export interface CancellationTrend {
   day: string;
   count: number;
+  [key: string]: string | number;
 }
 
 export interface PaymentMethodData {
@@ -84,28 +89,33 @@ export interface PaymentMethodData {
   value: number;
   amount: number;
   color: string;
+  [key: string]: string | number;
 }
 
 export interface RevenueBySpecialty {
   name: string;
   value: number;
+  [key: string]: string | number;
 }
 
 export interface ProjectionData {
   month: string;
   actual: number | null;
   projected: number;
+  [key: string]: string | number | null;
 }
 
 export interface DiagnosisData {
   name: string;
   count: number;
+  [key: string]: string | number;
 }
 
 export interface ConsultationTypeData {
   subject: string;
   A: number;
   fullMark: number;
+  [key: string]: string | number;
 }
 
 export interface FilterOption {
