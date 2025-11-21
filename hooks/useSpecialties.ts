@@ -13,10 +13,10 @@ export interface ApiResponse<T> {
   statusCode: number;
   message: string;
   data: T;
-  stats: SpecialtyStats;
+  stats?: SpecialtyStats;
   meta?: ApiMeta;
   error?: string;
-  timestamp: string;
+  timestamp?: string;
 }
 
 export interface ApiMeta {
@@ -36,15 +36,36 @@ export interface SpecialtyStats {
   activeDoctors: number;
 }
 
-export const useSpecialties = () => {
+export interface SpecialtiesFilters {
+  search?: string;
+  isActive?: boolean;
+  sortBy?: 'name' | 'createdAt' | 'updatedAt';
+  sortOrder?: 'asc' | 'desc';
+  page?: number;
+  limit?: number;
+}
+
+export const useSpecialties = (filters?: SpecialtiesFilters) => {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   // GET ALL SPECIALTIES
   const specialtiesQuery = useQuery({
-    queryKey: ["specialties"],
+    queryKey: ["specialties", filters],
     queryFn: async (): Promise<ApiResponse<Specialty[]>> => {
-      const response = await apiClient.get("/admin/specialties");
+      const params = new URLSearchParams();
+      
+      if (filters?.search) params.set('search', filters.search);
+      if (typeof filters?.isActive === 'boolean') params.set('isActive', String(filters.isActive));
+      if (filters?.sortBy) params.set('sortBy', filters.sortBy);
+      if (filters?.sortOrder) params.set('sortOrder', filters.sortOrder);
+      if (filters?.page) params.set('page', String(filters.page));
+      if (filters?.limit) params.set('limit', String(filters.limit));
+      
+      const queryString = params.toString();
+      const url = queryString ? `/admin/specialties?${queryString}` : '/admin/specialties';
+      
+      const response = await apiClient.get(url);
       return response.data;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes

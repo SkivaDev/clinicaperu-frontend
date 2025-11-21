@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { 
-  ArrowLeft, 
-  Save, 
-  AlertCircle, 
+import React from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  Save,
+  AlertCircle,
   AlertTriangle,
-  CheckCircle, 
+  CheckCircle,
   UserCheck,
   Stethoscope,
   Building2,
@@ -27,38 +27,68 @@ import {
   History,
   Users,
   Info,
-} from 'lucide-react';
+} from "lucide-react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { updateDoctorSchema, UpdateDoctorPayload, UpdateDoctorFormData } from "@/lib/validations/doctor";
-import { useDoctors, useDoctor, useDoctorCanDeactivate } from '@/hooks/useDoctors';
-import { useSpecialties } from '@/hooks/useSpecialties';
-import { useClinics } from '@/hooks/useClinics';
-import type { CanDeactivateDoctorResponse } from '@/types/doctor';
-import { getCdnUrl } from '@/lib/cdn';
-import Image from 'next/image';
+import {
+  updateDoctorSchema,
+  UpdateDoctorPayload,
+  UpdateDoctorFormData,
+} from "@/lib/validations/doctor";
+import {
+  useDoctors,
+  useDoctor,
+  useDoctorCanDeactivate,
+} from "@/hooks/useDoctors";
+import { useSpecialties } from "@/hooks/useSpecialties";
+import { useClinics } from "@/hooks/useClinics";
+import type { CanDeactivateDoctorResponse } from "@/types/doctor";
+import { getCdnUrl } from "@/lib/cdn";
+import Image from "next/image";
+import { toast } from "sonner";
+import { FormErrorSummary } from "@/components/forms/FormErrorSummary";
+import { useImageUpload } from "@/hooks/useImageUpload";
 
 export default function EditDoctorPage() {
   const params = useParams();
   const doctorId = params?.id as string;
-  
-  const { updateDoctor, isUpdating, updateError, isUpdated } = useDoctors({ syncUrl: false });
-  const { data: doctor, isLoading: isDoctorLoading, isError: isDoctorError } = useDoctor(doctorId);
-  const { specialties } = useSpecialties();
+
+  const { updateDoctor, isUpdating, updateError, isUpdated } = useDoctors({
+    syncUrl: false,
+  });
+  const {
+    data: doctor,
+    isLoading: isDoctorLoading,
+    isError: isDoctorError,
+  } = useDoctor(doctorId);
+  const { uploadImage, isUploading: isUploadingImage } = useImageUpload();
+  const { specialties } = useSpecialties({
+    limit: 100,
+    isActive: true,
+    sortBy: "name",
+    sortOrder: "asc",
+  });
   const { clinics } = useClinics();
 
   const { refetch: refetchCanDeactivate, isFetching: isCheckingDeactivate } =
     useDoctorCanDeactivate(doctorId);
 
-  const [showDeactivateWarning, setShowDeactivateWarning] = React.useState(false);
+  const [showDeactivateWarning, setShowDeactivateWarning] =
+    React.useState(false);
   const [deactivationBlocked, setDeactivationBlocked] = React.useState(false);
-  const [deactivationInfo, setDeactivationInfo] = React.useState<CanDeactivateDoctorResponse | null>(null);
-  const [deactivationErrorMessage, setDeactivationErrorMessage] = React.useState<string | null>(null);
+  const [deactivationInfo, setDeactivationInfo] =
+    React.useState<CanDeactivateDoctorResponse | null>(null);
+  const [deactivationErrorMessage, setDeactivationErrorMessage] =
+    React.useState<string | null>(null);
 
   const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [showSpecialtyChangeModal, setShowSpecialtyChangeModal] =
+    React.useState(false);
+  const [pendingFormData, setPendingFormData] =
+    React.useState<UpdateDoctorPayload | null>(null);
 
   const {
     register,
@@ -66,7 +96,7 @@ export default function EditDoctorPage() {
     watch,
     setValue,
     reset,
-    formState: { errors, isValid, isDirty, dirtyFields},
+    formState: { errors, isValid, isDirty, dirtyFields },
   } = useForm<UpdateDoctorFormData>({
     resolver: zodResolver(updateDoctorSchema),
     mode: "onTouched",
@@ -75,59 +105,72 @@ export default function EditDoctorPage() {
   console.log("Dirty fields:", dirtyFields);
   console.log("isValid:", isValid, "isDirty:", isDirty, "errors:", errors);
 
+  const doctorImageUrl = doctor?.user?.profileImage
+    ? getCdnUrl(doctor.user.profileImage)
+    : null;
+
   // Initialize form with doctor data
   React.useEffect(() => {
     if (doctor) {
       reset({
-        dni: doctor.user?.dni || '',
-        firstName: doctor.user?.firstName || '',
-        lastName: doctor.user?.lastName || '',
-        email: doctor.user?.email || '',
-        phone: doctor.user?.phone || '',
-        dayOfBirth: doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '',
-        gender: doctor.user?.gender || 'MALE',
+        dni: doctor.user?.dni || "",
+        firstName: doctor.user?.firstName || "",
+        lastName: doctor.user?.lastName || "",
+        email: doctor.user?.email || "",
+        phone: doctor.user?.phone || "",
+        dayOfBirth: doctor.user?.dayOfBirth
+          ? new Date(doctor.user.dayOfBirth).toISOString().split("T")[0]
+          : "",
+        gender: doctor.user?.gender || "MALE",
         cmp: doctor.cmp || undefined,
         yearsOfExperience: doctor.yearsOfExperience || undefined,
         consultationPrice: doctor.consultationPrice || undefined,
-        specialtyId: doctor.specialty?.id || '',
-        clinicId: doctor.clinic?.id || '',
+        specialtyId: doctor.specialty?.id || "",
+        clinicId: doctor.clinic?.id || "",
         isActive: doctor.isActive ?? true,
         profileImage: doctor.user?.profileImage || null,
       });
 
       // Set current profile image as preview
       if (doctor.user?.profileImage) {
-        const doctorImageUrl = getCdnUrl(doctor.user?.profileImage ?? '');
         setImagePreview(doctorImageUrl);
       }
     }
   }, [doctor, reset]);
 
   // Watch form values
-  const dni = watch('dni') || '';
-  const firstName = watch('firstName') || '';
-  const lastName = watch('lastName') || '';
+  const dni = watch("dni") || "";
+  const firstName = watch("firstName") || "";
+  const lastName = watch("lastName") || "";
   // const cmp = watch('cmp');
   // const email = watch('email') || '';
   // const phone = watch('phone') || '';
   // const password = watch('password') || '';
   // const confirmPassword = watch('confirmPassword') || '';
   // const yearsOfExperience = watch('yearsOfExperience');
-  const consultationPrice = watch('consultationPrice');
-  const specialtyId = watch('specialtyId') || '';
-  const clinicId = watch('clinicId') || '';
-  const isActive = watch('isActive') ?? true;
+  const consultationPrice = watch("consultationPrice");
+  const specialtyId = watch("specialtyId") || "";
+  const clinicId = watch("clinicId") || "";
+  const isActive = watch("isActive") ?? true;
   // const gender = watch('gender');
 
   // Get names for preview
-  const selectedSpecialty = specialties.find(s => s.id === specialtyId);
-  const selectedClinic = clinics.find(c => c.id === clinicId);
+  const selectedSpecialty = specialties.find((s) => s.id === specialtyId);
+  const selectedClinic = clinics.find((c) => c.id === clinicId);
 
   // Handle image upload
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
+      // Guardar archivo seleccionado en estado local para subirlo luego
       setSelectedImage(file);
+
+      // Marcar el campo profileImage como modificado para que isDirty sea true
+      // No necesitamos el valor real aquí (el backend usará la key de S3),
+      // solo que react-hook-form detecte que hubo un cambio en este campo.
+      setValue("profileImage", file.name, { shouldDirty: true });
+
+      // Actualizar preview local
       const reader = new FileReader();
       reader.onload = (e) => {
         setImagePreview(e.target?.result as string);
@@ -138,7 +181,7 @@ export default function EditDoctorPage() {
 
   const removeImage = () => {
     setSelectedImage(null);
-    setImagePreview(doctor?.user?.profileImage || null);
+    setImagePreview(doctorImageUrl || null);
   };
 
   const handleStatusToggle = async () => {
@@ -158,7 +201,7 @@ export default function EditDoctorPage() {
         setDeactivationErrorMessage(
           result.error instanceof Error
             ? result.error.message
-            : "No se pudo validar la desactivación. Intenta nuevamente.",
+            : "No se pudo validar la desactivación. Intenta nuevamente."
         );
         setDeactivationBlocked(true);
         return;
@@ -186,25 +229,27 @@ export default function EditDoctorPage() {
   const handleReset = () => {
     if (doctor) {
       reset({
-        dni: doctor.user?.dni || '',
-        firstName: doctor.user?.firstName || '',
-        lastName: doctor.user?.lastName || '',
-        email: doctor.user?.email || '',
-        phone: doctor.user?.phone || '',
-        dayOfBirth: doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '',
-        gender: doctor.user?.gender || 'MALE',
+        dni: doctor.user?.dni || "",
+        firstName: doctor.user?.firstName || "",
+        lastName: doctor.user?.lastName || "",
+        email: doctor.user?.email || "",
+        phone: doctor.user?.phone || "",
+        dayOfBirth: doctor.user?.dayOfBirth
+          ? new Date(doctor.user.dayOfBirth).toISOString().split("T")[0]
+          : "",
+        gender: doctor.user?.gender || "MALE",
         cmp: doctor.cmp || undefined,
         yearsOfExperience: doctor.yearsOfExperience || undefined,
         consultationPrice: doctor.consultationPrice || undefined,
-        specialtyId: doctor.specialty?.id || '',
-        clinicId: doctor.clinic?.id || '',
+        specialtyId: doctor.specialty?.id || "",
+        clinicId: doctor.clinic?.id || "",
         isActive: doctor.isActive ?? true,
         profileImage: doctor.user?.profileImage || null,
       });
 
       // Reset image preview
       if (doctor.user?.profileImage) {
-        setImagePreview(doctor.user.profileImage);
+        setImagePreview(doctorImageUrl);
       } else {
         setImagePreview(null);
       }
@@ -231,6 +276,19 @@ export default function EditDoctorPage() {
 
     setDeactivationErrorMessage(null);
 
+    // VALIDACIÓN PROACTIVA: Advertir si cambia la especialidad y tiene citas futuras
+    if (data.specialtyId && data.specialtyId !== doctor.specialty?.id) {
+      if (
+        doctor.upcomingAppointmentsCount &&
+        doctor.upcomingAppointmentsCount > 0
+      ) {
+        // Guardar los datos y mostrar el modal
+        setPendingFormData(data);
+        setShowSpecialtyChangeModal(true);
+        return; // Detener hasta que el usuario confirme
+      }
+    }
+
     if (data.isActive === false && doctor.isActive) {
       const result = await refetchCanDeactivate();
 
@@ -238,7 +296,7 @@ export default function EditDoctorPage() {
         setDeactivationErrorMessage(
           result.error instanceof Error
             ? result.error.message
-            : "No se pudo validar la desactivación. Intenta nuevamente.",
+            : "No se pudo validar la desactivación. Intenta nuevamente."
         );
         setShowDeactivateWarning(true);
         setDeactivationBlocked(true);
@@ -260,33 +318,56 @@ export default function EditDoctorPage() {
 
     // Personal information changes
     if (data.dni !== doctor.user?.dni) changedData.dni = data.dni;
-    if (data.firstName !== doctor.user?.firstName) changedData.firstName = data.firstName;
-    if (data.lastName !== doctor.user?.lastName) changedData.lastName = data.lastName;
+    if (data.firstName !== doctor.user?.firstName)
+      changedData.firstName = data.firstName;
+    if (data.lastName !== doctor.user?.lastName)
+      changedData.lastName = data.lastName;
     if (data.email !== doctor.user?.email) changedData.email = data.email;
-    if (data.phone !== (doctor.user?.phone || '')) changedData.phone = data.phone;
+    if (data.phone !== (doctor.user?.phone || ""))
+      changedData.phone = data.phone;
     if (data.gender !== doctor.user?.gender) changedData.gender = data.gender;
-    
+
     // Date comparison needs special handling
-    const currentDate = doctor.user?.dayOfBirth ? new Date(doctor.user.dayOfBirth).toISOString().split('T')[0] : '';
-    if (data.dayOfBirth !== currentDate) changedData.dayOfBirth = data.dayOfBirth;
+    const currentDate = doctor.user?.dayOfBirth
+      ? new Date(doctor.user.dayOfBirth).toISOString().split("T")[0]
+      : "";
+    if (data.dayOfBirth !== currentDate)
+      changedData.dayOfBirth = data.dayOfBirth;
 
     // Professional information changes
     if (data.cmp !== doctor.cmp) changedData.cmp = data.cmp;
-    if (data.yearsOfExperience !== doctor.yearsOfExperience) changedData.yearsOfExperience = data.yearsOfExperience;
-    if (data.consultationPrice !== doctor.consultationPrice) changedData.consultationPrice = data.consultationPrice;
-    if (data.specialtyId !== doctor.specialty?.id) changedData.specialtyId = data.specialtyId;
-    if (data.clinicId !== doctor.clinic?.id) changedData.clinicId = data.clinicId;
+    if (data.yearsOfExperience !== doctor.yearsOfExperience)
+      changedData.yearsOfExperience = data.yearsOfExperience;
+    if (data.consultationPrice !== doctor.consultationPrice)
+      changedData.consultationPrice = data.consultationPrice;
+    if (data.specialtyId !== doctor.specialty?.id)
+      changedData.specialtyId = data.specialtyId;
+    if (data.clinicId !== doctor.clinic?.id)
+      changedData.clinicId = data.clinicId;
     if (data.isActive !== doctor.isActive) changedData.isActive = data.isActive;
 
     // Password changes
-    if (data.password && data.password.trim() !== '') {
+    if (data.password && data.password.trim() !== "") {
       changedData.password = data.password;
       // changedData.confirmPassword = data.confirmPassword;
     }
 
-    console.log('Doctor data to update:', changedData);
-    console.log('Selected image (not sent):', selectedImage?.name);
-    
+    // Image upload: Si hay una imagen seleccionada, subirla primero
+    if (selectedImage) {
+      toast.info("Subiendo imagen de perfil...");
+      const s3Key = await uploadImage(selectedImage);
+
+      if (!s3Key) {
+        toast.error("Error al subir la imagen. Por favor, intenta nuevamente.");
+        return;
+      }
+
+      changedData.profileImage = s3Key;
+      toast.success("Imagen subida correctamente");
+    }
+
+    console.log("Doctor data to update:", changedData);
+
     // Call updateDoctor with only changed data
     updateDoctor({ id: doctorId, data: changedData as UpdateDoctorPayload });
   };
@@ -322,7 +403,8 @@ export default function EditDoctorPage() {
             Error al Cargar
           </h1>
           <p className="text-gray-600 dark:text-gray-300 mb-6">
-            No se pudo cargar la información del doctor. Puede que el doctor no exista o haya un problema de conexión.
+            No se pudo cargar la información del doctor. Puede que el doctor no
+            exista o haya un problema de conexión.
           </p>
           <Link
             href="/admin/doctors"
@@ -365,7 +447,7 @@ export default function EditDoctorPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Link 
+          <Link
             href="/admin/doctors"
             className="inline-flex items-center text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
           >
@@ -384,6 +466,12 @@ export default function EditDoctorPage() {
             </div>
           )}
 
+          {/* <Link href={`/admin/doctors/${doctorId}/schedule`}>
+            <button className="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-colors">
+              Ver Horario
+            </button>
+          </Link> */}
+
           <Link href={`/admin/doctors/${doctorId}/appointments`}>
             <button className="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 transition-colors">
               Ver Citas
@@ -391,6 +479,9 @@ export default function EditDoctorPage() {
           </Link>
         </div>
       </div>
+
+      {/* Form Validation Errors */}
+      {Object.keys(errors).length > 0 && <FormErrorSummary errors={errors} />}
 
       {/* Stats Cards */}
       {doctor && (
@@ -401,8 +492,12 @@ export default function EditDoctorPage() {
                 <Users className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Pacientes</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">0</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                  Pacientes
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  {doctor.attendedPatients ?? 0}
+                </p>
               </div>
             </div>
           </div>
@@ -413,8 +508,12 @@ export default function EditDoctorPage() {
                 <Calendar className="w-6 h-6 text-green-600 dark:text-green-400" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Citas</p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">0</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                  Citas
+                </p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                  {doctor.attendedAppointments ?? 0}
+                </p>
               </div>
             </div>
           </div>
@@ -425,7 +524,9 @@ export default function EditDoctorPage() {
                 <GraduationCap className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Experiencia</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                  Experiencia
+                </p>
                 <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                   {doctor.yearsOfExperience || 0} años
                 </p>
@@ -439,7 +540,9 @@ export default function EditDoctorPage() {
                 <History className="w-6 h-6 text-orange-600 dark:text-orange-400" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Actualizado</p>
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                  Actualizado
+                </p>
                 <p className="text-xs font-bold text-gray-900 dark:text-gray-100">
                   {formatDate(doctor.updatedAt)}
                 </p>
@@ -449,7 +552,10 @@ export default function EditDoctorPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-[#131619] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="bg-white dark:bg-[#131619] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
+      >
         {/* Form Header */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1C2023] rounded-t-lg">
           <div className="flex items-center">
@@ -458,7 +564,8 @@ export default function EditDoctorPage() {
             </div>
             <div>
               <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
-                Editar Doctor: Dr. {doctor.user?.firstName} {doctor.user?.lastName}
+                Editar Doctor: Dr. {doctor.user?.firstName}{" "}
+                {doctor.user?.lastName}
               </h1>
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 Actualiza la información del doctor
@@ -471,7 +578,9 @@ export default function EditDoctorPage() {
         {updateError && (
           <div className="mx-6 mt-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-lg flex items-center">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 mr-3 flex-shrink-0" />
-            <p className="text-red-700 dark:text-red-200 text-sm font-medium">{updateError.message}</p>
+            <p className="text-red-700 dark:text-red-200 text-sm font-medium">
+              {updateError.message}
+            </p>
           </div>
         )}
 
@@ -480,8 +589,10 @@ export default function EditDoctorPage() {
           <div className="space-y-6">
             {/* Personal Information */}
             <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg p-4 border-l-4 border-blue-600 dark:border-blue-400">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">Información Personal</h3>
-              
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
+                Información Personal
+              </h3>
+
               {/* Profile Image Upload */}
               <div className="flex justify-center mb-6">
                 <div className="space-y-2">
@@ -490,7 +601,13 @@ export default function EditDoctorPage() {
                   </label>
                   <div className="flex flex-col items-center">
                     <div className="relative">
-                      <div className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#1C2023] flex items-center justify-center overflow-hidden ${imagePreview ? 'border-solid border-blue-400 dark:border-blue-500' : 'hover:border-blue-400 dark:hover:border-blue-500'}`}>
+                      <div
+                        className={`w-32 h-32 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-[#1C2023] flex items-center justify-center overflow-hidden ${
+                          imagePreview
+                            ? "border-solid border-blue-400 dark:border-blue-500"
+                            : "hover:border-blue-400 dark:hover:border-blue-500"
+                        }`}
+                      >
                         {imagePreview ? (
                           <Image
                             src={imagePreview}
@@ -502,7 +619,9 @@ export default function EditDoctorPage() {
                         ) : (
                           <div className="text-center">
                             <Camera className="w-8 h-8 text-gray-400 dark:text-gray-500 mx-auto mb-2" />
-                            <span className="text-sm text-gray-500 dark:text-gray-400">Subir foto</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">
+                              Subir foto
+                            </span>
                           </div>
                         )}
                       </div>
@@ -528,7 +647,11 @@ export default function EditDoctorPage() {
                       className="mt-3 inline-flex items-center px-4 py-2 text-sm font-medium text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 cursor-pointer transition-colors"
                     >
                       <Upload className="w-4 h-4 mr-2" />
-                      {selectedImage ? 'Cambiar foto' : imagePreview ? 'Actualizar foto' : 'Subir foto'}
+                      {selectedImage
+                        ? "Cambiar foto"
+                        : imagePreview
+                        ? "Actualizar foto"
+                        : "Subir foto"}
                     </label>
                     <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">
                       JPG, PNG o GIF. Máximo 2MB
@@ -536,11 +659,14 @@ export default function EditDoctorPage() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* DNI */}
                 <div className="space-y-2">
-                  <label htmlFor="dni" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="dni"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     DNI <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -552,7 +678,9 @@ export default function EditDoctorPage() {
                       id="dni"
                       {...register("dni")}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.dni ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.dni
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="12345678"
                       maxLength={8}
@@ -571,7 +699,10 @@ export default function EditDoctorPage() {
 
                 {/* First Name */}
                 <div className="space-y-2">
-                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="firstName"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Nombres <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -579,7 +710,9 @@ export default function EditDoctorPage() {
                     id="firstName"
                     {...register("firstName")}
                     className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                      errors.firstName ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                      errors.firstName
+                        ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                        : "border-gray-300 dark:border-gray-600"
                     }`}
                     placeholder="Juan Carlos"
                     maxLength={50}
@@ -597,7 +730,10 @@ export default function EditDoctorPage() {
 
                 {/* Last Name */}
                 <div className="space-y-2">
-                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="lastName"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Apellidos <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -605,7 +741,9 @@ export default function EditDoctorPage() {
                     id="lastName"
                     {...register("lastName")}
                     className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                      errors.lastName ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                      errors.lastName
+                        ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                        : "border-gray-300 dark:border-gray-600"
                     }`}
                     placeholder="Pérez García"
                     maxLength={50}
@@ -623,7 +761,10 @@ export default function EditDoctorPage() {
 
                 {/* Email */}
                 <div className="space-y-2">
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Email <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -635,7 +776,9 @@ export default function EditDoctorPage() {
                       id="email"
                       {...register("email")}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.email ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.email
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="doctor@clinica.com"
                     />
@@ -650,7 +793,10 @@ export default function EditDoctorPage() {
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="phone"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Teléfono
                   </label>
                   <div className="relative">
@@ -662,7 +808,9 @@ export default function EditDoctorPage() {
                       id="phone"
                       {...register("phone")}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.phone ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.phone
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="+51 987-654-321"
                     />
@@ -677,7 +825,10 @@ export default function EditDoctorPage() {
 
                 {/* Password */}
                 <div className="space-y-2">
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="password"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Nueva Contraseña
                   </label>
                   <div className="relative">
@@ -686,7 +837,9 @@ export default function EditDoctorPage() {
                       id="password"
                       {...register("password")}
                       className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.password ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.password
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
@@ -715,7 +868,10 @@ export default function EditDoctorPage() {
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="confirmPassword"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Confirmar Nueva Contraseña
                   </label>
                   <div className="relative">
@@ -724,13 +880,17 @@ export default function EditDoctorPage() {
                       id="confirmPassword"
                       {...register("confirmPassword")}
                       className={`w-full px-4 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.confirmPassword ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.confirmPassword
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="••••••••"
                     />
                     <button
                       type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
                     >
                       {showConfirmPassword ? (
@@ -750,7 +910,10 @@ export default function EditDoctorPage() {
 
                 {/* Date of Birth */}
                 <div className="space-y-2">
-                  <label htmlFor="dayOfBirth" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="dayOfBirth"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Fecha de Nacimiento <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -762,7 +925,9 @@ export default function EditDoctorPage() {
                       id="dayOfBirth"
                       {...register("dayOfBirth")}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.dayOfBirth ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.dayOfBirth
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                     />
                   </div>
@@ -776,14 +941,19 @@ export default function EditDoctorPage() {
 
                 {/* Gender */}
                 <div className="space-y-2">
-                  <label htmlFor="gender" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="gender"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Género <span className="text-red-500">*</span>
                   </label>
                   <select
                     id="gender"
                     {...register("gender")}
                     className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                      errors.gender ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                      errors.gender
+                        ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                        : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="MALE">Masculino</option>
@@ -801,12 +971,17 @@ export default function EditDoctorPage() {
 
             {/* Professional Information */}
             <div className="bg-gray-50 dark:bg-[#0D0F10] rounded-lg p-4 border-l-4 border-green-600 dark:border-green-400">
-              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">Información Profesional</h3>
-              
+              <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-4">
+                Información Profesional
+              </h3>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* CMP */}
                 <div className="space-y-2">
-                  <label htmlFor="cmp" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="cmp"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     CMP (Colegio Médico) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -818,7 +993,9 @@ export default function EditDoctorPage() {
                       id="cmp"
                       {...register("cmp", { valueAsNumber: true })}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.cmp ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.cmp
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="123456"
                       maxLength={20}
@@ -831,20 +1008,25 @@ export default function EditDoctorPage() {
                     </p>
                   )}
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                      Solo números
+                    Solo números
                   </p>
                 </div>
 
                 {/* Specialty */}
                 <div className="space-y-2">
-                  <label htmlFor="specialty" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="specialty"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Especialidad <span className="text-red-500">*</span>
                   </label>
                   <select
                     id="specialty"
                     {...register("specialtyId")}
                     className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                      errors.specialtyId ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                      errors.specialtyId
+                        ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                        : "border-gray-300 dark:border-gray-600"
                     }`}
                   >
                     <option value="">Seleccionar especialidad</option>
@@ -864,7 +1046,10 @@ export default function EditDoctorPage() {
 
                 {/* Clinic */}
                 <div className="space-y-2">
-                  <label htmlFor="clinic" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="clinic"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Clínica <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -875,7 +1060,9 @@ export default function EditDoctorPage() {
                       id="clinic"
                       {...register("clinicId")}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.clinicId ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.clinicId
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                     >
                       <option value="">Seleccionar clínica</option>
@@ -896,7 +1083,10 @@ export default function EditDoctorPage() {
 
                 {/* Years of Experience */}
                 <div className="space-y-2">
-                  <label htmlFor="yearsOfExperience" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="yearsOfExperience"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Años de Experiencia
                   </label>
                   <div className="relative">
@@ -906,9 +1096,13 @@ export default function EditDoctorPage() {
                     <input
                       type="number"
                       id="yearsOfExperience"
-                      {...register("yearsOfExperience", { valueAsNumber: true })}
+                      {...register("yearsOfExperience", {
+                        valueAsNumber: true,
+                      })}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.yearsOfExperience ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.yearsOfExperience
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="5"
                       min="0"
@@ -925,7 +1119,10 @@ export default function EditDoctorPage() {
 
                 {/* Consultation Price */}
                 <div className="space-y-2">
-                  <label htmlFor="consultationPrice" className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                  <label
+                    htmlFor="consultationPrice"
+                    className="block text-sm font-medium text-gray-700 dark:text-gray-200"
+                  >
                     Precio de Consulta (S/.)
                   </label>
                   <div className="relative">
@@ -935,9 +1132,13 @@ export default function EditDoctorPage() {
                     <input
                       type="number"
                       id="consultationPrice"
-                      {...register("consultationPrice", { valueAsNumber: true })}
+                      {...register("consultationPrice", {
+                        valueAsNumber: true,
+                      })}
                       className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-[#0D0F10] text-gray-900 dark:text-gray-100 ${
-                        errors.consultationPrice ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700" : "border-gray-300 dark:border-gray-600"
+                        errors.consultationPrice
+                          ? "border-red-300 bg-red-50 dark:bg-red-900/20 dark:border-red-700"
+                          : "border-gray-300 dark:border-gray-600"
                       }`}
                       placeholder="100.00"
                       min="0"
@@ -1015,12 +1216,17 @@ export default function EditDoctorPage() {
                             </p>
                             {deactivationInfo.reasons.length > 0 && (
                               <ul className="mt-2 space-y-1 text-sm text-red-700 dark:text-red-200">
-                                {deactivationInfo.reasons.map((reason, index) => (
-                                  <li key={index} className="flex items-start">
-                                    <span className="mr-2">•</span>
-                                    <span>{reason}</span>
-                                  </li>
-                                ))}
+                                {deactivationInfo.reasons.map(
+                                  (reason, index) => (
+                                    <li
+                                      key={index}
+                                      className="flex items-start"
+                                    >
+                                      <span className="mr-2">•</span>
+                                      <span>{reason}</span>
+                                    </li>
+                                  )
+                                )}
                               </ul>
                             )}
                           </div>
@@ -1068,7 +1274,8 @@ export default function EditDoctorPage() {
                               El doctor puede ser desactivado
                             </p>
                             <p className="text-sm text-green-700 dark:text-green-200 mt-1">
-                              No se encontraron citas futuras ni horarios activos que bloqueen la desactivación.
+                              No se encontraron citas futuras ni horarios
+                              activos que bloqueen la desactivación.
                             </p>
                           </div>
                         </div>
@@ -1083,12 +1290,17 @@ export default function EditDoctorPage() {
                                 Consideraciones
                               </p>
                               <ul className="mt-2 space-y-1 text-sm text-blue-700 dark:text-blue-200">
-                                {deactivationInfo.warnings.map((warning, index) => (
-                                  <li key={index} className="flex items-start">
-                                    <span className="mr-2">•</span>
-                                    <span>{warning}</span>
-                                  </li>
-                                ))}
+                                {deactivationInfo.warnings.map(
+                                  (warning, index) => (
+                                    <li
+                                      key={index}
+                                      className="flex items-start"
+                                    >
+                                      <span className="mr-2">•</span>
+                                      <span>{warning}</span>
+                                    </li>
+                                  )
+                                )}
                               </ul>
                             </div>
                           </div>
@@ -1103,7 +1315,9 @@ export default function EditDoctorPage() {
             {/* Preview Card */}
             {(firstName || lastName || selectedSpecialty || selectedClinic) && (
               <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-lg p-4">
-                <h3 className="text-sm font-medium text-blue-900 dark:text-blue-200 mb-3">Vista Previa del Doctor</h3>
+                <h3 className="text-sm font-medium text-blue-900 dark:text-blue-200 mb-3">
+                  Vista Previa del Doctor
+                </h3>
                 <div className="flex items-center space-x-4">
                   <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center overflow-hidden">
                     {imagePreview ? (
@@ -1123,10 +1337,11 @@ export default function EditDoctorPage() {
                       Dr. {firstName} {lastName}
                     </h4>
                     <p className="text-sm text-blue-700 dark:text-blue-200">
-                      {selectedSpecialty?.name || 'Especialidad no seleccionada'}
+                      {selectedSpecialty?.name ||
+                        "Especialidad no seleccionada"}
                     </p>
                     <p className="text-sm text-blue-600 dark:text-blue-300">
-                      {selectedClinic?.name || 'Clínica no seleccionada'}
+                      {selectedClinic?.name || "Clínica no seleccionada"}
                     </p>
                     {consultationPrice && (
                       <p className="text-sm text-blue-600 dark:text-blue-300">
@@ -1146,25 +1361,33 @@ export default function EditDoctorPage() {
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <span className="text-gray-500 dark:text-gray-400">ID:</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      ID:
+                    </span>
                     <span className="ml-2 font-mono text-gray-900 dark:text-gray-100">
                       {doctor.id}
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-500 dark:text-gray-400">Usuario ID:</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      Usuario ID:
+                    </span>
                     <span className="ml-2 font-mono text-gray-900 dark:text-gray-100">
                       {doctor.user?.id}
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-500 dark:text-gray-400">Creado:</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      Creado:
+                    </span>
                     <span className="ml-2 text-gray-900 dark:text-gray-100">
                       {formatDate(doctor.createdAt)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-500 dark:text-gray-400">CMP:</span>
+                    <span className="text-gray-500 dark:text-gray-400">
+                      CMP:
+                    </span>
                     <span className="ml-2 text-gray-900 dark:text-gray-100">
                       {doctor.cmp}
                     </span>
@@ -1198,14 +1421,19 @@ export default function EditDoctorPage() {
             </div>
             <button
               type="submit"
-              disabled={isUpdating || !isDirty}
+              disabled={isUpdating || isUploadingImage || !isDirty}
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
-                !isUpdating && isDirty
+                !isUpdating && !isUploadingImage && isDirty
                   ? "bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
                   : "bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-300 cursor-not-allowed"
               }`}
             >
-              {isUpdating ? (
+              {isUploadingImage ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                  Subiendo imagen...
+                </>
+              ) : isUpdating ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                   Guardando...
@@ -1233,7 +1461,10 @@ export default function EditDoctorPage() {
             </h3>
             <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
               <li>• Los cambios se aplicarán inmediatamente al guardar</li>
-              <li>• Puedes gestionar las citas desde el botón &quot;Ver Citas&quot;</li>
+              <li>
+                • Puedes gestionar las citas desde el botón &quot;Ver
+                Citas&quot;
+              </li>
               <li>• Desactivar un doctor cancelará sus citas pendientes</li>
               <li>• La foto de perfil mejora la confianza de los pacientes</li>
               <li>• El precio de consulta se mostrará a los pacientes</li>
@@ -1241,6 +1472,106 @@ export default function EditDoctorPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal de Confirmación de Cambio de Especialidad */}
+      {showSpecialtyChangeModal && pendingFormData && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-[#1C2023] rounded-xl shadow-2xl max-w-md w-full border border-gray-200 dark:border-gray-700 animate-in zoom-in-95 duration-200">
+            {/* Header */}
+            <div className="flex items-start p-6 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex-shrink-0 p-3 bg-amber-100 dark:bg-amber-900/30 rounded-full mr-4">
+                <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  ⚠️ Cambio de Especialidad Bloqueado
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
+                  Este doctor tiene citas futuras programadas
+                </p>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 space-y-4">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-lg p-4">
+                <div className="flex items-center mb-2">
+                  <Calendar className="w-5 h-5 text-amber-600 dark:text-amber-400 mr-2" />
+                  <span className="font-semibold text-amber-900 dark:text-amber-200">
+                    {doctor?.upcomingAppointmentsCount} cita(s) futura(s)
+                  </span>
+                </div>
+                <p className="text-sm text-amber-800 dark:text-amber-200">
+                  El sistema NO permitirá cambiar la especialidad mientras
+                  existan citas futuras programadas.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  Para cambiar la especialidad, primero debe:
+                </p>
+                <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+                  <li className="flex items-start">
+                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mr-2 mt-0.5 flex-shrink-0" />
+                    <span>
+                      Esperar a que se completen todas las citas futuras
+                    </span>
+                  </li>
+                  <li className="flex items-start">
+                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 mr-2 mt-0.5 flex-shrink-0" />
+                    <span>
+                      Cancelar o reprogramar las citas futuras manualmente
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/40 rounded-lg p-3">
+                <div className="flex items-start">
+                  <Info className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-2 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-blue-800 dark:text-blue-200">
+                    Si intentas guardar de todos modos, el backend rechazará el
+                    cambio y verás un mensaje de error.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-[#131619] rounded-b-xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSpecialtyChangeModal(false);
+                  setPendingFormData(null);
+                }}
+                className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-[#1C2023] border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-[#252A2E] focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSpecialtyChangeModal(false);
+                  toast.error(
+                    `No se puede cambiar la especialidad. El doctor tiene ${doctor?.upcomingAppointmentsCount} cita(s) futura(s).`,
+                    {
+                      duration: 5000,
+                      description:
+                        "Por favor, gestiona las citas futuras antes de cambiar la especialidad.",
+                    }
+                  );
+                  setPendingFormData(null);
+                }}
+                className="px-4 py-2 text-sm font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
+              >
+                Entendido
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

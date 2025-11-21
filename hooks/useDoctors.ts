@@ -85,7 +85,8 @@ export const useDoctors = (options?: UseDoctorsOptions) => {
       limit: searchParams.get("limit")
         ? Number(searchParams.get("limit"))
         : DEFAULT_LIMIT,
-      sortBy: (searchParams.get("sortBy") as DoctorsFilters["sortBy"]) || "lastName",
+      sortBy:
+        (searchParams.get("sortBy") as DoctorsFilters["sortBy"]) || "lastName",
       sortOrder:
         (searchParams.get("sortOrder") as DoctorsFilters["sortOrder"]) || "asc",
     };
@@ -115,9 +116,12 @@ export const useDoctors = (options?: UseDoctorsOptions) => {
     const currentQuery = searchParams.toString();
 
     if (queryString !== currentQuery) {
-      router.replace(queryString ? `/admin/doctors?${queryString}` : "/admin/doctors", {
-        scroll: false,
-      });
+      router.replace(
+        queryString ? `/admin/doctors?${queryString}` : "/admin/doctors",
+        {
+          scroll: false,
+        }
+      );
     }
   }, [syncUrl, queryString, router, searchParams]);
 
@@ -138,12 +142,12 @@ export const useDoctors = (options?: UseDoctorsOptions) => {
   /* ----------- CREATE ------------ */
   const createDoctorMutation = useMutation({
     mutationFn: async (payload: CreateDoctorRequest): Promise<Doctor> => {
-      const { data } = await apiClient.post('/admin/doctors', payload);
+      const { data } = await apiClient.post("/admin/doctors", payload);
       return data.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
-      setTimeout(() => router.push('/admin/doctors'), 2000);
+      setTimeout(() => router.push("/admin/doctors"), 2000);
     },
   });
 
@@ -162,7 +166,7 @@ export const useDoctors = (options?: UseDoctorsOptions) => {
     onSuccess: (_, { id }) => {
       queryClient.invalidateQueries({ queryKey: [BASE_KEY] });
       queryClient.invalidateQueries({ queryKey: [BASE_KEY, id] });
-      setTimeout(() => router.push('/admin/doctors'), 2000);
+      setTimeout(() => router.push("/admin/doctors"), 2000);
     },
   });
 
@@ -189,19 +193,25 @@ export const useDoctors = (options?: UseDoctorsOptions) => {
   });
 
   const updateFilters = useCallback(
-    (updater: Partial<DoctorsFilters> | ((prev: DoctorsFilters) => DoctorsFilters)) => {
+    (
+      updater:
+        | Partial<DoctorsFilters>
+        | ((prev: DoctorsFilters) => DoctorsFilters)
+    ) => {
       setFilters((prev) => {
         const next =
-          typeof updater === "function" ? updater(prev) : { ...prev, ...updater };
+          typeof updater === "function"
+            ? updater(prev)
+            : { ...prev, ...updater };
 
         const isEqual = Object.entries(next).every(
-          ([key, value]) => prev[key as keyof DoctorsFilters] === value,
+          ([key, value]) => prev[key as keyof DoctorsFilters] === value
         );
 
         return isEqual ? prev : next;
       });
     },
-    [],
+    []
   );
 
   const resetFilters = useCallback(() => {
@@ -277,16 +287,20 @@ interface UseDoctorCanDeactivateOptions {
 
 export const useDoctorCanDeactivate = (
   id: string | undefined,
-  options?: UseDoctorCanDeactivateOptions,
+  options?: UseDoctorCanDeactivateOptions
 ) => {
   return useQuery({
     queryKey: [BASE_KEY, id ?? "unknown", "can-deactivate"],
     queryFn: async (): Promise<CanDeactivateDoctorResponse> => {
       if (!id) {
-        throw new Error("No se pudo determinar el doctor para validar la desactivación.");
+        throw new Error(
+          "No se pudo determinar el doctor para validar la desactivación."
+        );
       }
 
-      const response = await apiClient.get(`/admin/doctors/${id}/can-deactivate`);
+      const response = await apiClient.get(
+        `/admin/doctors/${id}/can-deactivate`
+      );
       return response.data.data;
     },
     enabled: Boolean(options?.enabled && id),

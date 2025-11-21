@@ -14,8 +14,13 @@ export const phoneField = z
   .optional()
   .or(z.literal(""));
 
-  export const profileImage = z
-  .string().url("URL de imagen inválida").nullable();
+export const profileImage = z
+  .string()
+  // .url("URL de imagen inválida")
+  .nullable()
+  .optional()
+  .or(z.literal(""))
+  .or(z.null());
 
 export const emailField = z
   .string()

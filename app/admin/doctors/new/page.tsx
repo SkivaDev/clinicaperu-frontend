@@ -30,12 +30,21 @@ import { useDoctors } from '@/hooks/useDoctors';
 import { useClinics } from '@/hooks/useClinics';
 import { useSpecialties } from '@/hooks/useSpecialties';
 import Image from 'next/image';
+import { FormErrorSummary } from '@/components/forms/FormErrorSummary';
+import { useImageUpload } from '@/hooks/useImageUpload';
+import { toast } from 'sonner';
 
 function NewDoctorPageContent() {
 
   const { createDoctor, isCreating, createError, isCreated } = useDoctors({ syncUrl: false });
   const { clinics } = useClinics();
-  const { specialties } = useSpecialties();
+  const { uploadImage, isUploading: isUploadingImage } = useImageUpload();
+  const { specialties } = useSpecialties({
+    limit: 100,
+    isActive: true,
+    sortBy: 'name',
+    sortOrder: 'asc',
+  });
   const [selectedImage, setSelectedImage] = React.useState<File | null>(null);
   const [imagePreview, setImagePreview] = React.useState<string | null>(null);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -96,17 +105,31 @@ function NewDoctorPageContent() {
   const selectedClinic = clinics.find(c => c.id === clinicId);
 
   const onSubmit: SubmitHandler<CreateDoctorPayload> = async (data) => {
-    // Create a copy of the data excluding the image field for now
-    const { profileImage, confirmPassword, ...doctorData } = data;
+    // Create a copy of the data excluding confirmPassword
+    const { confirmPassword, ...doctorData } = data;
     
     const _confirmPassword = confirmPassword; // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const _profileImage = profileImage; // eslint-disable-next-line @typescript-eslint/no-unused-vars
 
-    console.log('Doctor data to send:', doctorData);
-    console.log('Selected image (not sent):', selectedImage?.name);
+    // Image upload: Si hay una imagen seleccionada, subirla primero
+    let profileImageKey = doctorData.profileImage;
     
-    // Call createDoctor without the image field
-    createDoctor(doctorData);
+    if (selectedImage) {
+      toast.info('Subiendo imagen de perfil...');
+      const s3Key = await uploadImage(selectedImage);
+      
+      if (!s3Key) {
+        toast.error('Error al subir la imagen. Por favor, intenta nuevamente.');
+        return;
+      }
+      
+      profileImageKey = s3Key;
+      toast.success('Imagen subida correctamente');
+    }
+
+    console.log('Doctor data to send:', { ...doctorData, profileImage: profileImageKey });
+    
+    // Call createDoctor with the S3 key
+    createDoctor({ ...doctorData, profileImage: profileImageKey });
   };
 
   if (isCreated) {
@@ -143,6 +166,11 @@ function NewDoctorPageContent() {
           </Link>
         </div>
       </div>
+
+      {/* Form Validation Errors */}
+      {Object.keys(errors).length > 0 && (
+        <FormErrorSummary errors={errors} />
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-[#131619] rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
         {/* Form Header */}
@@ -792,14 +820,19 @@ function NewDoctorPageContent() {
             
             <button
               type="submit"
-              disabled={!isValid || isCreating}
+              disabled={!isValid || isCreating || isUploadingImage}
               className={`inline-flex items-center px-6 py-2 text-sm font-medium rounded-lg transition-all ${
-                isValid && !isCreating
+                isValid && !isCreating && !isUploadingImage
                   ? 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5'
                   : 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-300 cursor-not-allowed'
               }`}
             >
-              {isCreating ? (
+              {isUploadingImage ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                  Subiendo imagen...
+                </>
+              ) : isCreating ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
                   Registrando...

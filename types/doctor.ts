@@ -17,6 +17,10 @@ export interface Doctor {
   createdAt: string;
   updatedAt: string;
 
+  // Contadores opcionales
+  upcomingAppointmentsCount?: number;
+  availableSlotsCount?: number;
+
   // Relaciones opcionales
   schedules?: {
     id: string;
@@ -35,6 +39,7 @@ export interface CreateDoctorRequest {
   consultationPrice?: number;
   specialtyId: string;
   clinicId: string;
+  profileImage?: string | null;
 }
 
 export interface UpdateDoctorRequest {
