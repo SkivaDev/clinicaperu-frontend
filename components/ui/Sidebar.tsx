@@ -75,11 +75,11 @@ const getNavigationConfig = (userType: UserType): NavItem[] => {
           href: "/admin/patients",
           icon: <Users className="h-5 w-5" />,
         },
-        // {
-        //   name: "Reportes",
-        //   href: "/admin/reports",
-        //   icon: <BarChart3 className="h-5 w-5" />,
-        // },
+        {
+          name: "Reportes",
+          href: "/admin/reports",
+          icon: <BarChart3 className="h-5 w-5" />,
+        },
         // {
         //   name: "Configuración",
         //   href: "/admin/settings",
