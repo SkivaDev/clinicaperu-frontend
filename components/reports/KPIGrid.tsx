@@ -12,9 +12,28 @@ import {
 } from "lucide-react";
 import { StatsCard } from "./StatsCard";
 import { useKPIs } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
+import { ReportError } from "./ReportError";
 
-export function KPIGrid() {
-  const { data, isLoading } = useKPIs();
+interface KPIGridProps {
+  filters?: AppliedFilters;
+}
+
+export function KPIGrid({ filters }: KPIGridProps) {
+  const { data, isLoading, error, refetch } = useKPIs(filters);
+
+  if (error) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="col-span-full">
+          <ReportError
+            message="Error al cargar los indicadores. Por favor intenta de nuevo."
+            onRetry={() => refetch()}
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading || !data) {
     return (
@@ -32,7 +51,10 @@ export function KPIGrid() {
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <StatsCard
         title="Ingresos Totales"
-        value={`S/. ${data.totalRevenue.value.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        value={`S/. ${data.totalRevenue.value.toLocaleString("es-PE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}`}
         description={data.totalRevenue.description}
         icon={DollarSign}
         trend={{
@@ -43,7 +65,7 @@ export function KPIGrid() {
       />
       <StatsCard
         title="Citas Totales"
-        value={data.totalAppointments.value.toLocaleString('es-PE')}
+        value={data.totalAppointments.value.toLocaleString("es-PE")}
         description={data.totalAppointments.description}
         icon={Activity}
         trend={{
@@ -109,7 +131,7 @@ export function KPIGrid() {
       />
       <StatsCard
         title="Pacientes Activos"
-        value={data.activePatients.value.toLocaleString('es-PE')}
+        value={data.activePatients.value.toLocaleString("es-PE")}
         description={data.activePatients.description}
         icon={Users}
         trend={{

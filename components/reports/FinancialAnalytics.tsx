@@ -17,32 +17,27 @@ import {
   CartesianGrid,
 } from "recharts";
 import { motion } from "framer-motion";
+import { useFinancialAnalytics } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
 
-const paymentMethodData = [
-  { name: "Efectivo", value: 45, color: "var(--success)" },
-  { name: "Tarjeta Crédito", value: 35, color: "var(--primary)" },
-  { name: "Tarjeta Débito", value: 15, color: "var(--info)" },
-  { name: "Seguro", value: 5, color: "var(--warning)" },
-];
+interface FinancialAnalyticsProps {
+  filters?: AppliedFilters;
+}
 
-const revenueBySpecialty = [
-  { name: "Cardiología", value: 15000 },
-  { name: "Dermatología", value: 12000 },
-  { name: "Pediatría", value: 9000 },
-  { name: "Ginecología", value: 11000 },
-  { name: "Med. General", value: 8000 },
-];
+export function FinancialAnalytics({ filters }: FinancialAnalyticsProps) {
+  const { data, isLoading } = useFinancialAnalytics(filters);
 
-const projectionData = [
-  { month: "Ago", actual: 4000, projected: 4200 },
-  { month: "Sep", actual: 4500, projected: 4600 },
-  { month: "Oct", actual: 4800, projected: 5000 },
-  { month: "Nov", actual: 5100, projected: 5300 },
-  { month: "Dic", actual: null, projected: 6000 },
-  { month: "Ene", actual: null, projected: 6500 },
-];
+  if (isLoading || !data) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+        <div className="h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="col-span-1 md:col-span-2 h-[400px] rounded-lg bg-muted animate-pulse" />
+      </div>
+    );
+  }
 
-export function FinancialAnalytics() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
       {/* Payment Methods */}
@@ -60,7 +55,7 @@ export function FinancialAnalytics() {
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
-                    data={paymentMethodData}
+                    data={data.paymentMethods}
                     cx="50%"
                     cy="50%"
                     innerRadius={60}
@@ -68,7 +63,7 @@ export function FinancialAnalytics() {
                     paddingAngle={5}
                     dataKey="value"
                   >
-                    {paymentMethodData.map((entry, index) => (
+                    {data.paymentMethods.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
@@ -102,7 +97,7 @@ export function FinancialAnalytics() {
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
-                  data={revenueBySpecialty}
+                  data={data.revenueBySpecialty}
                   layout="vertical"
                   margin={{ left: 20 }}
                 >
@@ -151,13 +146,7 @@ export function FinancialAnalytics() {
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
-                  data={[
-                    { name: "Dr. Perez", value: 12500 },
-                    { name: "Dra. Rodriguez", value: 10200 },
-                    { name: "Dr. Gomez", value: 8500 },
-                    { name: "Dra. Lopez", value: 7800 },
-                    { name: "Dr. Diaz", value: 6200 },
-                  ]}
+                  data={data.topDoctorsByRevenue}
                   layout="vertical"
                   margin={{ left: 20 }}
                 >
@@ -208,7 +197,7 @@ export function FinancialAnalytics() {
           <CardContent>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={projectionData}>
+                <LineChart data={data.projection}>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}

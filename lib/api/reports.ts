@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/api';
+import { apiClient } from "@/lib/api";
 
 export interface QueryReportsParams {
   startDate: string;
@@ -123,15 +123,15 @@ export interface FilterOptions {
 export const reportsApi = {
   // Get all KPIs
   getKPIs: async (params: QueryReportsParams): Promise<KPIResponse> => {
-    const response = await apiClient.get('/reports/kpis', { params });
+    const response = await apiClient.get("/reports/kpis", { params });
     return response.data;
   },
 
   // Get revenue chart
   getRevenueChart: async (
-    params: QueryReportsParams & { groupBy?: 'day' | 'week' | 'month' }
+    params: QueryReportsParams & { groupBy?: "day" | "week" | "month" }
   ): Promise<{ data: RevenueChartData[] }> => {
-    const response = await apiClient.get('/reports/revenue/chart', { params });
+    const response = await apiClient.get("/reports/revenue/chart", { params });
     return response.data;
   },
 
@@ -139,21 +139,30 @@ export const reportsApi = {
   getAppointmentStats: async (
     params: QueryReportsParams
   ): Promise<{ data: AppointmentStatsData[]; total: number }> => {
-    const response = await apiClient.get('/reports/appointments/stats', { params });
+    const response = await apiClient.get("/reports/appointments/stats", {
+      params,
+    });
     return response.data;
   },
 
   // Get top doctors
   getTopDoctors: async (
-    params: QueryReportsParams & { limit?: number; sortBy?: 'patients' | 'revenue' | 'rating' }
+    params: QueryReportsParams & {
+      limit?: number;
+      sortBy?: "patients" | "revenue" | "rating";
+    }
   ): Promise<{ doctors: TopDoctor[] }> => {
-    const response = await apiClient.get('/reports/doctors/top', { params });
+    const response = await apiClient.get("/reports/doctors/top", { params });
     return response.data;
   },
 
   // Get recent activity
-  getRecentActivity: async (params: { limit?: number }): Promise<{ activities: Activity[] }> => {
-    const response = await apiClient.get('/reports/activity/recent', { params });
+  getRecentActivity: async (params: {
+    limit?: number;
+  }): Promise<{ activities: Activity[] }> => {
+    const response = await apiClient.get("/reports/activity/recent", {
+      params,
+    });
     return response.data;
   },
 
@@ -165,7 +174,7 @@ export const reportsApi = {
     funnel: FunnelData[];
     cancellations: CancellationTrend[];
   }> => {
-    const response = await apiClient.get('/reports/operational', { params });
+    const response = await apiClient.get("/reports/operational", { params });
     return response.data;
   },
 
@@ -178,7 +187,7 @@ export const reportsApi = {
     topDoctorsByRevenue: { name: string; value: number }[];
     projection: ProjectionData[];
   }> => {
-    const response = await apiClient.get('/reports/financial', { params });
+    const response = await apiClient.get("/reports/financial", { params });
     return response.data;
   },
 
@@ -190,13 +199,24 @@ export const reportsApi = {
     consultationTypes: ConsultationTypeData[];
     appointmentsBySpecialty: { name: string; count: number }[];
   }> => {
-    const response = await apiClient.get('/reports/medical', { params });
+    const response = await apiClient.get("/reports/medical", { params });
     return response.data;
   },
 
   // Get filter options
   getFilterOptions: async (): Promise<FilterOptions> => {
-    const response = await apiClient.get('/reports/filters/options');
+    const response = await apiClient.get("/reports/filters/options");
+    return response.data;
+  },
+
+  // Export reports
+  exportReports: async (
+    params: QueryReportsParams & { format?: "csv" | "excel" }
+  ): Promise<Blob> => {
+    const response = await apiClient.get("/reports/export", {
+      params,
+      responseType: "blob",
+    });
     return response.data;
   },
 };

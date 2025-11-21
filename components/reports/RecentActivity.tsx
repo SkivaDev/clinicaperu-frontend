@@ -3,51 +3,70 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { motion } from "framer-motion";
-
-const activities = [
-  {
-    user: "Maria Garcia",
-    action: "reservó una cita con",
-    target: "Dr. Juan Perez",
-    time: "Hace 2 min",
-    avatar: "/avatars/01.png",
-    initials: "MG",
-  },
-  {
-    user: "Carlos Rodriguez",
-    action: "se registró como nuevo paciente",
-    target: "",
-    time: "Hace 15 min",
-    avatar: "/avatars/02.png",
-    initials: "CR",
-  },
-  {
-    user: "Ana Martinez",
-    action: "actualizó su perfil médico",
-    target: "",
-    time: "Hace 1 hora",
-    avatar: "/avatars/03.png",
-    initials: "AM",
-  },
-  {
-    user: "Dr. Juan Perez",
-    action: "completó el reporte de",
-    target: "Consulta General",
-    time: "Hace 2 horas",
-    avatar: "/avatars/04.png",
-    initials: "JP",
-  },
-  {
-    user: "Sistema",
-    action: "generó el reporte mensual de",
-    target: "Ingresos",
-    time: "Hace 5 horas",
-    avatar: "",
-    initials: "SYS",
-  },
-];
+import { useRecentActivity } from "@/hooks/useReports";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
+import { getCdnUrl } from "@/lib/cdn";
 
 export function RecentActivity() {
+  const { data, isLoading } = useRecentActivity();
+
+  if (isLoading || !data) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className="col-span-3"
+      >
+        <Card className="h-full border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold">
+              Actividad Reciente
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-8">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center space-x-4">
+                  <div className="h-9 w-9 rounded-full bg-muted animate-pulse" />
+                  <div className="space-y-2 flex-1">
+                    <div className="h-4 w-3/4 bg-muted animate-pulse rounded" />
+                    <div className="h-3 w-1/4 bg-muted animate-pulse rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    );
+  }
+
+  if (!data.activities || data.activities.length === 0) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className="col-span-3"
+      >
+        <Card className="h-full border-none shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold">
+              Actividad Reciente
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-center h-40 text-muted-foreground">
+              No hay actividad reciente
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -63,11 +82,17 @@ export function RecentActivity() {
         </CardHeader>
         <CardContent>
           <div className="space-y-8">
-            {activities.map((activity, index) => (
+            {data.activities.map((activity, index) => (
               <div key={index} className="flex items-center">
                 <Avatar className="h-9 w-9">
-                  <AvatarImage src={activity.avatar} alt={activity.user} />
-                  <AvatarFallback>{activity.initials}</AvatarFallback>
+                  {activity.avatar ? (
+                    <AvatarImage
+                      src={getCdnUrl(activity.avatar)}
+                      alt={activity.user}
+                    />
+                  ) : (
+                    <AvatarFallback>{activity.initials}</AvatarFallback>
+                  )}
                 </Avatar>
                 <div className="ml-4 space-y-1">
                   <p className="text-sm font-medium leading-none">
@@ -78,7 +103,10 @@ export function RecentActivity() {
                     {activity.target}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {activity.time}
+                    {formatDistanceToNow(new Date(activity.timestamp), {
+                      addSuffix: true,
+                      locale: es,
+                    })}
                   </p>
                 </div>
               </div>

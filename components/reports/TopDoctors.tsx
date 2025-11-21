@@ -6,9 +6,15 @@ import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import { useTopDoctors } from "@/hooks/useReports";
 import { getCdnUrl } from "@/lib/cdn";
+import { AppliedFilters } from "@/types/reports";
 
-export function TopDoctors() {
-  const { data, isLoading } = useTopDoctors();
+interface TopDoctorsProps {
+  filters?: AppliedFilters;
+}
+
+export function TopDoctors({ filters }: TopDoctorsProps) {
+  const { data, isLoading } = useTopDoctors(filters);
+
   if (isLoading || !data) {
     return (
       <motion.div
@@ -26,7 +32,10 @@ export function TopDoctors() {
           <CardContent>
             <div className="space-y-6">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="h-16 rounded-lg bg-muted animate-pulse" />
+                <div
+                  key={i}
+                  className="h-16 rounded-lg bg-muted animate-pulse"
+                />
               ))}
             </div>
           </CardContent>
@@ -51,7 +60,10 @@ export function TopDoctors() {
         <CardContent>
           <div className="space-y-6">
             {data.doctors.map((doctor, index) => (
-              <div key={doctor.id} className="flex items-center justify-between">
+              <div
+                key={doctor.id}
+                className="flex items-center justify-between"
+              >
                 <div className="flex items-center space-x-4">
                   <Avatar>
                     {doctor.profileImage ? (
@@ -71,7 +83,9 @@ export function TopDoctors() {
                 </div>
                 <div className="flex items-center space-x-4">
                   <div className="text-right">
-                    <p className="text-sm font-medium">{doctor.patientsCount}</p>
+                    <p className="text-sm font-medium">
+                      {doctor.patientsCount}
+                    </p>
                     <p className="text-xs text-muted-foreground">Pacientes</p>
                   </div>
                   <div className="flex items-center text-amber-500">

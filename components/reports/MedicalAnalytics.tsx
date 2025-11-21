@@ -18,24 +18,26 @@ import {
   CartesianGrid,
 } from "recharts";
 import { motion } from "framer-motion";
+import { useMedicalAnalytics } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
 
-const diagnosisData = [
-  { name: "Hipertensión", count: 145 },
-  { name: "Diabetes T2", count: 120 },
-  { name: "Infección Resp.", count: 98 },
-  { name: "Gastritis", count: 85 },
-  { name: "Dermatitis", count: 70 },
-];
+interface MedicalAnalyticsProps {
+  filters?: AppliedFilters;
+}
 
-const appointmentTypeData = [
-  { subject: "Consulta", A: 120, fullMark: 150 },
-  { subject: "Seguimiento", A: 98, fullMark: 150 },
-  { subject: "Emergencia", A: 45, fullMark: 150 },
-  { subject: "Procedimiento", A: 60, fullMark: 150 },
-  { subject: "Teleconsulta", A: 30, fullMark: 150 },
-];
+export function MedicalAnalytics({ filters }: MedicalAnalyticsProps) {
+  const { data, isLoading } = useMedicalAnalytics(filters);
 
-export function MedicalAnalytics() {
+  if (isLoading || !data) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+        <div className="h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="col-span-1 md:col-span-2 h-[400px] rounded-lg bg-muted animate-pulse" />
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
       {/* Top Diagnoses */}
@@ -53,7 +55,7 @@ export function MedicalAnalytics() {
           <CardContent>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={diagnosisData}>
+                <BarChart data={data.topDiagnoses}>
                   <XAxis
                     dataKey="name"
                     fontSize={12}
@@ -102,7 +104,7 @@ export function MedicalAnalytics() {
                   cx="50%"
                   cy="50%"
                   outerRadius="80%"
-                  data={appointmentTypeData}
+                  data={data.consultationTypes}
                 >
                   <PolarGrid stroke="var(--border)" />
                   <PolarAngleAxis
@@ -151,15 +153,7 @@ export function MedicalAnalytics() {
           <CardContent>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={[
-                    { name: "Medicina General", count: 450 },
-                    { name: "Pediatría", count: 320 },
-                    { name: "Ginecología", count: 280 },
-                    { name: "Cardiología", count: 190 },
-                    { name: "Dermatología", count: 150 },
-                  ]}
-                >
+                <BarChart data={data.appointmentsBySpecialty}>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}

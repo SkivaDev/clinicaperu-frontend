@@ -14,38 +14,27 @@ import {
   Area,
 } from "recharts";
 import { motion } from "framer-motion";
+import { Fragment } from "react";
+import { useOperationalAnalytics } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
 
-// Mock Data for Heatmap (simplified as a grid)
-const heatmapData = [
-  { hour: "08:00", mon: 80, tue: 60, wed: 90, thu: 70, fri: 85, sat: 95 },
-  { hour: "09:00", mon: 90, tue: 80, wed: 85, thu: 90, fri: 95, sat: 100 },
-  { hour: "10:00", mon: 100, tue: 90, wed: 95, thu: 85, fri: 90, sat: 90 },
-  { hour: "11:00", mon: 70, tue: 60, wed: 75, thu: 80, fri: 70, sat: 85 },
-  { hour: "12:00", mon: 50, tue: 40, wed: 55, thu: 60, fri: 50, sat: 60 },
-  { hour: "14:00", mon: 85, tue: 75, wed: 80, thu: 85, fri: 90, sat: 80 },
-  { hour: "15:00", mon: 95, tue: 85, wed: 90, thu: 95, fri: 85, sat: 75 },
-  { hour: "16:00", mon: 80, tue: 70, wed: 75, thu: 80, fri: 75, sat: 60 },
-];
+interface OperationalAnalyticsProps {
+  filters?: AppliedFilters;
+}
 
-// Mock Data for Funnel
-const funnelData = [
-  { stage: "Pendientes", count: 1200, fill: "var(--primary)" },
-  { stage: "Confirmadas", count: 980, fill: "var(--info)" },
-  { stage: "Asistieron", count: 850, fill: "var(--success)" },
-  { stage: "Completadas", count: 845, fill: "var(--success)" },
-];
+export function OperationalAnalytics({ filters }: OperationalAnalyticsProps) {
+  const { data, isLoading } = useOperationalAnalytics(filters);
 
-// Mock Data for Cancellations
-const cancellationData = [
-  { day: "Lun", count: 12 },
-  { day: "Mar", count: 8 },
-  { day: "Mie", count: 15 },
-  { day: "Jue", count: 5 },
-  { day: "Vie", count: 10 },
-  { day: "Sab", count: 18 },
-];
+  if (isLoading || !data) {
+    return (
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="col-span-4 h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="col-span-3 h-[400px] rounded-lg bg-muted animate-pulse" />
+        <div className="col-span-7 h-[300px] rounded-lg bg-muted animate-pulse" />
+      </div>
+    );
+  }
 
-export function OperationalAnalytics() {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
       {/* Heatmap Simulation */}
@@ -77,8 +66,8 @@ export function OperationalAnalytics() {
                   </div>
                 ))}
 
-                {heatmapData.map((row, i) => (
-                  <>
+                {data.heatmap.map((row, i) => (
+                  <Fragment key={i}>
                     <div className="flex items-center justify-center font-medium text-muted-foreground">
                       {row.hour}
                     </div>
@@ -99,7 +88,7 @@ export function OperationalAnalytics() {
                         </div>
                       )
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </div>
             </div>
@@ -123,7 +112,7 @@ export function OperationalAnalytics() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   layout="vertical"
-                  data={funnelData}
+                  data={data.funnel}
                   margin={{ top: 20, right: 30, left: 40, bottom: 5 }}
                 >
                   <XAxis type="number" hide />
@@ -142,7 +131,7 @@ export function OperationalAnalytics() {
                     }}
                   />
                   <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={40}>
-                    {funnelData.map((entry, index) => (
+                    {data.funnel.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.fill} />
                     ))}
                   </Bar>
@@ -169,7 +158,7 @@ export function OperationalAnalytics() {
           <CardContent>
             <div className="h-[200px] w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={cancellationData}>
+                <AreaChart data={data.cancellations}>
                   <defs>
                     <linearGradient
                       id="colorCancel"

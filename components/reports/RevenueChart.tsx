@@ -12,9 +12,15 @@ import {
 } from "recharts";
 import { motion } from "framer-motion";
 import { useRevenueChart } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
 
-export function RevenueChart() {
-  const { data: chartData, isLoading } = useRevenueChart();
+interface RevenueChartProps {
+  filters?: AppliedFilters;
+}
+
+export function RevenueChart({ filters }: RevenueChartProps) {
+  const { data: chartData, isLoading } = useRevenueChart(filters);
+
   if (isLoading || !chartData) {
     return (
       <motion.div

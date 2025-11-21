@@ -11,9 +11,15 @@ import {
 } from "recharts";
 import { motion } from "framer-motion";
 import { useAppointmentStats } from "@/hooks/useReports";
+import { AppliedFilters } from "@/types/reports";
 
-export function AppointmentStats() {
-  const { data: statsData, isLoading } = useAppointmentStats();
+interface AppointmentStatsProps {
+  filters?: AppliedFilters;
+}
+
+export function AppointmentStats({ filters }: AppointmentStatsProps) {
+  const { data: statsData, isLoading } = useAppointmentStats(filters);
+
   if (isLoading || !statsData) {
     return (
       <motion.div
