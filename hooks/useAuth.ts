@@ -59,7 +59,6 @@ export const useAuth = () => {
       try {
         await apiClient.post('/auth/logout');
       } catch (error) {
-        console.error('Error en logout del backend:', error);
         // Continuar con el logout local aunque falle el backend
       }
     },
@@ -67,14 +66,12 @@ export const useAuth = () => {
       // Limpiar TODO consistentemente
       logout(); // Limpiar Zustand (esto ya intenta borrar la cookie, pero no puede si es HttpOnly)
       queryClient.clear(); // Limpia cache de React Query
-      console.log("Logout exitoso - Estado limpiado");
       router.push('/auth/login');
     },
     onError: () => {
       // Aunque falle el backend, limpiamos el estado local y redirigimos
       logout();
       queryClient.clear();
-      console.log("Logout con error - Estado limpiado de todas formas");
       router.push('/auth/login');
     },
   });

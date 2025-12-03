@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, AlertTriangle, Loader2, Calendar, User } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Loader2, Calendar, User, X, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { SimulatedCardForm } from './SimulatedCardForm';
 import { CountdownTimer } from './CountdownTimer';
 import { useProcessPayment } from '@/hooks/useProcessPayment';
@@ -48,9 +49,38 @@ export function CheckoutModal({
   slot,
 }: CheckoutModalProps) {
   const router = useRouter();
-  const { processPayment, isProcessing, isSuccess, isError, error, data } = useProcessPayment();
+  const { processPayment, isProcessing, isSuccess, isError, isExpired, error, data } = useProcessPayment();
   const [retryCount, setRetryCount] = useState(0);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [showExitConfirmation, setShowExitConfirmation] = useState(false);
+
+  // Manejar intento de cierre del modal
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      // Si ya pagó o expiró, permitir cerrar
+      if (isSuccess || isExpired) {
+        onClose();
+        return;
+      }
+      // Si no, mostrar confirmación
+      setShowExitConfirmation(true);
+    }
+  };
+
+  // Confirmar salida y redirigir a pendientes
+  const handleConfirmExit = () => {
+    setShowExitConfirmation(false);
+    onClose();
+    router.push('/patient/appointments?filter=pending_payment');
+    toast.info('Puedes completar tu pago más tarde desde "Mis Citas"', {
+      duration: 5000,
+    });
+  };
+
+  // Cancelar salida
+  const handleCancelExit = () => {
+    setShowExitConfirmation(false);
+  };
 
   // Manejar expiración del tiempo
   const handleExpire = () => {
@@ -82,6 +112,16 @@ export function CheckoutModal({
       }
     );
   };
+
+  // Manejar expiración desde el backend (error 410)
+  useEffect(() => {
+    if (isExpired) {
+      setTimeout(() => {
+        onClose();
+        router.push('/patient/appointments');
+      }, 2000);
+    }
+  }, [isExpired, onClose, router]);
 
   // Manejar éxito
   useEffect(() => {
@@ -122,22 +162,24 @@ export function CheckoutModal({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <div className="flex items-start justify-between">
-            <DialogTitle className="text-2xl font-bold">Completar pago</DialogTitle>
-            {/* <button
-              onClick={onClose}
-              disabled={isProcessing}
-              className="rounded-full p-1 hover:bg-muted transition-colors disabled:opacity-50"
-            >
-              <X className="w-5 h-5" />
-            </button> */}
-          </div>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <div className="flex items-center justify-between">
+              <DialogTitle className="text-2xl font-bold">Completar pago</DialogTitle>
+              {/* <button
+                onClick={() => handleOpenChange(false)}
+                disabled={isProcessing}
+                className="rounded-full p-1 hover:bg-muted transition-colors disabled:opacity-50 text-muted-foreground"
+              >
+                <X className="w-5 h-5" />
+                <span className="sr-only">Cerrar</span>
+              </button> */}
+            </div>
+          </DialogHeader>
 
-        <div className="space-y-6">
+          <div className="space-y-6">
           {/* Countdown Timer */}
           <CountdownTimer expiresAt={expiresAt} onExpire={handleExpire} />
 
@@ -242,5 +284,37 @@ export function CheckoutModal({
         </div>
       </DialogContent>
     </Dialog>
+
+    {/* Modal de confirmación de salida */}
+    <Dialog open={showExitConfirmation} onOpenChange={setShowExitConfirmation}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-warning-foreground">
+            <AlertCircle className="h-5 w-5 text-warning" />
+            ¿Deseas salir sin pagar?
+          </DialogTitle>
+          <DialogDescription className="pt-2">
+            Tu cita permanecerá reservada por el tiempo restante del contador.
+            Si no completas el pago antes de que expire, la cita será cancelada.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="bg-muted/50 p-3 rounded-md my-2">
+           <p className="text-sm font-medium text-muted-foreground">
+             Puedes retomar el pago desde la sección <span className="text-foreground font-semibold">"Mis Citas"</span>.
+           </p>
+        </div>
+
+        <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2">
+          <Button variant="outline" onClick={handleConfirmExit}>
+            Salir y pagar después
+          </Button>
+          <Button onClick={handleCancelExit} className="bg-primary text-white">
+            Continuar pagando
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 }

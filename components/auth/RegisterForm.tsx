@@ -5,6 +5,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/hooks/useAuth";
 import { RegisterFormData, registerSchema } from "@/lib/validations/auth";
+import { PasswordStrengthIndicator } from "./PasswordStrengthIndicator";
 import Link from "next/link";
 
 const RegisterForm = () => {
@@ -15,17 +16,20 @@ const RegisterForm = () => {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isValid },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: "onChange",
-    defaultValues: { 
+    defaultValues: {
       gender: "MALE" as const,
       profileImage: null,
       phone: "",
-      email: ""
     },
   });
+
+  // Observar el valor del password para el indicador de fortaleza
+  const watchedPassword = watch("password", "");
 
   const onSubmit: SubmitHandler<RegisterFormData> = (
     data: RegisterFormData
@@ -34,13 +38,8 @@ const RegisterForm = () => {
     if (payload.dayOfBirth) {
       payload.dayOfBirth = new Date(payload.dayOfBirth).toISOString();
     }
-    
-    const registerData = {
-      ...payload,
-      email: payload.email || ""
-    };
-    
-    registerUser(registerData);
+
+    registerUser(payload);
   };
 
   if (isRegisterLoading) {
@@ -213,7 +212,7 @@ const RegisterForm = () => {
         {/* Email */}
         <div className="flex flex-col gap-2 w-full">
           <label htmlFor="email" className="font-semibold text-sm text-secondary-foreground">
-            Correo electrónico (opcional)
+            Correo electrónico <span className="text-error">*</span>
           </label>
           <input
             {...register("email")}
@@ -265,6 +264,7 @@ const RegisterForm = () => {
                 {errors.password.message}
               </span>
             )}
+            <PasswordStrengthIndicator password={watchedPassword} />
           </div>
           <div className="flex flex-col gap-2 w-full">
             <label htmlFor="confirmPassword" className="font-semibold text-sm text-secondary-foreground">

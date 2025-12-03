@@ -13,7 +13,8 @@ import {
   AlertCircle,
   Ban,
   RefreshCw,
-  Eye
+  Eye,
+  CreditCard
 } from 'lucide-react';
 import { format, isPast, differenceInHours } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -25,13 +26,15 @@ interface AppointmentCardProps {
   onViewDetail: () => void;
   onCancel: () => void;
   onReschedule: () => void;
+  onPay?: () => void;
 }
 
 export function AppointmentCard({ 
   appointment, 
   onViewDetail, 
   onCancel, 
-  onReschedule 
+  onReschedule,
+  onPay
 }: AppointmentCardProps) {
   
   // Verificar si la cita es pasada
@@ -41,6 +44,10 @@ export function AppointmentCard({
   const canModify = appointment.slot 
     ? differenceInHours(new Date(appointment.slot.startAt), new Date()) > 24
     : false;
+
+  // Verificar si hay pago pendiente
+  const isPendingPayment = appointment.status === 'PENDING' && 
+                           appointment.payment?.status === 'PENDING';
 
   // Solo permitir cancelar/reprogramar si está PENDING o CONFIRMED
   const isModifiable = (appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && canModify && !isAppointmentPast;
@@ -163,7 +170,18 @@ export function AppointmentCard({
         </div>
       </CardContent>
 
-      <CardFooter className="p-6 pt-0 flex gap-2">
+      <CardFooter className="p-6 pt-0 flex gap-2 flex-wrap">
+        {/* Botón Pagar (Prioridad Alta) */}
+        {isPendingPayment && onPay && (
+          <Button
+            onClick={onPay}
+            className="w-full mb-2 gap-2 bg-gradient-to-r from-primary to-info hover:shadow-lg transition-all duration-300"
+          >
+            <CreditCard className="w-4 h-4" />
+            Completar Pago
+          </Button>
+        )}
+
         {/* Botón Ver detalle */}
         <Button
           variant="outline"

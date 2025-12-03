@@ -2,6 +2,7 @@ import { User } from "./auth";
 import { Doctor } from "./doctor";
 import { Slot } from "./slot";
 import { MedicalRecord } from "./medical-record";
+import { Payment } from "./payment";
 
 enum AppointmentStatus {
     PENDING = "PENDING",
@@ -27,5 +28,5 @@ export interface Appointment {
     doctor?: Doctor;
     user?: User;
     medicalRecord?: MedicalRecord;
-
+    payment?: Payment;
 }

@@ -10,20 +10,20 @@ export const createClinicSchema = z.object({
     .string()
     .min(5, "La dirección debe tener al menos 5 caracteres")
     .max(100, "La dirección no puede exceder 100 caracteres"),
-    ubigeoDist: z
+  ubigeoDist: z
     .string()
     .min(2, "El distrito es requerido")
     .max(50, "El distrito no puede exceder 50 caracteres"),
-    ubigeoProv: z
+  ubigeoProv: z
     .string()
     .min(2, "La provincia es requerida")
     .max(50, "La provincia no puede exceder 50 caracteres"),
-    ubigeoDept: z
+  ubigeoDept: z
     .string()
     .min(2, "El departamento es requerido")
     .max(50, "El departamento no puede exceder 50 caracteres"),
-  phone: phoneField,
-  email: emailField,
+  phone: phoneField.optional(),
+  email: emailField.optional(),
   isActive: z.boolean(),
 });
 
@@ -53,8 +53,8 @@ export const updateClinicSchema = z.object({
     .min(2, "El departamento es requerido")
     .max(50, "El departamento no puede exceder 50 caracteres")
     .optional(),
-  phone: phoneField,
-  email: emailField,
+  phone: phoneField.optional(),
+  email: emailField.optional(),
   isActive: z.boolean().optional(),
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   Calendar,
   Filter,
@@ -18,6 +19,7 @@ import { AppointmentCard } from '@/components/patient/AppointmentCard';
 import { CancelAppointmentModal } from '@/components/patient/CancelAppointmentModal';
 import { RescheduleAppointmentModal } from '@/components/patient/RescheduleAppointmentModal';
 import { AppointmentDetailModal } from '@/components/calendar/AppointmentDetailModal';
+import { CheckoutModal } from '@/components/payment';
 import { useAppointments } from '@/hooks/useAppointments';
 import { useAppointmentMutations } from '@/hooks/useAppointmentMutations';
 import type { Appointment } from '@/types/appointment';
@@ -29,6 +31,8 @@ type StatusFilter = 'ALL' | 'PENDING' | 'CONFIRMED' | 'ATTENDED' | 'CANCELLED';
 type DateFilter = 'ALL' | 'UPCOMING' | 'PAST';
 
 export default function PatientAppointmentsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [dateFilter, setDateFilter] = useState<DateFilter>('ALL');
   const [showFilters, setShowFilters] = useState(false);
@@ -39,8 +43,29 @@ export default function PatientAppointmentsPage() {
   const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
 
+  // Estado para checkout (HU-030)
+  const [checkoutModalOpen, setCheckoutModalOpen] = useState(false);
+  const [checkoutData, setCheckoutData] = useState<{
+    paymentId: string;
+    amount: number;
+    currency: string;
+    expiresAt: string;
+    doctor: { firstName: string; lastName: string; specialty: string };
+    slot: { startAt: string };
+  } | null>(null);
+
   // Fetch appointments
   const { appointments, isLoading, isError } = useAppointments();
+
+  // Detectar filtro desde URL
+  useEffect(() => {
+    const filter = searchParams.get('filter');
+    if (filter === 'pending_payment') {
+      setStatusFilter('PENDING');
+      // Opcional: abrir filtros para que el usuario vea por qué se filtró
+      setShowFilters(true);
+    }
+  }, [searchParams]);
   
   // Mutations
   const { 
@@ -131,6 +156,27 @@ export default function PatientAppointmentsPage() {
         }
       );
     }
+  };
+
+  const handlePayClick = (appointment: Appointment) => {
+    if (!appointment.payment || !appointment.doctor || !appointment.slot) return;
+
+    console.log('handlePayClick called with:', appointment.payment.amount);
+    setCheckoutData({
+      paymentId: appointment.payment.id,
+      amount: Number(appointment.payment.amount),
+      currency: appointment.payment.currency,
+      expiresAt: appointment.payment.expiresAt || new Date(Date.now() + 15 * 60000).toISOString(),
+      doctor: {
+        firstName: appointment.doctor.user?.firstName || '',
+        lastName: appointment.doctor.user?.lastName || '',
+        specialty: appointment.doctor.specialty?.name || '',
+      },
+      slot: {
+        startAt: appointment.slot.startAt.toString(),
+      },
+    });
+    setCheckoutModalOpen(true);
   };
 
   const handleClearFilters = () => {
@@ -402,6 +448,7 @@ export default function PatientAppointmentsPage() {
                   onViewDetail={() => handleViewDetail(appointment)}
                   onCancel={() => handleCancelClick(appointment)}
                   onReschedule={() => handleRescheduleClick(appointment)}
+                  onPay={() => handlePayClick(appointment)}
                 />
               </div>
             ))}
@@ -451,6 +498,20 @@ export default function PatientAppointmentsPage() {
         slot={selectedAppointment ? convertToCalendarSlot(selectedAppointment) : null}
         canCancel={false}
       />
+
+      {/* HU-030: Modal de checkout de pago */}
+      {checkoutData && (
+        <CheckoutModal
+          isOpen={checkoutModalOpen}
+          onClose={() => setCheckoutModalOpen(false)}
+          paymentId={checkoutData.paymentId}
+          amount={checkoutData.amount}
+          currency={checkoutData.currency}
+          expiresAt={checkoutData.expiresAt}
+          doctor={checkoutData.doctor}
+          slot={checkoutData.slot}
+        />
+      )}
     </div>
   );
 }

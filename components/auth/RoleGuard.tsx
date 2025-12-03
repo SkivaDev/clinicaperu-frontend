@@ -3,7 +3,6 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useTheme } from "@/hooks/useTheme";
 import { motion } from "framer-motion";
 import { Shield, Lock, CheckCircle2 } from "lucide-react";
 
@@ -25,7 +24,6 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
   const [loadingStep, setLoadingStep] = useState(0);
-  const { theme } = useTheme();
 
   useEffect(() => {
     if (!hasHydrated) {
@@ -39,7 +37,9 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
     }
 
     if (!user.role) {
-      console.warn("⚠️ RoleGuard: Usuario sin rol definido, redirigiendo a login");
+      console.warn(
+        "⚠️ RoleGuard: Usuario sin rol definido, redirigiendo a login"
+      );
       router.push("/auth/login");
       return;
     }
@@ -106,14 +106,22 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
                   scale: [1, 1.2, 1],
                   opacity: [0.3, 0.5, 0.3],
                 }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               />
-              
+
               <div className="relative flex items-center justify-center">
                 <motion.div
                   className="relative"
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+                  transition={{
+                    duration: 20,
+                    repeat: Infinity,
+                    ease: "linear",
+                  }}
                 >
                   <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-indigo-500/20 via-purple-500/20 to-blue-500/20 blur-xl" />
                   <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 shadow-lg shadow-indigo-500/30 dark:shadow-indigo-500/50">
@@ -187,9 +195,16 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
                       <motion.div
                         initial={{ scale: 0 }}
                         animate={{ scale: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 25 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 500,
+                          damping: 25,
+                        }}
                       >
-                        <CheckCircle2 className="h-5 w-5 text-emerald-500" strokeWidth={2.5} />
+                        <CheckCircle2
+                          className="h-5 w-5 text-emerald-500"
+                          strokeWidth={2.5}
+                        />
                       </motion.div>
                     )}
                   </motion.div>
@@ -203,7 +218,11 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
                     className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-blue-500"
                     initial={{ width: "0%" }}
                     animate={{ width: "100%" }}
-                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                    transition={{
+                      duration: 2,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
                   />
                 </div>
               </div>

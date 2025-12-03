@@ -24,9 +24,8 @@ export const profileImage = z
 
 export const emailField = z
   .string()
-  .email("Email inválido")
-  .optional()
-  .or(z.literal(""));
+  .min(1, "El correo electrónico es requerido")
+  .email("Email inválido");
 
 export const passwordField = z
   .string()

@@ -5,13 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginFormData, loginSchema } from "@/lib/validations";
 import { Loader2, AlertCircle, ArrowRight, ExternalLink } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "next-themes";
 import Link from "next/link";
-import { Cardio } from 'ldrs/react'
-import 'ldrs/react/Cardio.css'
-
-
-
+import { Cardio } from "ldrs/react";
+import "ldrs/react/Cardio.css";
 
 const LoginForm = () => {
   const { login, isLoginLoading, loginError, isRedirecting } = useAuth();
@@ -26,9 +23,8 @@ const LoginForm = () => {
   }, []);
 
   // Colores según el tema - usar CSS variables para mejor compatibilidad
-  const primaryColor = mounted && theme === "dark" 
-    ? "#24ae7c" // Verde para tema oscuro
-    : "#4f39f6"; // Indigo para tema claro
+  // ldrs acepta cualquier string de color CSS válido
+  const primaryColor = "var(--primary)";
 
   const {
     register,
@@ -92,14 +88,11 @@ const LoginForm = () => {
   if (isLoginLoading) {
     return (
       <div className="flex flex-col items-center justify-center bg-background min-h-[400px] gap-6">
-        <Cardio
-          size="80"
-          stroke="4"
-          speed="1.5"
-          color={primaryColor} 
-        />
+        <Cardio size="80" stroke="4" speed="1.5" color={primaryColor} />
         <div className="text-center">
-          <p className="text-lg font-semibold text-foreground">Verificando...</p>
+          <p className="text-lg font-semibold text-foreground">
+            Verificando...
+          </p>
           {/* <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p> */}
         </div>
       </div>
@@ -123,12 +116,17 @@ const LoginForm = () => {
         {loginError && (
           <div className="flex items-center gap-2 text-error text-sm bg-error/10 p-3 rounded-md border border-error/20">
             <AlertCircle size={16} className="flex-shrink-0" />
-            <span>Por favor, verifica tu DNI y contraseña, y vuelve a intentarlo.</span>
+            <span>
+              Por favor, verifica tu DNI y contraseña, y vuelve a intentarlo.
+            </span>
           </div>
         )}
 
         <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="dni" className="font-semibold text-sm text-secondary-foreground">
+          <label
+            htmlFor="dni"
+            className="font-semibold text-sm text-secondary-foreground"
+          >
             Número de documento
           </label>
           <div className="flex items-center">
@@ -159,7 +157,10 @@ const LoginForm = () => {
         </div>
 
         <div className="flex flex-col gap-2 w-full">
-          <label htmlFor="password" className="font-semibold text-sm text-secondary-foreground">
+          <label
+            htmlFor="password"
+            className="font-semibold text-sm text-secondary-foreground"
+          >
             Contraseña
           </label>
           <input
@@ -175,15 +176,19 @@ const LoginForm = () => {
             }`}
           />
           {errors.password && (
-            <span id="password-error" className="text-error text-sm" role="alert">
+            <span
+              id="password-error"
+              className="text-error text-sm"
+              role="alert"
+            >
               {errors.password.message || "Este campo es requerido"}
             </span>
           )}
         </div>
 
         <div className="w-full text-center flex gap-2 items-center justify-center">
-          <Link 
-            href="/auth/forgot-password" 
+          <Link
+            href="/auth/forgot-password"
             className="text-sm font-semibold cursor-pointer underline text-primary hover:text-primary/80 transition-colors"
           >
             ¿Olvidaste tu DNI o contraseña?
@@ -193,9 +198,11 @@ const LoginForm = () => {
 
         {/* Registrarse */}
         <div className="w-full text-center flex gap-2 items-center justify-center">
-          <p className="text-sm font-semibold text-secondary-foreground">¿No tienes una cuenta?</p>
-          <Link 
-            href="/auth/register" 
+          <p className="text-sm font-semibold text-secondary-foreground">
+            ¿No tienes una cuenta?
+          </p>
+          <Link
+            href="/auth/register"
             className="text-sm font-semibold cursor-pointer text-primary underline hover:text-primary/80 transition-colors"
           >
             Crea uno ahora

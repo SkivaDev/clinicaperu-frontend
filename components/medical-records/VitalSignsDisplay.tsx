@@ -39,7 +39,9 @@ export function VitalSignsDisplay({ vitalSigns }: VitalSignsDisplayProps) {
     {
       icon: Activity,
       label: 'Temperatura',
-      value: vitalSigns.temperature,
+      value: vitalSigns.temperature !== undefined 
+        ? Number(vitalSigns.temperature).toFixed(1) 
+        : undefined,
       unit: '°C',
       color: 'text-warning',
       bgColor: 'bg-warning/10',
