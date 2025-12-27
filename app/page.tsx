@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { 
-  Heart, 
-  Shield, 
-  Clock, 
+import {
+  Heart,
+  Shield,
+  Clock,
   Calendar,
   Users,
   FileText,
@@ -14,7 +14,7 @@ import {
   Mail,
   MapPin,
   ChevronRight,
-  CheckCircle2
+  CheckCircle2,
 } from "lucide-react";
 
 export default function Home() {
@@ -26,15 +26,15 @@ export default function Home() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-dark.png"
                 alt="Logo Clínica Perú"
-                width={160}
-                height={30}
-                className="h-8 w-auto"
+                width={400}
+                height={120}
+                className="h-12 w-auto"
                 priority
               />
             </div>
-            
+
             <div className="flex items-center gap-3">
               <Link href="/auth/login">
                 <Button variant="ghost" size="sm">
@@ -42,7 +42,7 @@ export default function Home() {
                 </Button>
               </Link>
               <Link href="/auth/register">
-                <Button size="sm" className="shadow-sm">
+                <Button size="sm" className="shadow-sm text-white">
                   Registrarse
                 </Button>
               </Link>
@@ -59,35 +59,39 @@ export default function Home() {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                 <Activity className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-primary">Sistema de Gestión Médica</span>
+                <span className="text-sm font-medium text-primary">
+                  Sistema de Gestión Médica
+                </span>
               </div>
-              
+
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
                 Tu salud en las{" "}
                 <span className="bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
                   mejores manos
                 </span>
               </h1>
-              
+
               <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto lg:mx-0">
-                Gestiona tus citas médicas de forma simple y segura. Accede a tu historial clínico y mantente conectado con tu equipo médico 24/7.
+                Gestiona tus citas médicas de forma simple y segura. Accede a tu
+                historial clínico y mantente conectado con tu equipo médico
+                24/7.
               </p>
             </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <Link href="/auth/register">
-                <Button 
-                  size="lg" 
-                  className="text-base px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
+                <Button
+                  size="lg"
+                  className="text-base text-white px-8 py-6 h-auto shadow-lg hover:shadow-xl transition-all"
                 >
                   Comenzar ahora
                   <ChevronRight className="ml-2 w-5 h-5" />
                 </Button>
               </Link>
               <Link href="/auth/login">
-                <Button 
-                  size="lg" 
+                <Button
+                  size="lg"
                   variant="outline"
                   className="text-base px-8 py-6 h-auto"
                 >
@@ -103,27 +107,33 @@ export default function Home() {
                   <Heart className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                 </div>
                 <div className="text-center lg:text-left">
-                  <p className="text-xs md:text-sm font-semibold text-foreground">Atención</p>
+                  <p className="text-xs md:text-sm font-semibold text-foreground">
+                    Atención
+                  </p>
                   <p className="text-xs text-muted-foreground">Personalizada</p>
                 </div>
               </div>
-              
+
               <div className="flex flex-col items-center lg:items-start gap-2">
                 <div className="p-2.5 rounded-lg bg-primary/10 ring-1 ring-primary/20">
                   <Shield className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                 </div>
                 <div className="text-center lg:text-left">
-                  <p className="text-xs md:text-sm font-semibold text-foreground">Datos</p>
+                  <p className="text-xs md:text-sm font-semibold text-foreground">
+                    Datos
+                  </p>
                   <p className="text-xs text-muted-foreground">Seguros</p>
                 </div>
               </div>
-              
+
               <div className="flex flex-col items-center lg:items-start gap-2">
                 <div className="p-2.5 rounded-lg bg-primary/10 ring-1 ring-primary/20">
                   <Clock className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                 </div>
                 <div className="text-center lg:text-left">
-                  <p className="text-xs md:text-sm font-semibold text-foreground">Disponible</p>
+                  <p className="text-xs md:text-sm font-semibold text-foreground">
+                    Disponible
+                  </p>
                   <p className="text-xs text-muted-foreground">24/7</p>
                 </div>
               </div>
@@ -133,9 +143,9 @@ export default function Home() {
           {/* Right Image */}
           <div className="relative order-first lg:order-last animate-fade-in">
             <div className="relative rounded-2xl overflow-hidden shadow-2xl ring-1 ring-border">
-              <Image 
-                src="/images/doctor-login.png" 
-                alt="Profesional médico" 
+              <Image
+                src="/images/doctor-login.png"
+                alt="Profesional médico"
                 width={720}
                 height={960}
                 className="w-full h-auto object-cover"
@@ -143,7 +153,7 @@ export default function Home() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/30 via-transparent to-transparent"></div>
             </div>
-            
+
             {/* Floating Card */}
             <div className="absolute bottom-6 left-6 right-6 lg:bottom-8 lg:left-8 lg:right-8 bg-background/95 backdrop-blur-xl p-5 md:p-6 rounded-xl shadow-2xl border border-border ring-1 ring-primary/10">
               <div className="flex items-start gap-4">
@@ -171,7 +181,8 @@ export default function Home() {
             ¿Por qué elegirnos?
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Ofrecemos una plataforma completa para gestionar tu salud de manera eficiente y segura
+            Ofrecemos una plataforma completa para gestionar tu salud de manera
+            eficiente y segura
           </p>
         </div>
 
@@ -184,7 +195,8 @@ export default function Home() {
               Agenda Online
             </h3>
             <p className="text-sm text-muted-foreground">
-              Reserva tus citas de manera rápida y sencilla. Elige el horario que mejor se adapte a ti.
+              Reserva tus citas de manera rápida y sencilla. Elige el horario
+              que mejor se adapte a ti.
             </p>
           </div>
 
@@ -196,7 +208,8 @@ export default function Home() {
               Equipo Especializado
             </h3>
             <p className="text-sm text-muted-foreground">
-              Médicos certificados en diversas especialidades comprometidos con tu bienestar.
+              Médicos certificados en diversas especialidades comprometidos con
+              tu bienestar.
             </p>
           </div>
 
@@ -208,7 +221,8 @@ export default function Home() {
               Historial Clínico
             </h3>
             <p className="text-sm text-muted-foreground">
-              Accede a tu historial médico completo, resultados de laboratorio y recetas digitales.
+              Accede a tu historial médico completo, resultados de laboratorio y
+              recetas digitales.
             </p>
           </div>
 
@@ -220,7 +234,8 @@ export default function Home() {
               Seguridad Total
             </h3>
             <p className="text-sm text-muted-foreground">
-              Tus datos protegidos con encriptación de nivel bancario y cumplimiento HIPAA.
+              Tus datos protegidos con encriptación de nivel bancario y
+              cumplimiento HIPAA.
             </p>
           </div>
 
@@ -232,7 +247,8 @@ export default function Home() {
               Atención 24/7
             </h3>
             <p className="text-sm text-muted-foreground">
-              Acceso a tu información de salud en cualquier momento y desde cualquier dispositivo.
+              Acceso a tu información de salud en cualquier momento y desde
+              cualquier dispositivo.
             </p>
           </div>
 
@@ -244,7 +260,8 @@ export default function Home() {
               Seguimiento Continuo
             </h3>
             <p className="text-sm text-muted-foreground">
-              Monitoreo constante de tu salud con recordatorios y notificaciones personalizadas.
+              Monitoreo constante de tu salud con recordatorios y notificaciones
+              personalizadas.
             </p>
           </div>
         </div>
@@ -271,7 +288,8 @@ export default function Home() {
                 Regístrate
               </h3>
               <p className="text-muted-foreground">
-                Crea tu cuenta en minutos con tus datos básicos y comienza tu experiencia médica digital.
+                Crea tu cuenta en minutos con tus datos básicos y comienza tu
+                experiencia médica digital.
               </p>
             </div>
 
@@ -283,7 +301,8 @@ export default function Home() {
                 Agenda tu cita
               </h3>
               <p className="text-muted-foreground">
-                Selecciona la especialidad, el médico y el horario que mejor se ajuste a tus necesidades.
+                Selecciona la especialidad, el médico y el horario que mejor se
+                ajuste a tus necesidades.
               </p>
             </div>
 
@@ -295,7 +314,8 @@ export default function Home() {
                 Recibe atención
               </h3>
               <p className="text-muted-foreground">
-                Asiste a tu cita y accede a tu historial médico completo desde cualquier lugar.
+                Asiste a tu cita y accede a tu historial médico completo desde
+                cualquier lugar.
               </p>
             </div>
           </div>
@@ -309,12 +329,13 @@ export default function Home() {
             ¿Listo para comenzar?
           </h2>
           <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
-            Únete a miles de pacientes que ya confían en nosotros para gestionar su salud
+            Únete a miles de pacientes que ya confían en nosotros para gestionar
+            su salud
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/auth/register">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 variant="outline"
                 className="text-base px-8 py-6 h-auto bg-white text-primary hover:bg-white/90 border-white"
               >
@@ -322,8 +343,8 @@ export default function Home() {
               </Button>
             </Link>
             <Link href="/auth/login">
-              <Button 
-                size="lg" 
+              <Button
+                size="lg"
                 className="text-base px-8 py-6 h-auto bg-white/10 text-white hover:bg-white/20 border-white/20"
               >
                 Iniciar sesión
@@ -340,28 +361,37 @@ export default function Home() {
             {/* Logo & Description */}
             <div className="space-y-4">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-dark.png"
                 alt="Logo Clínica Perú"
                 width={160}
                 height={30}
-                className="h-8 w-auto"
+                className="h-16 w-auto"
               />
               <p className="text-sm text-muted-foreground">
-                Sistema de gestión médica para una atención de calidad y personalizada.
+                Sistema de gestión médica para una atención de calidad y
+                personalizada.
               </p>
             </div>
 
             {/* Quick Links */}
             <div>
-              <h3 className="font-semibold text-foreground mb-4">Enlaces rápidos</h3>
+              <h3 className="font-semibold text-foreground mb-4">
+                Enlaces rápidos
+              </h3>
               <ul className="space-y-2">
                 <li>
-                  <Link href="/auth/login" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  <Link
+                    href="/auth/login"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
                     Iniciar sesión
                   </Link>
                 </li>
                 <li>
-                  <Link href="/auth/register" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                  <Link
+                    href="/auth/register"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
                     Registrarse
                   </Link>
                 </li>
@@ -415,13 +445,20 @@ export default function Home() {
           <div className="pt-8 border-t border-border">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
               <p className="text-sm text-muted-foreground text-center sm:text-left">
-                © {new Date().getFullYear()} Clínica Perú. Todos los derechos reservados.
+                © {new Date().getFullYear()} Clínica Perú. Todos los derechos
+                reservados.
               </p>
               <div className="flex gap-6">
-                <Link href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="#"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Privacidad
                 </Link>
-                <Link href="#" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+                <Link
+                  href="#"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                >
                   Términos
                 </Link>
               </div>

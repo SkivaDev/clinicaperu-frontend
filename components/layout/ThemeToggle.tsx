@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -17,7 +17,7 @@ export function ThemeToggle() {
   }
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   return (
@@ -25,7 +25,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       className="flex items-center gap-2 rounded-lg px-3 py-2 bg-background text-secondary-foreground hover:bg-muted transition-colors cursor-pointer"
     >
-      {theme === "dark" ? (
+      {resolvedTheme === "dark" ? (
         <>
           <Sun className="h-5 w-5" /> Light
         </>

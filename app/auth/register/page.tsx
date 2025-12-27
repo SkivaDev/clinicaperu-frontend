@@ -1,11 +1,12 @@
-import RegisterForm from '@/components/auth/RegisterForm'
-import Image from 'next/image'
-import React from 'react'
+import RegisterForm from "@/components/auth/RegisterForm";
+import Image from "next/image";
+import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Crear Cuenta - Clínica Perú",
-  description: "Regístrate en el sistema médico para acceder a todos nuestros servicios",
+  description:
+    "Regístrate en el sistema médico para acceder a todos nuestros servicios",
 };
 
 const RegisterPage = () => {
@@ -14,14 +15,14 @@ const RegisterPage = () => {
       <div className="flex flex-col lg:flex-row w-full min-h-screen">
         {/* Formulario */}
         <div className="flex-1 flex items-center justify-center px-4 py-8 lg:py-0">
-          <div className="flex flex-col gap-[50px] lg:gap-[100px] w-full max-w-[600px]">
+          <div className="flex flex-col gap-[30px] lg:gap-[20px] w-full max-w-[600px]">
             <div className="flex items-center justify-start">
               <Image
-                src="/images/logo.png"
+                src="/images/logo-dark.png"
                 alt="Logo Clínica Perú"
-                width={200}
+                width={250}
                 height={37.5}
-                className="w-[200px] h-auto"
+                className="w-[250px] h-auto"
                 priority
               />
             </div>
@@ -45,7 +46,7 @@ const RegisterPage = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RegisterPage
+export default RegisterPage;

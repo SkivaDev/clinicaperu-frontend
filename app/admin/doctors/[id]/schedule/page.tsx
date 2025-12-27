@@ -349,8 +349,8 @@ export default function DoctorSchedulePage({
     return (
       <div className="flex items-center justify-center h-96">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando horarios del doctor...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Cargando horarios del doctor...</p>
         </div>
       </div>
     );
@@ -365,16 +365,16 @@ export default function DoctorSchedulePage({
 
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-lg shadow-lg p-8 text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-6">
-            <AlertCircle className="w-8 h-8 text-red-600" />
+        <div className="bg-card rounded-lg shadow-lg p-8 text-center border border-card-border">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-error/15 rounded-full mb-6">
+            <AlertCircle className="w-8 h-8 text-error" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">
+          <h1 className="text-2xl font-bold text-foreground mb-4">
             Error al cargar
           </h1>
-          <p className="text-gray-600 mb-6">{errorMessage}</p>
+          <p className="text-muted-foreground mb-6">{errorMessage}</p>
           <Link href="/admin/doctors">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
               Volver a Doctores
             </button>
           </Link>
@@ -390,7 +390,7 @@ export default function DoctorSchedulePage({
         <div className="flex items-center space-x-4">
           <Link
             href="/admin/doctors"
-            className="inline-flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+            className="inline-flex items-center text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
             Volver a Doctores
@@ -398,7 +398,7 @@ export default function DoctorSchedulePage({
         </div>
 
         {hasChanges && (
-          <div className="flex items-center text-amber-600 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
+          <div className="flex items-center text-warning bg-warning/15 px-3 py-2 rounded-lg border border-warning/30">
             <AlertCircle className="w-4 h-4 mr-2" />
             <span className="text-sm font-medium">
               Tienes cambios sin guardar
@@ -409,10 +409,10 @@ export default function DoctorSchedulePage({
 
       {/* Success Alert */}
       {success && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+        <div className="bg-success/15 border border-success/30 rounded-lg p-4">
           <div className="flex items-center">
-            <CheckCircle className="w-5 h-5 text-green-600 mr-3" />
-            <p className="text-green-700 font-medium">
+            <CheckCircle className="w-5 h-5 text-success mr-3" />
+            <p className="text-success font-medium">
               ¡Horarios actualizados correctamente!
             </p>
           </div>
@@ -421,19 +421,19 @@ export default function DoctorSchedulePage({
 
       {/* Doctor Info Card */}
       {doctor && (
-        <div className="bg-white rounded-lg shadow-lg p-6">
+        <div className="bg-card rounded-lg shadow-lg p-6 border border-card-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center">
               <div className="flex-shrink-0 h-12 w-12">
-                <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-                  <UserCheck className="h-6 w-6 text-blue-600" />
+                <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <UserCheck className="h-6 w-6 text-primary" />
                 </div>
               </div>
               <div className="ml-4">
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-bold text-foreground">
                   Dr. {doctor.user?.firstName} {doctor.user?.lastName}
                 </h1>
-                <div className="flex items-center space-x-4 text-sm text-gray-600 mt-1">
+                <div className="flex items-center space-x-4 text-sm text-muted-foreground mt-1">
                   <div className="flex items-center">
                     <Stethoscope className="w-4 h-4 mr-1" />
                     <span>{doctor.specialty?.name}</span>
@@ -450,8 +450,8 @@ export default function DoctorSchedulePage({
             </div>
 
             <div className="text-right">
-              <div className="text-sm text-gray-500">Precio consulta</div>
-              <div className="text-lg font-bold text-green-600">
+              <div className="text-sm text-muted-foreground">Precio consulta</div>
+              <div className="text-lg font-bold text-success">
                 {formatPrice(doctor.consultationPrice || 0)}
               </div>
             </div>
@@ -461,44 +461,44 @@ export default function DoctorSchedulePage({
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-card rounded-lg shadow p-6 border border-card-border">
           <div className="flex items-center">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <Clock className="w-6 h-6 text-blue-600" />
+            <div className="p-2 bg-info/10 rounded-lg">
+              <Clock className="w-6 h-6 text-info" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">
+              <p className="text-sm font-medium text-muted-foreground">
                 Horas por Semana
               </p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-2xl font-bold text-foreground">
                 {getTotalHoursPerWeek()}h
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-card rounded-lg shadow p-6 border border-card-border">
           <div className="flex items-center">
-            <div className="p-2 bg-green-100 rounded-lg">
-              <Calendar className="w-6 h-6 text-green-600" />
+            <div className="p-2 bg-success/10 rounded-lg">
+              <Calendar className="w-6 h-6 text-success" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Días Activos</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-muted-foreground">Días Activos</p>
+              <p className="text-2xl font-bold text-foreground">
                 {getActiveDaysCount()}/7
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-card rounded-lg shadow p-6 border border-card-border">
           <div className="flex items-center">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <UserCheck className="w-6 h-6 text-purple-600" />
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <UserCheck className="w-6 h-6 text-primary" />
             </div>
             <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Ocupación</p>
-              <p className="text-2xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-muted-foreground">Ocupación</p>
+              <p className="text-2xl font-bold text-foreground">
                 {statistics?.occupancyRate || 0}%
               </p>
             </div>
@@ -508,24 +508,24 @@ export default function DoctorSchedulePage({
 
       {/* Error Alert */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="bg-error/15 border border-error/30 rounded-lg p-4">
           <div className="flex items-center">
-            <AlertCircle className="w-5 h-5 text-red-600 mr-3" />
-            <p className="text-red-700 font-medium">{error}</p>
+            <AlertCircle className="w-5 h-5 text-error mr-3" />
+            <p className="text-error font-medium">{error}</p>
           </div>
         </div>
       )}
 
       {/* Schedule Management */}
-      <div className="bg-white rounded-lg shadow-lg">
-        <div className="px-6 py-4 border-b border-gray-200">
+      <div className="bg-card rounded-lg shadow-lg border border-card-border">
+        <div className="px-6 py-4 border-b border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">
+                <h2 className="text-lg font-semibold text-foreground">
                   Horarios de Atención
                 </h2>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-muted-foreground">
                   Configura los horarios y duración de citas del doctor
                 </p>
               </div>
@@ -537,8 +537,8 @@ export default function DoctorSchedulePage({
                     checked={showInactive}
                     onChange={(e) => setShowInactive(e.target.checked)}
                   />
-                  <div className="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                  <span className="ms-3 text-sm font-medium text-gray-700">
+                  <div className="relative w-11 h-6 bg-muted peer-focus:outline-none peer-focus:ring-[3px] peer-focus:ring-ring/50 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-border after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-background after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                  <span className="ms-3 text-sm font-medium text-muted-foreground">
                     Mostrar inactivos
                   </span>
                 </label>
@@ -548,7 +548,7 @@ export default function DoctorSchedulePage({
               {hasChanges && (
                 <button
                   onClick={handleReset}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 text-sm font-medium text-foreground bg-background border border-input rounded-lg hover:bg-muted transition-colors"
                 >
                   Descartar Cambios
                 </button>
@@ -558,13 +558,13 @@ export default function DoctorSchedulePage({
                 disabled={!hasChanges || isUpdating}
                 className={`inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
                   hasChanges && !isUpdating
-                    ? "bg-blue-600 text-white hover:bg-blue-700 focus:ring-4 focus:ring-blue-300"
-                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    : "bg-muted text-muted-foreground cursor-not-allowed"
                 }`}
               >
                 {isUpdating ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                    <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin mr-2" />
                     Guardando...
                   </>
                 ) : (
@@ -586,14 +586,14 @@ export default function DoctorSchedulePage({
               return (
                 <div
                   key={dayOfWeek}
-                  className="border border-gray-200 rounded-lg p-4"
+                  className="border border-border rounded-lg p-4"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center">
-                      <h3 className="text-lg font-medium text-gray-900 mr-4">
+                      <h3 className="text-lg font-medium text-foreground mr-4">
                         {name}
                       </h3>
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-muted-foreground">
                         {daySchedules.filter((s) => s.isActive).length}{" "}
                         horario(s) activo(s)
                       </span>
@@ -601,7 +601,7 @@ export default function DoctorSchedulePage({
 
                     <button
                       onClick={() => addSchedule(dayOfWeek)}
-                      className="inline-flex items-center px-3 py-1 text-sm font-medium text-blue-600 bg-blue-100 rounded-lg hover:bg-blue-200 transition-colors"
+                      className="inline-flex items-center px-3 py-1 text-sm font-medium text-primary bg-primary/10 rounded-lg hover:bg-primary/20 transition-colors"
                     >
                       <Plus className="w-4 h-4 mr-1" />
                       Agregar Horario
@@ -610,7 +610,7 @@ export default function DoctorSchedulePage({
 
                   <div className="space-y-3">
                     {daySchedules.length === 0 ? (
-                      <div className="text-center py-8 text-gray-500">
+                      <div className="text-center py-8 text-muted-foreground">
                         <Calendar className="w-8 h-8 mx-auto mb-2 opacity-50" />
                         <p>No hay horarios configurados para este día</p>
                       </div>
@@ -620,8 +620,8 @@ export default function DoctorSchedulePage({
                           key={schedule.originalIndex}
                           className={`p-4 rounded-lg ${
                             schedule.isActive
-                              ? "bg-gray-50"
-                              : "bg-gray-100 opacity-75"
+                              ? "bg-muted/20"
+                              : "bg-muted/35 opacity-75"
                           }`}
                         >
                           <div className="flex items-center space-x-4 mb-3">
@@ -633,28 +633,26 @@ export default function DoctorSchedulePage({
                                   !schedule.isActive
                                 )
                               }
-                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                                schedule.isActive
-                                  ? "bg-blue-600"
-                                  : "bg-gray-200"
+                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-[3px] focus:ring-ring/50 ${
+                                schedule.isActive ? "bg-primary" : "bg-muted"
                               }`}
                             >
                               <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                className={`inline-block h-4 w-4 transform rounded-full bg-background transition-transform ${
                                   schedule.isActive
                                     ? "translate-x-6"
                                     : "translate-x-1"
                                 }`}
                               />
                             </button>
-                            <span className="text-sm font-medium text-gray-700">
+                            <span className="text-sm font-medium text-foreground">
                               {schedule.isActive ? "Activo" : "Inactivo"}
                             </span>
 
                             {!schedule.isActive && schedule.id && (
                               <button
                                 onClick={() => handleReactivate(schedule.id!)}
-                                className="inline-flex items-center px-2 py-1 text-xs font-medium text-green-700 bg-green-100 rounded hover:bg-green-200 transition-colors"
+                                className="inline-flex items-center px-2 py-1 text-xs font-medium text-success bg-success/15 rounded hover:bg-success/25 transition-colors"
                               >
                                 <RefreshCw className="w-3 h-3 mr-1" />
                                 Reactivar
@@ -665,7 +663,7 @@ export default function DoctorSchedulePage({
                               onClick={() =>
                                 removeSchedule(schedule.originalIndex)
                               }
-                              className="ml-auto p-1 text-red-600 hover:text-red-900 hover:bg-red-100 rounded-lg transition-colors"
+                              className="ml-auto p-1 text-error hover:bg-error/10 rounded-lg transition-colors"
                               title="Eliminar horario"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -674,7 +672,7 @@ export default function DoctorSchedulePage({
 
                           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">
+                              <label className="block text-sm font-medium text-muted-foreground mb-1">
                                 Hora inicio
                               </label>
                               <select
@@ -687,7 +685,7 @@ export default function DoctorSchedulePage({
                                   )
                                 }
                                 disabled={!schedule.isActive}
-                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                                className="w-full border border-input bg-input-background text-input-text rounded-md px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:bg-muted disabled:text-muted-foreground"
                               >
                                 {TIME_OPTIONS.map((option) => (
                                   <option
@@ -701,7 +699,7 @@ export default function DoctorSchedulePage({
                             </div>
 
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">
+                              <label className="block text-sm font-medium text-muted-foreground mb-1">
                                 Hora fin
                               </label>
                               <select
@@ -714,7 +712,7 @@ export default function DoctorSchedulePage({
                                   )
                                 }
                                 disabled={!schedule.isActive}
-                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                                className="w-full border border-input bg-input-background text-input-text rounded-md px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:bg-muted disabled:text-muted-foreground"
                               >
                                 {TIME_OPTIONS.map((option) => (
                                   <option
@@ -728,7 +726,7 @@ export default function DoctorSchedulePage({
                             </div>
 
                             <div>
-                              <label className="block text-sm font-medium text-gray-700 mb-1">
+                              <label className="block text-sm font-medium text-muted-foreground mb-1">
                                 Duración cita
                               </label>
                               <select
@@ -741,7 +739,7 @@ export default function DoctorSchedulePage({
                                   )
                                 }
                                 disabled={!schedule.isActive}
-                                className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100"
+                                className="w-full border border-input bg-input-background text-input-text rounded-md px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:bg-muted disabled:text-muted-foreground"
                               >
                                 {SLOT_DURATION_OPTIONS.map((option) => (
                                   <option
@@ -755,11 +753,11 @@ export default function DoctorSchedulePage({
                             </div>
 
                             <div className="flex items-end">
-                              <div className="text-sm text-gray-600">
+                              <div className="text-sm text-muted-foreground">
                                 <div className="font-medium">
                                   Citas disponibles:
                                 </div>
-                                <div className="text-lg font-bold text-blue-600">
+                                <div className="text-lg font-bold text-primary">
                                   {schedule.isActive
                                     ? Math.floor(
                                         (parseInt(
@@ -795,16 +793,16 @@ export default function DoctorSchedulePage({
       </div>
 
       {/* Help Card */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div className="bg-info/15 border border-info/30 rounded-lg p-4">
         <div className="flex items-start">
-          <div className="p-2 bg-blue-100 rounded-lg mr-3">
-            <AlertCircle className="w-5 h-5 text-blue-600" />
+          <div className="p-2 bg-info/10 rounded-lg mr-3">
+            <AlertCircle className="w-5 h-5 text-info" />
           </div>
           <div>
-            <h3 className="text-sm font-medium text-blue-900 mb-1">
+            <h3 className="text-sm font-medium text-foreground mb-1">
               Consejos para gestionar horarios
             </h3>
-            <ul className="text-sm text-blue-700 space-y-1">
+            <ul className="text-sm text-muted-foreground space-y-1">
               <li>
                 • Cada horario representa un bloque de atención con citas de
                 duración fija
@@ -825,38 +823,38 @@ export default function DoctorSchedulePage({
 
       {/* Delete Confirmation Modal */}
       {showDeleteModal && previewData && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-card border border-card-border rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-bold text-foreground mb-4">
               Confirmar Desactivación
             </h3>
 
             <div className="mb-4">
-              <p className="text-gray-600 mb-2">
+              <p className="text-muted-foreground mb-2">
                 {previewData.willDeactivate
                   ? "El horario será desactivado permanentemente."
                   : "Se intentará desactivar el horario."}
               </p>
 
               {previewData.affectedAppointments > 0 && (
-                <div className="bg-amber-50 border border-amber-200 rounded p-3 mb-3">
-                  <div className="flex items-center text-amber-700 font-medium mb-1">
+                <div className="bg-warning/15 border border-warning/30 rounded p-3 mb-3">
+                  <div className="flex items-center text-warning font-medium mb-1">
                     <AlertTriangle className="w-4 h-4 mr-2" />
                     {previewData.affectedAppointments} citas afectadas
                   </div>
-                  <p className="text-sm text-amber-600">
+                  <p className="text-sm text-muted-foreground">
                     Hay citas futuras programadas en este horario.
                   </p>
                 </div>
               )}
 
               {previewData.policyViolation && (
-                <div className="bg-red-50 border border-red-200 rounded p-3">
-                  <div className="flex items-center text-red-700 font-medium mb-1">
+                <div className="bg-error/15 border border-error/30 rounded p-3">
+                  <div className="flex items-center text-error font-medium mb-1">
                     <AlertCircle className="w-4 h-4 mr-2" />
                     Violación de Política 24h
                   </div>
-                  <p className="text-sm text-red-600">
+                  <p className="text-sm text-muted-foreground">
                     No se puede desactivar porque hay citas en las próximas 24
                     horas.
                   </p>
@@ -867,21 +865,21 @@ export default function DoctorSchedulePage({
             <div className="flex justify-end space-x-3">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                className="px-4 py-2 text-muted-foreground hover:bg-muted rounded-lg"
               >
                 Cancelar
               </button>
               {previewData.policyViolation ? (
                 <button
                   onClick={() => confirmDelete(true)}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                  className="px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90"
                 >
                   Forzar Desactivación
                 </button>
               ) : (
                 <button
                   onClick={() => confirmDelete(false)}
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                  className="px-4 py-2 bg-destructive text-destructive-foreground rounded-lg hover:bg-destructive/90"
                 >
                   Desactivar
                 </button>

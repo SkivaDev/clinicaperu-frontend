@@ -85,19 +85,19 @@ const LoginForm = () => {
 
   // SPINNER con Cardio después de login exitoso, antes de redirigir
   // if (isRedirecting) {
-  if (isLoginLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center bg-background min-h-[400px] gap-6">
-        <Cardio size="80" stroke="4" speed="1.5" color={primaryColor} />
-        <div className="text-center">
-          <p className="text-lg font-semibold text-foreground">
-            Verificando...
-          </p>
-          {/* <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p> */}
-        </div>
-      </div>
-    );
-  }
+  // if (isLoginLoading) {
+  //   return (
+  //     <div className="flex flex-col items-center justify-center bg-background min-h-[400px] gap-6">
+  //       <Cardio size="80" stroke="4" speed="1.5" color={primaryColor} />
+  //       <div className="text-center">
+  //         <p className="text-lg font-semibold text-foreground">
+  //           Verificando...
+  //         </p>
+  //         {/* <p className="text-sm text-secondary-foreground mt-2">Preparando tu dashboard</p> */}
+  //       </div>
+  //     </div>
+  //   );
+  // }
 
   const onSubmit: SubmitHandler<LoginFormData> = (data: LoginFormData) => {
     login(data);

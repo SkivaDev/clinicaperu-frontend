@@ -36,18 +36,19 @@
   --radius-sm: var(--radius-sm);
 
   --color-card-border: var(--card-border);
-  
+
   /* table */
   --color-table-head-bg: var(--table-head-bg);
 }
 
 /* ----------  TEMA CLARO – colores del dashboard ---------- */
 :root {
-  --background: oklch(1 0 0);                       /* blanco puro */
-  --foreground: oklch(0.145 0 0);                   /* casi negro */
+  --background: oklch(1 0 0); /* blanco puro */
+  --foreground: oklch(0.145 0 0); /* casi negro */
 
   --primary: oklch(0.511 0.262 276.966); /* indigo 600 */
-  --primary-foreground: oklch(0.457 0.24 277.023); /* indigo 700 */
+  /* --primary-foreground: oklch(0.457 0.24 277.023); indigo 700 */
+  --primary-foreground: oklch(1 0 0);
 
   --secondary: oklch(0.446 0.03 256.802);
   --secondary-foreground: oklch(0.446 0.03 256.802);
@@ -56,10 +57,10 @@
   --muted-foreground: oklch(0.556 0 0);
 
   /* semánticos (claro) */
-  --error: oklch(0.577 0.245 27.325);      /* rojo suave */
-  --info: oklch(0.546 0.245 262.881);      /* azul suave */
-  --warning: oklch(0.681 0.162 75.834);    /* amarillo suave */
-  --success: oklch(0.627 0.194 149.214);   /* verde suave */
+  --error: oklch(0.577 0.245 27.325); /* rojo suave */
+  --info: oklch(0.546 0.245 262.881); /* azul suave */
+  --warning: oklch(0.681 0.162 75.834); /* amarillo suave */
+  --success: oklch(0.627 0.194 149.214); /* verde suave */
 
   /* radios */
   --radius-lg: 0.75rem;
@@ -70,11 +71,13 @@
   --header-background: oklch(1 0 0);
 
   /* formularios (tema claro) */
-  --input-background: oklch(0.98 0 0);           /* fondo casi blanco */
-  --input-border: oklch(0.862 0 0);              /* borde gris claro */
+  --input-background: oklch(0.98 0 0); /* fondo casi blanco */
+  --input-border: oklch(0.862 0 0); /* borde gris claro */
   --input-focus-border: oklch(0.511 0.262 276.966); /* primary color */
-  --input-focus-shadow: oklch(0.511 0.262 276.966 / 0.24); /* primary con opacidad */
-  --input-text: oklch(0.145 0 0);                /* texto oscuro */
+  --input-focus-shadow: oklch(
+    0.511 0.262 276.966 / 0.24
+  ); /* primary con opacidad */
+  --input-text: oklch(0.145 0 0); /* texto oscuro */
 
   --card-border: oklch(0.934 0 0);
 
@@ -83,11 +86,12 @@
 
 /* ----------  TEMA OSCURO – palette adaptada ---------- */
 .dark {
-  --background: oklch(0.1983 0.0076 248.21);   /* fondo oscuro actual */
-  --foreground: oklch(0.985 0 0);              /* texto blanco */
+  --background: oklch(0.1983 0.0076 248.21); /* fondo oscuro actual */
+  --foreground: oklch(0.985 0 0); /* texto blanco */
 
   --primary: oklch(0.6682 0.1357 162.84); /* verde */
-  --primary-foreground: oklch(0.6682 0.1357 162.84);
+  /* --primary-foreground: oklch(0.6682 0.1357 162.84); */
+  --primary-foreground: oklch(1 0 0);
 
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -96,22 +100,24 @@
   --muted-foreground: oklch(0.708 0 0);
 
   /* semánticos (oscuro) – más vibrantes para contraste AAA */
-  --error: oklch(0.6751 0.2127 25.18);     /* #F37877 */
-  --info: oklch(0.7534 0.1012 247.2);      /* #79B5EC */
-  --warning: oklch(0.8775 0.1567 89.79);   /* #FFD147 */
-  --success: oklch(0.6682 0.1357 162.84);  /* #24AE7C */
+  --error: oklch(0.6751 0.2127 25.18); /* #F37877 */
+  --info: oklch(0.7534 0.1012 247.2); /* #79B5EC */
+  --warning: oklch(0.8775 0.1567 89.79); /* #FFD147 */
+  --success: oklch(0.6682 0.1357 162.84); /* #24AE7C */
 
   --sidebar-border: oklch(0.411 0.03 256.802);
   --header-background: oklch(0.1666 0.0039 229.07);
 
   /* formularios (tema oscuro) */
-  --input-background: oklch(0.1983 0.0076 248.21);   /* fondo oscuro */
-  --input-border: oklch(0.411 0.03 256.802);         /* borde gris oscuro */
+  --input-background: oklch(0.1983 0.0076 248.21); /* fondo oscuro */
+  --input-border: oklch(0.411 0.03 256.802); /* borde gris oscuro */
   --input-focus-border: oklch(0.6682 0.1357 162.84); /* primary verde */
-  --input-focus-shadow: oklch(0.6682 0.1357 162.84 / 0.24); /* primary con opacidad */
-  --input-text: oklch(0.985 0 0);                    /* texto blanco */
+  --input-focus-shadow: oklch(
+    0.6682 0.1357 162.84 / 0.24
+  ); /* primary con opacidad */
+  --input-text: oklch(0.985 0 0); /* texto blanco */
 
-  --card-border: oklch(0.2293 0.009 255.6); 
+  --card-border: oklch(0.2293 0.009 255.6);
 
   --table-head-bg: oklch(16.66% 0.0039 229.1);
 }
@@ -131,7 +137,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
   /* Asegurar que todos los elementos manejen UTF-8 */
   * {
     font-family: inherit;

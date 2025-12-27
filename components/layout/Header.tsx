@@ -43,7 +43,7 @@ export default function Header({
         <div className="flex items-center">
           <button
             type="button"
-            className="rounded-md bg-white p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden"
+            className="rounded-md bg-background p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
             onClick={() => setSidebarOpen(true)}
           >
             <span className="sr-only">Open sidebar</span>
@@ -61,7 +61,7 @@ export default function Header({
           {/* Notification bell */}
           <button
             type="button"
-            className="rounded-full bg-white p-1 text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+            className="rounded-full bg-background p-1 text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <span className="sr-only">View notifications</span>
             <div className="relative">
@@ -87,7 +87,7 @@ export default function Header({
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="flex rounded-full bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                className="flex rounded-full bg-background text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 id="user-menu"
                 aria-expanded="false"
                 aria-haspopup="true"
@@ -101,8 +101,8 @@ export default function Header({
                     alt="Foto de perfil"
                   />
                 ) : (
-                  <div className="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center">
-                    <User className="h-5 w-5 text-indigo-600" />
+                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                    <User className="h-5 w-5 text-primary" />
                   </div>
                 )}
               </button>

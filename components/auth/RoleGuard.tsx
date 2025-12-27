@@ -31,29 +31,37 @@ export default function RoleGuard({ children, allowedRole }: RoleGuardProps) {
     }
 
     if (!isAuthenticated || !user) {
-      console.log("🔒 RoleGuard: No autenticado, redirigiendo a login");
+      if (process.env.NODE_ENV === "development") {
+        console.log("🔒 RoleGuard: No autenticado, redirigiendo a login");
+      }
       router.push("/auth/login");
       return;
     }
 
     if (!user.role) {
-      console.warn(
-        "⚠️ RoleGuard: Usuario sin rol definido, redirigiendo a login"
-      );
+      if (process.env.NODE_ENV === "development") {
+        console.warn(
+          "⚠️ RoleGuard: Usuario sin rol definido, redirigiendo a login"
+        );
+      }
       router.push("/auth/login");
       return;
     }
 
     if (user.role !== allowedRole) {
       const correctDashboard = `/${user.role.toLowerCase()}/dashboard`;
-      console.log(
-        `🔄 RoleGuard: Rol incorrecto. Esperado: ${allowedRole}, Actual: ${user.role}. Redirigiendo a ${correctDashboard}`
-      );
+      if (process.env.NODE_ENV === "development") {
+        console.log(
+          `🔄 RoleGuard: Rol incorrecto. Esperado: ${allowedRole}, Actual: ${user.role}. Redirigiendo a ${correctDashboard}`
+        );
+      }
       router.push(correctDashboard);
       return;
     }
 
-    console.log(`✅ RoleGuard: Acceso permitido para rol ${allowedRole}`);
+    if (process.env.NODE_ENV === "development") {
+      console.log(`✅ RoleGuard: Acceso permitido para rol ${allowedRole}`);
+    }
     setIsChecking(false);
   }, [hasHydrated, isAuthenticated, user, allowedRole, router]);
 
