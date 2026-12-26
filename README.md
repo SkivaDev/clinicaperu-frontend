@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏥 Clínica Perú — Web
 
-## Getting Started
+Interfaz de un sistema de citas médicas con tres roles: paciente, doctor y
+administrador. Consume la [API en NestJS](https://github.com/SkivaDev/clinicaperu-backend).
 
-First, run the development server:
+[**Probar la aplicación**](https://app.clinicaperu.org) ·
+[**Documentación de la API**](https://api.clinicaperu.org/api/docs)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Demo
+
+Se inicia sesión con el **DNI**. Todos los datos son ficticios.
+
+| Rol      | DNI        | Contraseña                  |
+| -------- | ---------- | --------------------------- |
+| Paciente | `87654321` | `Paciente2026` |
+| Doctor   | `44556677` | `Doctor2026`   |
+
+> La API usa un plan gratuito: la primera petición puede tardar unos 30
+> segundos mientras despierta.
+
+## Pantallas
+
+| Rol | Qué incluye |
+| --- | --- |
+| Paciente | Búsqueda de doctores, disponibilidad, citas, pagos simulados e historial médico |
+| Doctor | Panel, agenda, citas, pacientes, expedientes, días no disponibles y estadísticas |
+| Administrador | Clínicas y consultorios, especialidades, doctores y horarios, pacientes, cobros y reportes |
+
+## Tecnologías
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
+TanStack Query · Zustand · React Hook Form + Zod · Radix UI · Recharts
+
+## Cómo está organizado
+
+```
+app/          rutas por rol: auth, patient, doctor, admin
+components/   componentes por dominio y piezas de interfaz (ui/)
+hooks/        acceso a la API con TanStack Query
+lib/          cliente HTTP y utilidades
+store/        estado global con Zustand
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La sesión viaja en cookies `HttpOnly`. El cliente HTTP renueva el token cuando
+caduca, y los permisos los valida siempre la API.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Ejecutarlo en local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Necesitas Node.js 20.9 o superior, pnpm 10 y la
+[API](https://github.com/SkivaDev/clinicaperu-backend) en `http://localhost:3000`.
 
-## Learn More
+```bash
+git clone https://github.com/SkivaDev/clinicaperu-frontend.git
+cd clinicaperu-frontend
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Abre `http://localhost:4321`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Autor
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Fabrizio Ortiz Orellana** —
+[LinkedIn](https://www.linkedin.com/in/fabri-ort-orellana/)
