@@ -10,9 +10,6 @@ import {
   FileText,
   Stethoscope,
   Activity,
-  Phone,
-  Mail,
-  MapPin,
   ChevronRight,
   CheckCircle2,
 } from "lucide-react";
@@ -60,7 +57,7 @@ export default function Home() {
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                 <Activity className="w-4 h-4 text-primary" />
                 <span className="text-sm font-medium text-primary">
-                  Sistema de Gestión Médica
+                  Demo interactiva · datos ficticios
                 </span>
               </div>
 
@@ -208,8 +205,7 @@ export default function Home() {
               Equipo Especializado
             </h3>
             <p className="text-sm text-muted-foreground">
-              Médicos certificados en diversas especialidades comprometidos con
-              tu bienestar.
+              Busca doctores por especialidad y elige entre sus horarios disponibles.
             </p>
           </div>
 
@@ -234,8 +230,7 @@ export default function Home() {
               Seguridad Total
             </h3>
             <p className="text-sm text-muted-foreground">
-              Tus datos protegidos con encriptación de nivel bancario y
-              cumplimiento HIPAA.
+              Acceso por roles y sesión protegida con cookies HttpOnly.
             </p>
           </div>
 
@@ -329,8 +324,7 @@ export default function Home() {
             ¿Listo para comenzar?
           </h2>
           <p className="text-lg text-white/90 mb-8 max-w-2xl mx-auto">
-            Únete a miles de pacientes que ya confían en nosotros para gestionar
-            su salud
+            Prueba la demo y reserva una cita como paciente en pocos minutos
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/auth/register">
@@ -421,21 +415,42 @@ export default function Home() {
               </ul>
             </div>
 
-            {/* Contact */}
+            {/* Project */}
             <div>
-              <h3 className="font-semibold text-foreground mb-4">Contacto</h3>
-              <ul className="space-y-3">
-                <li className="text-sm text-muted-foreground flex items-start gap-2">
-                  <Phone className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span>+51 981 124 011</span>
+              <h3 className="font-semibold text-foreground mb-4">Proyecto</h3>
+              <p className="text-sm text-muted-foreground mb-3">
+                Desarrollado por Fabrizio Ortiz.
+              </p>
+              <ul className="space-y-2">
+                <li>
+                  <a
+                    href="https://www.fabrizioortiz.dev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Portafolio
+                  </a>
                 </li>
-                <li className="text-sm text-muted-foreground flex items-start gap-2">
-                  <Mail className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span>contacto@clinicaperu.org</span>
+                <li>
+                  <a
+                    href="https://github.com/SkivaDev/clinicaperu-frontend"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    Código en GitHub
+                  </a>
                 </li>
-                <li className="text-sm text-muted-foreground flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                  <span>Av. El Polo 789, Santiago de Surco</span>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/in/fabri-ort-orellana/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    LinkedIn
+                  </a>
                 </li>
               </ul>
             </div>
