@@ -20,6 +20,18 @@ Se inicia sesión con el **DNI**. Todos los datos son ficticios.
 
 ## Pantallas
 
+**Reserva de citas (paciente)**
+
+![Horarios disponibles por doctor con botón para reservar](.github/capturas/reserva.png)
+
+**Agenda del doctor**
+
+![Calendario mensual del doctor con citas y turnos libres](.github/capturas/agenda.png)
+
+**Panel del administrador**
+
+![Panel con totales de citas, ingresos, doctores y accesos rápidos](.github/capturas/panel-administrador.png)
+
 | Rol | Qué incluye |
 | --- | --- |
 | Paciente | Búsqueda de doctores, disponibilidad, citas, pagos simulados e historial médico |
@@ -58,6 +70,11 @@ pnpm dev
 ```
 
 Abre `http://localhost:4321`.
+
+## Sobre este proyecto
+
+Proyecto propio, con datos ficticios, desarrollado de principio a fin con
+herramientas de IA como apoyo.
 
 ## Autor
 
