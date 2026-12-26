@@ -38,6 +38,7 @@ export default function DoctorSchedulePage() {
     view: CalendarViewEnum.MONTH, // Siempre cargar mes completo
     start: currentMonthStart, // Usar inicio del mes
     includeUnavailable: true,
+    keepPrevious: true,
   });
 
   const { markAsAttended, isMarkingAttended } = useAppointmentMutations();

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api";
 import { CalendarQueryParams, CalendarResponse, CalendarScope, CalendarSlot, CalendarView } from "@/types/calendar";
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from "date-fns";
@@ -15,6 +15,8 @@ export type UseCalendarParams = {
   doctorId?: string;
   clinicId?: string;
   includeUnavailable?: boolean;
+  // Mantiene el calendario montado mientras se carga otro rango de fechas
+  keepPrevious?: boolean;
 };
 
 function buildQuery(params: UseCalendarParams, endpoint: string): Record<string, string> {
@@ -44,6 +46,13 @@ function buildQuery(params: UseCalendarParams, endpoint: string): Record<string,
       start: normalizedStart.toISOString(),
       view: view,
     };
+
+    // En la vista de mes se piden las semanas completas, para que una semana
+    // repartida entre dos meses no pierda días
+    if (view === CalendarView.MONTH) {
+      queryParams.start = startOfWeek(normalizedStart, { weekStartsOn: 1 }).toISOString();
+      queryParams.end = endOfWeek(endOfMonth(startDate), { weekStartsOn: 1 }).toISOString();
+    }
 
     if (params.doctorId) queryParams.doctorId = params.doctorId;
     if (params.clinicId) queryParams.clinicId = params.clinicId;
@@ -248,6 +257,7 @@ export function useCalendar(params: UseCalendarParams = {}) {
     },
     staleTime: 60 * 1000,
     enabled: true,
+    placeholderData: params.keepPrevious ? keepPreviousData : undefined,
   });
 
   const events = useMemo(() => {

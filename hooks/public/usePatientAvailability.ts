@@ -46,6 +46,14 @@ export const usePatientAvailability = (filters?: AvailabilityFilters) => {
       return data.data as AvailabilityDashboard;
     },
     staleTime: 60 * 1000, // 1 minuto (sincronizado con cache del backend)
+    // Al cambiar de mes en el calendario de un mismo doctor no se vuelve al
+    // estado de carga, que desmontaba el calendario y lo regresaba a hoy
+    placeholderData: (previousData, previousQuery) => {
+      const previous = previousQuery?.queryKey[1] as AvailabilityFilters | undefined;
+      return filters?.doctorId && previous?.doctorId === filters.doctorId
+        ? previousData
+        : undefined;
+    },
     refetchOnWindowFocus: true, // Refetch cuando el usuario vuelve a la ventana
   });
 
